@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Page introuvable · Brain Twist Jam{% endblock %}
+{% block description %}Cette page n'existe pas ou n'est pas encore ouverte.{% endblock %}
+
+{% block body %}
+    <section aria-labelledby="erreur-titre"
+             class="flex min-h-[calc(100svh-4.5rem)] items-center sm:min-h-[calc(100svh-6rem)]">
+        <div class="mx-auto w-full max-w-2xl px-5 py-16 text-center sm:px-8">
+            <p class="font-titre text-7xl text-bleu-twist sm:text-8xl" aria-hidden="true">404</p>
+            <h1 id="erreur-titre" class="mt-4 text-3xl sm:text-[32px]">Cette page s'est perdue en route</h1>
+            <p class="mt-4 text-lg">
+                Elle n'existe pas, ou elle n'est pas encore ouverte. Retourne à l'accueil pour suivre la jam.
+            </p>
+            <twig:ui:bouton :href="path('app_home')" class="mt-8">Retour à l'accueil</twig:ui:bouton>
+        </div>
+    </section>
+{% endblock %}
