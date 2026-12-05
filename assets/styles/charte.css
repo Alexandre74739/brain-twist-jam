@@ -1,0 +1,20 @@
+:root {
+    --encre: #3C3C3B;
+    --papier: #F6F4EF;
+    --bleu-twist: #2EC7D3;
+    --violet: #662483;
+    --rose: #E71D73;
+    --vert: #56B78B;
+
+    /* Couleurs des profils : ne jamais les intervertir. */
+    --profil-dev: var(--vert);
+    --profil-design: var(--rose);
+    --profil-marketing: var(--violet);
+
+    --police-titre: "Russo One", "Arial Black", sans-serif;
+    --police-texte: "Barlow", Arial, sans-serif;
+
+    --contour: 2px solid var(--encre);
+    --arrondi: 6px;
+    --arrondi-badge: 4px;
+}

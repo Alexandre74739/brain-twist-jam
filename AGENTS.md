@@ -59,6 +59,12 @@ Three specifics worth spelling out, because they are easy to get wrong:
 - Use `symfony/lock` (`LockFactory`) for mutual exclusion. A hand-built flag or
   lock file looks fine in review and is usually wrong under concurrency.
 
+## Visual identity
+
+Any UI work follows `docs/charte-graphique.md`: use the variables from
+`assets/styles/charte.css` and the logo files in `assets/images/logo/` as-is
+(pick the variant for the background, never recolor or redraw them).
+
 ## Everyday workflow
 
 - Run the app with `symfony serve -d`, and commands with `symfony console ...`
