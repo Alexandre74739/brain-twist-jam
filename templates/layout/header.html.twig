@@ -1,0 +1,106 @@
+{% set liens = [
+    {ancre: 'a-propos', libelle: 'À propos', icone: 'lucide:info', couleur: 'bg-bleu-twist hover:bg-[color-mix(in_srgb,var(--bleu-twist),white_25%)] text-encre'},
+    {ancre: 'deroule', libelle: 'Déroulé', icone: 'lucide:calendar-clock', couleur: 'bg-violet hover:bg-[color-mix(in_srgb,var(--violet),white_18%)] text-papier'},
+    {ancre: 'profils', libelle: 'Pour qui', icone: 'lucide:users', couleur: 'bg-rose hover:bg-[color-mix(in_srgb,var(--rose),white_15%)] text-papier'},
+    {ancre: 'faq', libelle: 'FAQ', icone: 'lucide:circle-help', couleur: 'bg-vert hover:bg-[color-mix(in_srgb,var(--vert),white_25%)] text-encre'},
+    {ancre: 'contact', libelle: 'Contact', icone: 'lucide:mail', couleur: 'bg-encre hover:bg-[color-mix(in_srgb,var(--encre),white_15%)] text-papier'},
+] %}
+
+<header
+    class="sticky top-0 z-50 bg-papier"
+    data-controller="nav"
+    data-action="keydown@window->nav#fermerAvecEchap scroll@window->nav#fermerAuDefilement:passive"
+>
+    <nav aria-label="Navigation principale" class="mx-auto flex h-18 max-w-[90rem] items-center gap-3 px-4 sm:h-24 sm:gap-4 sm:px-8 lg:px-12">
+        <a href="{{ path('app_home') }}" class="shrink-0" aria-label="Brain Twist Jam, retour à l'accueil">
+            <img
+                src="{{ asset('images/logo/BrainTwist_horizontal_fond_clair.svg') }}"
+                alt="Brain Twist Jam"
+                width="180"
+                height="83"
+                class="h-auto w-32 sm:w-45"
+            >
+        </a>
+
+        <ul class="ml-auto hidden items-center gap-8 font-semibold xl:flex">
+            {% for lien in liens %}
+                <li>
+                    <a href="{{ path('app_home') }}#{{ lien.ancre }}" class="nav-lien py-2 hover:text-violet" data-nav-target="lien">{{ lien.libelle }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+
+        <div class="ml-auto flex items-center gap-2 sm:gap-3 xl:ml-6">
+            <twig:ui:bouton :href="path('app_login')" variante="secondaire" taille="sm" class="hidden xl:inline-flex">Connexion</twig:ui:bouton>
+            <twig:ui:bouton :href="path('app_register')" taille="sm" class="px-3 text-[15px] sm:px-4 sm:text-base">Inscription</twig:ui:bouton>
+
+            <button
+                type="button"
+                class="inline-flex size-11 shrink-0 items-center justify-center rounded-charte xl:hidden"
+                aria-controls="menu-mobile"
+                aria-expanded="false"
+                data-nav-target="bouton"
+                data-action="nav#ouvrir"
+            >
+                <span class="sr-only">Ouvrir le menu</span>
+                {{ ux_icon('lucide:menu', {class: 'size-6'}) }}
+            </button>
+        </div>
+    </nav>
+
+    <div id="menu-mobile" data-nav-target="menu" data-ouvert="false" inert class="group/menu xl:hidden">
+        <div
+            class="pointer-events-none fixed inset-0 bg-encre/50 opacity-0 group-data-[ouvert=true]/menu:pointer-events-auto"
+            data-nav-target="voile"
+            data-action="click->nav#fermer"
+            aria-hidden="true"
+        ></div>
+
+        <nav
+            aria-label="Menu"
+            class="fixed inset-y-0 right-0 flex w-[min(20rem,88vw)] flex-col overflow-y-auto border-l-2 border-encre bg-papier"
+            style="transform: translateX(100%)"
+            data-nav-target="tiroir"
+        >
+            <div class="flex h-18 shrink-0 items-center justify-end px-4 sm:h-24 sm:px-8">
+                <button
+                    type="button"
+                    class="inline-flex size-11 shrink-0 items-center justify-center rounded-charte"
+                    data-nav-target="croix"
+                    data-action="nav#fermer"
+                >
+                    <span class="sr-only">Fermer le menu</span>
+                    {{ ux_icon('lucide:x', {class: 'size-6'}) }}
+                </button>
+            </div>
+
+            <ul class="border-t-2 border-encre">
+                {% for lien in liens %}
+                    <li class="border-b-2 border-encre" data-nav-target="ligne">
+                        <a
+                            href="{{ path('app_home') }}#{{ lien.ancre }}"
+                            class="group/lien flex min-h-16 items-center gap-4 px-5 text-xl font-bold {{ lien.couleur }} transition-colors duration-150 active:brightness-90 motion-reduce:transition-none"
+                            data-action="nav#fermer"
+                        >
+                            {{ ux_icon(lien.icone, {class: 'size-6 shrink-0'}) }}
+                            <span class="grow">{{ lien.libelle }}</span>
+                            {{ ux_icon('lucide:chevron-right', {class: 'size-5 shrink-0 transition-transform group-hover/lien:translate-x-1 motion-reduce:transition-none'}) }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+
+            <div class="flex grow items-center justify-center px-5 py-8">
+                <div class="logo-fond-clair w-44" aria-hidden="true" data-nav-target="logo">
+                    <twig:logo:principal_anime/>
+                </div>
+            </div>
+
+            <div class="px-5 pb-6">
+                <twig:ui:bouton :href="path('app_login')" variante="secondaire" icone="lucide:log-in" class="w-full" data-action="nav#fermer">
+                    Connexion
+                </twig:ui:bouton>
+            </div>
+        </nav>
+    </div>
+</header>
