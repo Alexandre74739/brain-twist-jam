@@ -1,0 +1,13 @@
+{% props variante = 'principal', taille = 'md', href = null, icone = null, type = 'button' %}
+
+{% set classes = [
+    'btn',
+    {principal: 'btn-principal', secondaire: 'btn-secondaire'}[variante],
+    {md: null, sm: 'btn-sm'}[taille],
+]|filter(c => c)|join(' ') %}
+{% set balise = href ? 'a' : 'button' %}
+
+<{{ balise }}{% if href %} href="{{ href }}"{% else %} type="{{ type }}"{% endif %} {{ attributes.defaults({class: classes}) }}>
+{%- if icone %}{{ ux_icon(icone, {class: 'size-5 shrink-0'}) }}{% endif -%}
+{% block content %}{% endblock %}
+</{{ balise }}>
