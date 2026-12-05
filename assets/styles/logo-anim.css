@@ -1,0 +1,156 @@
+.bt-logo {
+    --bt-spirale: #f6f4ef;
+    --bt-contour: #3c3c3b;
+    --bt-lettres: #f6f4ef;
+    --bt-fond-icone: #662483;
+    --bt-vitesse: 1;
+    overflow: visible;
+}
+.bt-logo .bt-t1,
+.bt-logo .bt-t2,
+.bt-logo .bt-carre {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+}
+.bt-logo.joue .bt-t1 {
+    animation: var(--bt-a1) calc(0.6s * var(--bt-vitesse))
+        cubic-bezier(0.22, 1, 0.36, 1) calc(0.85s * var(--bt-vitesse)) both;
+}
+.bt-logo.joue .bt-t2 {
+    animation: var(--bt-a2) calc(0.55s * var(--bt-vitesse))
+        cubic-bezier(0.22, 1, 0.36, 1) calc(1.02s * var(--bt-vitesse)) both;
+}
+.bt-principal {
+    --bt-a1: bt-gauche;
+    --bt-a2: bt-gauche-2;
+}
+.bt-reduit {
+    --bt-a1: bt-gauche-r;
+    --bt-a2: bt-gauche-r;
+}
+.bt-horizontal .bt-t1,
+.bt-horizontal .bt-t2 {
+    transform-origin: 0% 50%;
+}
+.bt-horizontal {
+    --bt-a1: bt-droite;
+    --bt-a2: bt-droite-2;
+}
+.bt-vertical .bt-t1,
+.bt-vertical .bt-t2 {
+    transform-origin: 50% 0%;
+}
+.bt-vertical {
+    --bt-a1: bt-dessous;
+    --bt-a2: bt-dessous-2;
+}
+.bt-logo.joue .bt-carre {
+    animation: bt-carre calc(0.45s * var(--bt-vitesse))
+        cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes bt-gauche {
+    0% {
+        opacity: 0;
+        transform: translateX(-210px) scaleX(0.55);
+    }
+    30% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes bt-gauche-2 {
+    0% {
+        opacity: 0;
+        transform: translateX(-160px) scaleX(0.6);
+    }
+    30% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes bt-gauche-r {
+    0% {
+        opacity: 0;
+        transform: translateX(-150px) scaleX(0.55);
+    }
+    30% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes bt-droite {
+    0% {
+        opacity: 0;
+        transform: translateX(-150px) scaleX(0.2);
+    }
+    25% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes bt-droite-2 {
+    0% {
+        opacity: 0;
+        transform: translateX(-120px) scaleX(0.25);
+    }
+    25% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes bt-dessous {
+    0% {
+        opacity: 0;
+        transform: translateY(-120px) scale(0.35);
+    }
+    30% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes bt-dessous-2 {
+    0% {
+        opacity: 0;
+        transform: translateY(-90px) scale(0.4);
+    }
+    30% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes bt-carre {
+    0% {
+        opacity: 0;
+        transform: scale(0.6);
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .bt-logo * {
+        animation: none !important;
+    }
+}
