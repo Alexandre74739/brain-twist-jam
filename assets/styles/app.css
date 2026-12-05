@@ -1,0 +1,139 @@
+@import "tailwindcss";
+@import "./charte.css";
+@import "./logo-anim.css";
+
+@font-face {
+    font-family: "Russo One";
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/russo-one-400.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Barlow";
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/barlow-400.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Barlow";
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/barlow-600.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Barlow";
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/barlow-700.woff2") format("woff2");
+}
+
+@theme inline {
+    --color-encre: var(--encre);
+    --color-papier: var(--papier);
+    --color-bleu-twist: var(--bleu-twist);
+    --color-violet: var(--violet);
+    --color-rose: var(--rose);
+    --color-vert: var(--vert);
+    --font-titre: var(--police-titre);
+    --font-texte: var(--police-texte);
+    --radius-charte: var(--arrondi);
+    --radius-badge: var(--arrondi-badge);
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 6rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+    }
+    body {
+        background: var(--papier);
+        color: var(--encre);
+        font-family: var(--police-texte);
+        font-size: 1.125rem;
+        line-height: 1.5;
+    }
+    h1,
+    h2,
+    h3 {
+        font-family: var(--police-titre);
+        font-weight: 400;
+        text-transform: uppercase;
+    }
+    button:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]),
+    summary {
+        cursor: pointer;
+    }
+    :focus-visible {
+        outline: 3px solid var(--encre);
+        outline-offset: 3px;
+    }
+}
+
+@layer components {
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 3rem;
+        padding: 0.75rem 1.5rem;
+        border-radius: var(--arrondi);
+        border: 2px solid transparent;
+        font-family: var(--police-titre);
+        font-size: 1.125rem;
+        line-height: 1;
+        text-transform: uppercase;
+        white-space: nowrap;
+        transition:
+            background-color 0.15s,
+            color 0.15s,
+            border-color 0.15s;
+    }
+    .btn-sm {
+        min-height: 2.75rem;
+        padding: 0.5rem 1rem;
+        font-size: 1rem;
+    }
+    .btn-principal {
+        background: var(--violet);
+        color: var(--papier);
+    }
+    .btn-principal:hover {
+        background: var(--violet-sombre);
+    }
+    .btn-secondaire {
+        background: var(--papier);
+        color: var(--encre);
+        border-color: var(--encre);
+    }
+    .btn-secondaire:hover {
+        background: var(--encre);
+        color: var(--papier);
+    }
+
+    .nav-lien[aria-current="true"] {
+        text-decoration: underline;
+        text-decoration-thickness: 3px;
+        text-underline-offset: 8px;
+        text-decoration-color: var(--rose);
+    }
+}
+
+.logo-fond-clair .bt-logo {
+    --bt-spirale: var(--bleu-twist);
+}
+
+.js [data-entree-target="element"] {
+    opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+    .js [data-entree-target="element"] {
+        opacity: 1;
+    }
+}
