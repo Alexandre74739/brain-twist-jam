@@ -1,0 +1,15 @@
+{% props titre, texte, href, libelle, niveau = 'h2', id = 'bandeau-' ~ random() %}
+
+<aside
+    {{ attributes.defaults({class: 'relative overflow-hidden rounded-3xl bg-violet px-6 py-10 text-papier sm:px-12 sm:py-14'}) }}
+    aria-labelledby="{{ id }}"
+>
+    <twig:logo:spirale class="pointer-events-none absolute -top-16 -right-16 size-72 sm:size-96"/>
+    <div class="relative flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
+        <div class="max-w-[65ch]">
+            <{{ niveau }} id="{{ id }}" class="font-titre text-2xl leading-tight text-balance uppercase sm:text-4xl">{{ titre }}</{{ niveau }}>
+            <p class="mt-4 text-lg">{{ texte }}</p>
+        </div>
+        <twig:ui:bouton :href="href" class="shrink-0 bg-rose hover:bg-(--rose-sombre)">{{ libelle }}</twig:ui:bouton>
+    </div>
+</aside>
