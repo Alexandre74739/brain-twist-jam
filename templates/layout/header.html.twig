@@ -26,7 +26,7 @@
         <ul class="ml-auto hidden items-center gap-8 font-semibold xl:flex">
             {% for lien in liens %}
                 <li>
-                    <a href="{{ path('app_home') }}#{{ lien.ancre }}" class="nav-lien py-2 hover:text-violet" data-nav-target="lien">{{ lien.libelle }}</a>
+                    <a href="{{ path('app_home') }}#{{ lien.ancre }}" class="py-2 hover:text-violet" data-nav-target="lien">{{ lien.libelle }}</a>
                 </li>
             {% endfor %}
         </ul>

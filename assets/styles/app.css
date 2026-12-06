@@ -116,13 +116,6 @@
         background: var(--encre);
         color: var(--papier);
     }
-
-    .nav-lien[aria-current="true"] {
-        text-decoration: underline;
-        text-decoration-thickness: 3px;
-        text-underline-offset: 8px;
-        text-decoration-color: var(--rose);
-    }
 }
 
 .logo-fond-clair .bt-logo {
