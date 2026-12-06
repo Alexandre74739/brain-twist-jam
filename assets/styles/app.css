@@ -168,8 +168,12 @@
     transform-origin: 50.475% 51%;
     animation: rotation-spirale 40s linear infinite;
 }
+.contre-rotation {
+    animation: rotation-spirale 40s linear infinite reverse;
+}
 @media (prefers-reduced-motion: reduce) {
-    .bt-spirale-seule {
+    .bt-spirale-seule,
+    .contre-rotation {
         animation: none;
     }
 }

@@ -10,14 +10,27 @@
             <div class="absolute inset-0 bg-linear-to-b from-transparent to-violet"></div>
         </div>
 
-        <twig:hero:bandeaux :textes="[
+        <twig:hero:bandeaux
+            :textes="[
             'Un thème, deux semaines, trois défis : à toi de jouer',
             'Code, design ou marketing : tout le monde a sa place',
-        ]"/>
+        ]"
+        />
 
-        <twig:logo:spirale class="pointer-events-none absolute top-1/2 left-1/2 aspect-square h-[62%] -translate-1/2 opacity-50 md:h-[88%]"/>
+        <twig:logo:spirale class="bt-spirale-seule pointer-events-none absolute top-1/2 left-1/2 aspect-square h-[56%] -translate-1/2 md:h-[80%]"/>
 
-        <twig:hero:label texte="Venez vite rejoindre l'aventure de la game jam"/>
+        <twig:hero:label texte="Venez vite rejoindre l'aventure"/>
+
+        <div
+            class="bt-spirale-seule pointer-events-none absolute top-1/2 left-1/2 z-30 aspect-square h-[56%] -translate-1/2 mask-no-repeat mask-size-[100%_100%] md:h-[80%]"
+            style="mask-image: url('{{ asset('images/formes/spirale.svg') }}')"
+            aria-hidden="true"
+            data-hero-zoom-target="cadre"
+        >
+            <div class="contre-rotation absolute" data-hero-zoom-target="contre">
+                <twig:hero:label texte="Venez vite rejoindre l'aventure" :inverse="true"/>
+            </div>
+        </div>
 
         <twig:hero:carte/>
 

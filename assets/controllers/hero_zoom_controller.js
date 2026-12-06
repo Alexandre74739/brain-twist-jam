@@ -22,6 +22,8 @@ export default class extends Controller {
         "marque",
         "trace",
         "fond",
+        "cadre",
+        "contre",
     ];
 
     connect() {
@@ -45,10 +47,15 @@ export default class extends Controller {
     }
 
     decouperLettres() {
-        const conteneur = this.lettresTarget;
+        this.lettres = this.lettresTargets.map((conteneur) =>
+            this.decouper(conteneur),
+        );
+    }
+
+    decouper(conteneur) {
         const texte = conteneur.textContent.trim();
+        const lettres = [];
         conteneur.textContent = "";
-        this.lettres = [];
         texte.split(/\s+/).forEach((mot, index) => {
             if (index > 0) {
                 conteneur.append(" ");
@@ -62,16 +69,38 @@ export default class extends Controller {
                 span.style.display = "inline-block";
                 span.style.opacity = "0";
                 groupe.append(span);
-                this.lettres.push(span);
+                lettres.push(span);
             });
             conteneur.append(groupe);
         });
+        return lettres;
     }
 
     mesurer() {
         this.haut = parseFloat(getComputedStyle(this.sceneTarget).top) || 0;
         this.course = this.element.offsetHeight - this.sceneTarget.offsetHeight;
+        this.alignerContreRotation();
         this.appliquer(this.progression());
+    }
+
+    alignerContreRotation() {
+        if (!this.hasCadreTarget || !this.hasContreTarget) {
+            return;
+        }
+        const largeur = this.sceneTarget.clientWidth;
+        const hauteur = this.sceneTarget.clientHeight;
+        const cote = this.cadreTarget.offsetWidth;
+        const gauche = (largeur - cote) / 2;
+        const haut = (hauteur - cote) / 2;
+        const origine = getComputedStyle(this.cadreTarget)
+            .transformOrigin.split(" ")
+            .map(parseFloat);
+        const contre = this.contreTarget.style;
+        contre.width = `${largeur}px`;
+        contre.height = `${hauteur}px`;
+        contre.left = `${-gauche}px`;
+        contre.top = `${-haut}px`;
+        contre.transformOrigin = `${origine[0] + gauche}px ${origine[1] + haut}px`;
     }
 
     progression() {
@@ -107,11 +136,16 @@ export default class extends Controller {
 
     placerLabel(sy, y, avancee) {
         const hautCarte = ((1 - sy) / 2) * 100;
-        this.labelTarget.style.top = `calc(${hautCarte}% + ${y}px - ${ECART_LABEL}px)`;
+        this.labelTargets.forEach((label) => {
+            label.style.top = `calc(${hautCarte}% + ${y}px - ${ECART_LABEL}px)`;
+        });
+        this.lettres.forEach((lettres) => this.reveler(lettres, avancee));
+    }
 
-        const n = this.lettres.length;
+    reveler(lettres, avancee) {
+        const n = lettres.length;
         const pas = n > 1 ? (1 - FENETRE_LETTRE) / (n - 1) : 0;
-        this.lettres.forEach((lettre, i) => {
+        lettres.forEach((lettre, i) => {
             const debut = i * pas;
             const v = segment(avancee, debut, debut + FENETRE_LETTRE);
             const inclinaison = (1 - v) * (i % 2 === 0 ? 10 : -10);

@@ -1,11 +1,12 @@
-{% props texte %}
+{% props texte, inverse = false %}
 
 <div
     {{ attributes.defaults({class: 'pointer-events-none absolute inset-x-0 z-20 flex -translate-y-full justify-center px-5 lg:pb-6 xl:pb-10'}) }}
     data-hero-zoom-target="label"
+    {% if inverse %}aria-hidden="true"{% endif %}
 >
-    <p class="text-center font-titre text-xl uppercase text-papier/80 md:text-2xl">
-        <span class="sr-only">{{ texte }}</span>
+    <p class="text-center font-titre text-2xl uppercase {{ inverse ? 'text-violet' : 'text-papier' }} md:text-3xl">
+        {% if not inverse %}<span class="sr-only">{{ texte }}</span>{% endif %}
         <span aria-hidden="true" data-hero-zoom-target="lettres">{{ texte }}</span>
     </p>
 </div>
