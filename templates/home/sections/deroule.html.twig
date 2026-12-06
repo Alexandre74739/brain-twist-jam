@@ -1,0 +1,100 @@
+{% set etapes = [
+    {
+        titre: 'Les préinscriptions',
+        icone: 'lucide:clipboard-pen-line',
+        texte: 'Tu réserves ta place en quelques clics, seul ou en équipe de quatre au plus.',
+        details: [
+            "Tout commence ici. Tu te préinscris en quelques clics pour réserver ta place et recevoir les infos avant tout le monde.",
+            "Tu peux participer seul ou en équipe, jusqu'à quatre personnes. Tu composes ton équipe librement : plusieurs écoles, plusieurs spécialités, ou personne d'autre que toi.",
+            "Le conseil : mélange les profils. Un jeu a besoin de quelqu'un pour le coder, quelqu'un pour le dessiner et quelqu'un pour le raconter.",
+        ],
+        cote: 'droite',
+        position: 'lg:top-[6%] lg:left-[50%]',
+    },
+    {
+        titre: 'Le lancement',
+        icone: 'lucide:rocket',
+        texte: 'Le thème tombe le jour J. Le chrono démarre : deux semaines pour créer ton jeu.',
+        details: [
+            "C'est le jour J : le thème est révélé à tout le monde en même temps. Personne ne le connaît avant : toutes les équipes partent sur la même ligne.",
+            "Ensuite, le chrono tourne. Tu as deux semaines pour imaginer, prototyper et construire ton jeu. Le travail se fait à distance, et My Digital School Grenoble peut t'accueillir si tu préfères venir travailler sur place.",
+            "Prends le temps de bien poser ton idée : elle va devoir encaisser trois twists.",
+        ],
+        cote: 'gauche',
+        position: 'lg:top-[25%] lg:right-[16%]',
+    },
+    {
+        titre: 'Les trois défis',
+        defi: true,
+        texte: 'Trois twists tombent en cours de route. Ton jeu doit les intégrer sans perdre le fil.',
+        details: [
+            "C'est le cœur de la Brain Twist Jam. Pendant les deux semaines, trois défis viennent bousculer les projets en cours de route.",
+            "Chaque défi est une contrainte surprise que toutes les équipes doivent intégrer. Il est révélé en même temps sur le site et sur le Discord, pour rajouter du piment à cette game jam.",
+            "Pas de panique : c'est fait pour tordre ton idée, pas pour la casser. Dev, design ou marketing, chacun trouve comment l'intégrer sans perdre l'âme du jeu.",
+        ],
+        cote: 'droite',
+        position: 'lg:top-[45%] lg:left-[15%]',
+    },
+    {
+        titre: 'Le rendu & les votes',
+        icone: 'lucide:flag',
+        texte: 'Tu déposes ton jeu sur itch.io avant la fin du compte à rebours. Place aux votes.',
+        details: [
+            "Fin du chrono. Tu déposes ton jeu sur itch.io avant la fin du compte à rebours, avec sa page de présentation.",
+            "Vérifie bien que tout fonctionne avant l'heure limite : un jeu qui ne se lance pas ne peut pas être joué, ni noté.",
+            "Une fois tous les jeux déposés, place aux votes. Les jeux sont joués, comparés et notés, en regardant aussi comment chaque équipe a intégré les trois twists.",
+        ],
+        cote: 'gauche',
+        position: 'lg:top-[64%] lg:right-[50%]',
+    },
+    {
+        titre: 'Les vainqueurs',
+        icone: 'lucide:trophy',
+        texte: 'Les trois meilleurs jeux montent sur le podium, avec des récompenses à la clé.',
+        details: [
+            "Le grand moment : les résultats sont annoncés. Les trois meilleurs jeux de la Brain Twist Jam montent sur le podium, et chacun repart avec une récompense.",
+            "Pour y monter, tout compte : le plaisir de jeu, la créativité, l'ambiance, et la façon dont ton équipe a encaissé les trois twists.",
+            "Podium ou pas, tu repars avec un jeu à montrer, de nouvelles rencontres entre écoles et une expérience à mettre en avant.",
+        ],
+        cote: 'droite',
+        position: 'lg:top-[85.5%] lg:left-[25%]',
+    },
+] %}
+
+<section
+    id="deroule"
+    aria-labelledby="deroule-titre"
+    class="overflow-hidden px-5 pt-8 pb-20 sm:px-8 sm:pb-28 lg:px-12"
+    data-controller="deroule"
+>
+    <div class="mx-auto max-w-[90rem]">
+        <header class="mx-auto max-w-4xl text-center" data-controller="entree" data-entree-declencheur-value="scroll">
+            <h2 id="deroule-titre" data-entree-target="element" class="text-4xl leading-[1.05] text-balance sm:text-5xl xl:text-6xl">
+                Ton parcours, du premier clic au podium
+            </h2>
+            <p data-entree-target="element" class="mx-auto mt-6 max-w-[60ch] text-lg sm:mt-8 sm:text-xl">
+                Préinscris-toi, découvre le thème le jour J, encaisse trois défis et dépose ton jeu vidéo sur itch.io.
+                Tu crées de chez toi ou à <strong class="font-semibold">My Digital School Grenoble</strong> : voici le programme de la jam 2027.
+            </p>
+        </header>
+
+        <div class="relative mx-auto mt-14 max-w-3xl sm:mt-16 lg:mt-20 lg:aspect-[1067/2374] lg:max-w-4xl">
+            {{ include('home/sections/deroule/chemin.html.twig') }}
+
+
+            <ol class="flex flex-col gap-6 lg:block">
+                {% for etape in etapes %}
+                    {{ include('home/sections/deroule/carte.html.twig', {etape: etape, numero: loop.index}) }}
+                {% endfor %}
+            </ol>
+        </div>
+    </div>
+
+    <template data-deroule-target="logo">
+        <twig:logo:horizontal_anime/>
+    </template>
+
+    {% for etape in etapes %}
+        {{ include('home/sections/deroule/detail.html.twig', {etape: etape, numero: loop.index}) }}
+    {% endfor %}
+</section>

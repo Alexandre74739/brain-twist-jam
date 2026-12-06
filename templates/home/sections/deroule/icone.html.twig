@@ -1,0 +1,9 @@
+{% if etape.defi ?? false %}
+    <span
+        class="block {{ taille }} origin-[50.475%_51%] bg-current mask-no-repeat mask-size-[100%_100%]"
+        style="mask-image: url('{{ asset('images/formes/spirale.svg') }}')"
+        {% if cible ?? true %}data-deroule-target="spirale"{% endif %}
+    ></span>
+{% else %}
+    {{ ux_icon(etape.icone, {class: taille}) }}
+{% endif %}

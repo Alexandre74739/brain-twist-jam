@@ -131,6 +131,23 @@
     }
 }
 
+.js [data-deroule-target~="carte"] {
+    opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+    .js [data-deroule-target~="carte"] {
+        opacity: 1;
+    }
+}
+
+html:has(.deroule-detail[open]) {
+    overflow: hidden;
+}
+.deroule-detail::backdrop {
+    background: color-mix(in srgb, var(--encre) 55%, transparent);
+    backdrop-filter: blur(4px);
+}
+
 @keyframes defilement {
     from {
         transform: translateX(0);

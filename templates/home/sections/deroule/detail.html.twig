@@ -1,0 +1,35 @@
+<dialog
+    id="deroule-detail-{{ numero }}"
+    aria-labelledby="deroule-detail-{{ numero }}-titre"
+    class="deroule-detail mx-0 mt-auto mb-0 w-full max-w-none overflow-hidden rounded-t-2xl border-0 bg-papier p-0 text-encre sm:m-auto sm:max-w-lg sm:rounded-xl"
+    data-deroule-target="detail"
+    data-action="click->deroule#fermerSurFond cancel->deroule#annuler"
+>
+    <div class="flex max-h-[85svh] flex-col">
+        <div class="relative shrink-0 px-6 pt-8 sm:px-10 sm:pt-10">
+            <button
+                type="button"
+                class="absolute top-4 right-4 inline-flex size-11 items-center justify-center rounded-charte transition-colors hover:text-violet motion-reduce:transition-none"
+                data-action="deroule#fermer"
+            >
+                <span class="sr-only">Fermer</span>
+                {{ ux_icon('lucide:x', {class: 'size-6'}) }}
+            </button>
+
+            <div class="flex size-16 items-center justify-center rounded-full {{ etape.defi ?? false ? 'bg-bleu-twist text-encre' : 'bg-violet text-papier' }}" aria-hidden="true">
+                {{ include('home/sections/deroule/icone.html.twig', {taille: 'size-8', cible: false}) }}
+            </div>
+            <h3 id="deroule-detail-{{ numero }}-titre" class="mt-5 text-3xl leading-tight text-balance">{{ etape.titre }}</h3>
+        </div>
+
+        <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 pt-4 pb-6 sm:px-10">
+            {% for paragraphe in etape.details %}
+                <p>{{ paragraphe }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="flex shrink-0 justify-center border-t border-encre/15 px-6 py-4 sm:px-10">
+            <div class="logo-fond-clair w-48" aria-hidden="true" data-deroule-logo></div>
+        </div>
+    </div>
+</dialog>
