@@ -37,11 +37,13 @@ Zone de protection : un espace vide égal à la hauteur des capitales de « BRAI
 ## Règles d'écran
 
 - Thème clair uniquement : fond `--papier`, le violet pour les bandeaux et sections fortes.
-- Pas d'ombre portée, ni contour/relief recopié du logo sur les boutons, cartes ou titres.
+- Pas d'ombre portée au repos, ni contour/relief recopié du logo sur les boutons, cartes ou titres. Seule exception : l'ombre douce de survol des cartes cliquables (et celle de la navbar flottante).
 - Bouton principal : rose, texte papier en Russo One, coins 6 px, passe en encre au survol. Un seul visible à la fois.
 - Bouton secondaire : papier, contour 2 px encre, texte encre.
 - Badges de profil : coins 4 px. Dev = vert (texte encre), Design = rose (texte papier, gras ≥ 19 px), Marketing = violet (texte papier).
 - Champ de formulaire : fond blanc, contour 2 px encre, bleu Twist au focus.
+- Cartes : fond papier ou blanc, contour fin de 1 px en encre à 15 % (`border border-encre/15`), coins 6 px, sans ombre au repos. Le contour 2 px encre est réservé au bouton secondaire et aux champs, jamais aux cartes. Au survol et au focus, une carte cliquable monte légèrement, passe son contour à 40 % et prend une ombre douce (`0 8px 30px -6px` encre à 28 %, la même que la navbar). Les modales suivent la même règle : pas de contour, le voile suffit à les détacher. Leur pied porte le logo horizontal animé, version fond clair (`<twig:logo:horizontal_anime/>` dans un bloc `logo-fond-clair`).
+- Défis : bleu Twist (pastille ou badge bleu Twist, spirale et texte en encre). Remplace le rose indiqué p. 10 de la charte PDF v1.1, qui garde le rose pour l'action principale.
 - Russo One (titres, boutons, chiffres) toujours en capitales ; Barlow 400/600 pour le texte, interligne 1,5, 70 caractères max par ligne.
 - Contrastes refusés pour du texte : encre sur rose, papier sur vert, papier sur bleu Twist, encre sur violet.
 - Animation de la spirale à la révélation d'un défi seulement, et désactivée si `prefers-reduced-motion`.
