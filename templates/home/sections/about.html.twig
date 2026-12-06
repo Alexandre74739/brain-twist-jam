@@ -1,0 +1,94 @@
+{% set profils = [
+    {
+        profil: 'Marketing',
+        image: 'images/profil/profil-marketing.webp',
+        alt: 'Étudiante en marketing digital souriante, assise à sa table de travail',
+        titre: 'Tu racontes le jeu',
+        texte: "Le nom, l'univers, le pitch, la page de présentation : tu donnes au jeu une identité et une vraie raison d'être joué. Tu cernes à qui il s'adresse, tu affûtes le message et tu fais en sorte qu'on ait envie d'appuyer sur « Jouer ».",
+        twist: "Un défi tombe ? Tu trouves l'angle qui en fait un argument.",
+        badge: 'bg-violet text-papier',
+    },
+    {
+        profil: 'Dev',
+        image: 'images/profil/profil-dev.webp',
+        alt: 'Étudiant en développement concentré devant son ordinateur portable',
+        titre: 'Tu donnes vie au jeu',
+        texte: "Mécaniques, contrôles, collisions, scores : tu transformes les idées de l'équipe en jeu jouable. Tu prototypes vite, tu testes, tu corriges, et tu fais tourner le tout jusqu'à la dernière minute.",
+        twist: 'Un défi tombe ? Tu adaptes le code sans tout casser.',
+        badge: 'bg-vert text-encre',
+    },
+    {
+        profil: 'Design',
+        image: 'images/profil/profil-design.webp',
+        alt: 'Étudiante en design pensive, en train de travailler sur son ordinateur',
+        titre: 'Tu dessines le jeu',
+        texte: "Personnages, décors, interfaces, animations : tu poses la direction artistique et tu donnes au jeu son ambiance. Tu penses à l'expérience du joueur pour que tout soit lisible, cohérent et beau.",
+        twist: "Un défi tombe ? Tu réinventes l'ambiance en quelques heures.",
+        badge: 'bg-rose text-papier',
+    },
+] %}
+
+<section
+    id="a-propos"
+    aria-labelledby="about-titre"
+    class="px-5 pt-24 pb-20 sm:px-8 sm:pt-32 sm:pb-28 lg:px-12"
+    data-controller="entree"
+    data-entree-declencheur-value="scroll"
+    data-entree-ecart-value="0.12"
+>
+    <div class="mx-auto max-w-[90rem]">
+        <header class="max-w-4xl">
+            <h2 id="about-titre" data-entree-target="element" class="text-4xl leading-[1.05] text-balance sm:text-5xl xl:text-6xl">
+                Une game jam qui te retourne le cerveau
+            </h2>
+            <div data-entree-target="element" class="mt-6 max-w-[65ch] space-y-4 text-lg sm:mt-8 sm:text-xl">
+                <p>
+                    Une game jam, c'est un marathon créatif : une équipe, un thème, un temps limité, et un jeu vidéo à la fin. En bref, que du fun.
+                </p>
+                <p>
+                    La Brain Twist, <strong class="font-semibold">game jam inter-écoles de Grenoble</strong>, ajoute un twist : les règles changent pendant que tu crées.
+                    Et que tu sois dev, design ou marketing, ton rôle compte.
+                </p>
+            </div>
+        </header>
+
+        <ul class="mt-14 grid gap-6 md:grid-cols-3 lg:mt-20 lg:gap-8">
+            {% for item in profils %}
+                <li data-entree-target="element">
+                    <article aria-labelledby="about-profil-{{ loop.index }}" class="flex h-full flex-col overflow-hidden rounded-charte border border-encre/15 bg-papier">
+                        <div class="relative aspect-[4/3] overflow-hidden bg-violet">
+                            <img
+                                src="{{ asset(item.image) }}"
+                                alt="{{ item.alt }}"
+                                width="480"
+                                height="360"
+                                loading="lazy"
+                                decoding="async"
+                                class="size-full object-cover"
+                            >
+                            <p class="absolute bottom-4 left-4 rounded-badge px-3 py-1 font-titre text-xl uppercase {{ item.badge }}">{{ item.profil }}</p>
+                        </div>
+                        <div class="flex flex-1 flex-col p-6 sm:p-8">
+                            <h3 id="about-profil-{{ loop.index }}" class="text-2xl leading-tight">{{ item.titre }}</h3>
+                            <p class="mt-3">{{ item.texte }}</p>
+                            <p class="mt-auto pt-6">
+                                <span class="block border-t border-encre/15 pt-4 font-semibold">{{ item.twist }}</span>
+                            </p>
+                        </div>
+                    </article>
+                </li>
+            {% endfor %}
+        </ul>
+
+        <twig:ui:bandeau
+            id="about-cta-titre"
+            niveau="h3"
+            titre="La game jam inter-⁠écoles de Grenoble"
+            texte="Deux semaines, en mars et avril 2027, pour créer un jeu vidéo entre écoles grenobloises. Seul ou à quatre, dev, design ou marketing : prépare-toi à trois twists."
+            :href="path('app_register')"
+            libelle="Je me préinscris"
+            class="mt-14 lg:mt-20"
+            data-entree-target="element"
+        />
+    </div>
+</section>
