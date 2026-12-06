@@ -20,6 +20,7 @@ export default class extends Controller {
         ecart: { type: Number, default: 0.2 },
         duree: { type: Number, default: 0.6 },
         distance: { type: Number, default: 24 },
+        seuil: { type: Number, default: 0.3 },
     };
 
     connect() {
@@ -34,7 +35,7 @@ export default class extends Controller {
             this.arreter = inView(this.element, () => {
                 this.jouer();
                 this.arreter?.();
-            }, { amount: 0.3 });
+            }, { amount: this.seuilValue });
         } else {
             this.jouer();
         }
