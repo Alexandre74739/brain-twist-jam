@@ -1,0 +1,67 @@
+{% set cible = date(date_lancement) %}
+{% set ecart = date().diff(cible) %}
+{% set termine = ecart.invert == 1 %}
+{% set unites = [
+    {cle: 'jours', libelle: 'Jours', valeur: termine ? 0 : ecart.days},
+    {cle: 'heures', libelle: 'Heures', valeur: termine ? 0 : ecart.h},
+    {cle: 'minutes', libelle: 'Minutes', valeur: termine ? 0 : ecart.i},
+    {cle: 'secondes', libelle: 'Secondes', valeur: termine ? 0 : ecart.s},
+] %}
+
+<section
+    id="compte-a-rebours"
+    aria-labelledby="rebours-titre"
+    class="relative mt-16 bg-bleu-twist text-encre [clip-path:inset(-5rem_0_0_0)] sm:mt-24"
+    data-controller="compte-a-rebours"
+    data-compte-a-rebours-cible-value="{{ cible|date('c') }}"
+>
+    <svg
+        class="pointer-events-none absolute inset-x-0 bottom-full -mb-px block h-[clamp(1.5rem,4.5vw,4rem)] w-full text-bleu-twist"
+        viewBox="0 0 1440 100"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+    >
+        <path d="M0 100L1440 0V100Z" fill="currentColor"/>
+    </svg>
+
+    <div class="pointer-events-none absolute inset-0 overflow-hidden lg:hidden" aria-hidden="true">
+        <twig:logo:spirale class="bt-spirale-seule absolute top-1/2 left-1/2 aspect-square h-[92%] -translate-1/2 opacity-25"/>
+    </div>
+
+    <div class="pointer-events-none absolute inset-0 hidden lg:block" aria-hidden="true">
+        <twig:logo:spirale class="bt-spirale-seule absolute top-[calc(-1*clamp(1.5rem,4.5vw,4rem))] right-0 aspect-square h-[150%] max-w-none translate-x-[30%] opacity-45"/>
+    </div>
+
+    <div
+        class="relative mx-auto grid max-w-[90rem] items-center gap-8 px-5 pt-10 pb-12 text-center sm:px-8 sm:pt-16 sm:pb-16 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16 lg:px-12 lg:text-left"
+        data-controller="entree"
+        data-entree-declencheur-value="scroll"
+        data-entree-seuil-value="0.3"
+    >
+        <div class="mx-auto max-w-[52ch] lg:mx-0">
+            <h2 id="rebours-titre" data-entree-target="element" class="text-3xl leading-[1.05] text-balance sm:text-4xl xl:text-5xl">
+                <span data-compte-a-rebours-target="enCours" {% if termine %}hidden{% endif %}>Le thème tombe dans</span>
+                <span data-compte-a-rebours-target="termine" {% if not termine %}hidden{% endif %}>La jam a commencé</span>
+            </h2>
+            <p data-entree-target="element" class="mt-4 text-lg font-semibold text-pretty">
+                Deux semaines pour créer ton jeu vidéo avec des passionnés de Grenoble et d'ailleurs.
+                Garde ta place pour la Brain Twist Jam : c'est fun et gratuit.
+            </p>
+        </div>
+
+        <div data-entree-target="element" class="mx-auto flex w-full max-w-max flex-col gap-4">
+            <div {% if termine %}hidden{% endif %} data-compte-a-rebours-target="compteur">
+                <ul role="timer" aria-labelledby="rebours-titre" class="grid grid-cols-4 gap-px overflow-hidden rounded-charte border border-encre/15 bg-encre/15">
+                    {% for unite in unites %}
+                        <li class="flex min-w-[4.5rem] flex-col items-center bg-papier px-3 py-4 sm:min-w-28 sm:px-4 sm:py-5">
+                            <span class="font-titre text-3xl leading-none tabular-nums sm:text-5xl" data-compte-a-rebours-target="{{ unite.cle }}">{{ '%02d'|format(unite.valeur) }}</span>
+                            <span class="mt-2 text-xs font-bold tracking-wide uppercase sm:text-sm">{{ unite.libelle }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <twig:ui:bouton :href="path('app_register')" class="w-full bg-rose hover:bg-(--rose-sombre)">Je me préinscris</twig:ui:bouton>
+        </div>
+    </div>
+</section>
