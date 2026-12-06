@@ -1,0 +1,50 @@
+{% props titre, ecole, adresse, itineraire, site, photo_principale, photo_secondaire, id %}
+
+<article {{ attributes.defaults({class: 'grid items-center gap-10 lg:grid-cols-12 lg:gap-16'}) }} aria-labelledby="{{ id }}">
+    <div class="relative lg:col-span-7 lg:pb-16">
+        <img
+            src="{{ asset(photo_principale.src) }}"
+            alt="{{ photo_principale.alt }}"
+            width="1000"
+            height="741"
+            loading="lazy"
+            decoding="async"
+            class="aspect-4/3 w-full rounded-charte object-cover lg:w-[82%]"
+        >
+        <img
+            src="{{ asset(photo_secondaire.src) }}"
+            alt="{{ photo_secondaire.alt }}"
+            width="1200"
+            height="675"
+            loading="lazy"
+            decoding="async"
+            class="absolute right-0 bottom-0 hidden aspect-video w-[46%] rounded-charte border-6 border-papier object-cover lg:block"
+        >
+        <p class="absolute top-4 left-4 inline-flex items-center gap-2 rounded-badge bg-bleu-twist px-3 py-1.5 font-titre text-sm text-encre uppercase">
+            {{ ux_icon('lucide:map-pin', {class: 'size-4'}) }}
+            Grenoble
+        </p>
+    </div>
+
+    <div class="lg:col-span-5">
+        <h3 id="{{ id }}" class="text-3xl leading-tight text-balance sm:text-4xl">{{ titre }}</h3>
+        <div class="mt-5 max-w-[60ch] space-y-4 text-lg">
+            {% block content %}{% endblock %}
+        </div>
+
+        <address class="mt-8 border-y border-encre/15 py-5 not-italic">
+            <span class="block text-sm font-semibold tracking-wide uppercase">{{ ecole }}</span>
+            <span class="mt-1 block text-lg">{{ adresse }}</span>
+        </address>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+            <twig:ui:bouton :href="itineraire" variante="secondaire" icone="lucide:navigation" target="_blank" rel="noopener">
+                Itinéraire<span class="sr-only"> (nouvel onglet)</span>
+            </twig:ui:bouton>
+            <a href="{{ site }}" target="_blank" rel="noopener" class="group inline-flex min-h-12 items-center gap-1.5 px-2 font-semibold text-violet underline-offset-4 hover:underline">
+                Découvrir le campus<span class="sr-only"> (nouvel onglet)</span>
+                {{ ux_icon('lucide:arrow-up-right', {class: 'size-5 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none'}) }}
+            </a>
+        </div>
+    </div>
+</article>

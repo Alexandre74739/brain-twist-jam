@@ -1,0 +1,42 @@
+{% props nom, photo, linkedin, portfolio %}
+
+{% set liens = [
+    {href: portfolio, libelle: 'Portfolio'},
+    {href: linkedin, libelle: 'LinkedIn'},
+] %}
+
+<figure {{ attributes.defaults({class: 'flex h-full flex-col rounded-charte border border-encre/15 bg-papier p-6 sm:px-8 sm:py-7'}) }}>
+    {{ ux_icon('ri:double-quotes-l', {class: '-mt-1 -ml-1.5 size-10 text-bleu-twist sm:size-12'}) }}
+    <blockquote class="mt-1 flex-1 space-y-3 text-lg leading-relaxed">
+        {% block content %}{% endblock %}
+    </blockquote>
+
+    <figcaption class="mt-5 flex items-center gap-4 border-t border-encre/15 pt-5">
+        <img
+            src="{{ asset(photo) }}"
+            alt=""
+            width="64"
+            height="64"
+            loading="lazy"
+            decoding="async"
+            class="size-16 shrink-0 rounded-full object-cover"
+        >
+        <span class="min-w-0">
+            <span class="block font-titre text-lg leading-tight text-violet uppercase">{{ nom }}</span>
+            <span class="mt-0.5 block font-semibold">Co-organisateur de la Brain Twist Jam</span>
+            <span class="mt-1 flex flex-wrap gap-x-5">
+                {% for lien in liens %}
+                    <a
+                        href="{{ lien.href }}"
+                        target="_blank"
+                        rel="noopener"
+                        class="group/lien inline-flex min-h-8 items-center gap-1 font-semibold text-violet underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-encre"
+                    >
+                        {{ lien.libelle }}<span class="sr-only"> de {{ nom }} (nouvel onglet)</span>
+                        {{ ux_icon('lucide:arrow-up-right', {class: 'size-4 shrink-0 transition-transform group-hover/lien:translate-x-0.5 group-hover/lien:-translate-y-0.5 motion-reduce:transition-none'}) }}
+                    </a>
+                {% endfor %}
+            </span>
+        </span>
+    </figcaption>
+</figure>
