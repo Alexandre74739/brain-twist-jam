@@ -1,0 +1,127 @@
+{% set infos = [
+    {label: 'Prix', valeur: 'Gratuit', detail: "Aucun frais, ni à l'inscription ni pendant la jam.", icone: 'lucide:ticket'},
+    {label: 'Lieu', valeur: 'En ligne', detail: 'Depuis chez toi, ou sur place à My Digital School Grenoble.', icone: 'lucide:map-pin'},
+    {label: 'Dates', valeur: 'Deux semaines', detail: "En mars et avril 2027, tu t'organises comme tu veux.", icone: 'lucide:calendar-days'},
+    {label: 'Équipe', valeur: "Seul ou jusqu'à 4", detail: 'Avec qui tu veux, étudiant ou non.', icone: 'lucide:users'},
+    {label: 'Matériel', valeur: 'Un ordinateur', detail: 'Et une connexion internet pour suivre le Discord.', icone: 'lucide:laptop'},
+    {label: 'À la fin', valeur: 'Un jeu publié', detail: 'Sur itch.io, prêt à montrer dans ton portfolio.', icone: 'lucide:gamepad-2'},
+] %}
+
+{% set ecoles = [
+    {nom: 'My Digital School', logo: 'images/ecoles/my-digital-school.svg', site: 'https://www.mydigitalschool.com'},
+    {nom: 'Studio M', logo: 'images/ecoles/studio-m.svg', site: 'https://www.studio-m.fr'},
+    {nom: 'Pigier', logo: 'images/ecoles/pigier.svg', site: 'https://www.pigier.com'},
+    {nom: 'MBway', logo: 'images/ecoles/mbway.svg', site: 'https://www.mbway.com'},
+    {nom: 'IPAC Bachelor Factory', logo: 'images/ecoles/ipac-bachelor-factory.svg', site: 'https://www.ipacbachelorfactory.com'},
+] %}
+
+{% set organisateurs = [
+    {nom: 'Alexandre-Philippe Perez', photo: 'images/organisateurs/alexandre-philippe-perez.webp', linkedin: 'https://www.linkedin.com/in/alexandre74739/', portfolio: 'https://fablioo.com'},
+    {nom: 'Sabry Cheribet', photo: 'images/organisateurs/sabry-cheribet.webp', linkedin: 'https://www.linkedin.com/in/sabry-cheribet', portfolio: 'https://sabry-cheribet.netlify.app/'},
+] %}
+
+<section
+    id="profils"
+    aria-labelledby="profils-titre"
+    class="px-5 pt-8 pb-20 sm:px-8 sm:pb-28 lg:px-12"
+>
+    <div class="mx-auto max-w-[90rem]">
+        <header class="max-w-4xl" data-controller="entree" data-entree-declencheur-value="scroll" data-entree-seuil-value="0.15">
+            <h2 id="profils-titre" data-entree-target="element" class="text-4xl leading-[1.05] text-balance sm:text-5xl xl:text-6xl">
+                Pas besoin d'être étudiant pour jouer
+            </h2>
+            <div data-entree-target="element" class="mt-6 max-w-[65ch] space-y-4 text-lg sm:mt-8 sm:text-xl">
+                <p>
+                    La Brain Twist Jam n'est pas réservée aux écoles qui la soutiennent. Salarié, freelance, en reconversion, autodidacte
+                    ou simple curieux : elle est <strong class="font-semibold">ouverte à tout le monde</strong>, de Grenoble ou d'ailleurs,
+                    avec les mêmes règles pour chacun.
+                </p>
+                <p>
+                    Jamais créé de jeu vidéo ? Aucun problème. Un jeu a besoin de <strong class="font-semibold">code, de dessin, de son,
+                        d'une histoire et d'une page pour le présenter</strong> : chaque compétence y trouve sa place, et les twists bousculent
+                    autant les débutants que les habitués.
+                </p>
+            </div>
+        </header>
+
+        <div class="mt-12 lg:mt-16" data-controller="entree" data-entree-declencheur-value="scroll" data-entree-seuil-value="0.15">
+            <twig:profils:fiche_pratique
+                id="profils-fiche-titre"
+                :infos="infos"
+                :href="path('app_register')"
+                data-entree-target="element"
+            />
+        </div>
+
+        <div class="mt-20 lg:mt-28" data-controller="entree" data-entree-declencheur-value="scroll" data-entree-seuil-value="0.15">
+            <twig:profils:campus
+                id="profils-campus-titre"
+                titre="Envie de créer en étant entouré ? Viens sur place"
+                ecole="My Digital School Grenoble"
+                adresse="22 rue Galilée, 38400 Saint-Martin-d'Hères"
+                itineraire="https://www.google.com/maps/search/?api=1&query=My+Digital+School+22+rue+Galil%C3%A9e+38400+Saint-Martin-d%27H%C3%A8res"
+                site="https://www.mydigitalschool.com/ecole-multimedia-grenoble"
+                :photo_principale="{src: 'images/mds/campus.webp', alt: 'Deux étudiants échangent autour d’un ordinateur portable dans les locaux de My Digital School Grenoble'}"
+                :photo_secondaire="{src: 'images/mds/grenoble.webp', alt: 'Grenoble, l’Isère et les montagnes enneigées en arrière-plan'}"
+                data-entree-target="element"
+            >
+                <p>
+                    Pendant les deux semaines, My Digital School Grenoble peut t'accueillir pour travailler dans ses locaux.
+                    Pratique pour sortir de chez toi, croiser d'autres équipes et avancer ensemble.
+                </p>
+                <p>Tu préfères rester bien au chaud chez toi ? Rien ne change : tout le reste se passe en ligne.</p>
+            </twig:profils:campus>
+        </div>
+
+        <div class="mt-20 lg:mt-28" data-controller="entree" data-entree-declencheur-value="scroll" data-entree-seuil-value="0.15">
+            <h3 id="profils-ecoles-titre" data-entree-target="element" class="text-3xl leading-tight text-balance sm:text-4xl">
+                Cinq écoles grenobloises dans l'aventure
+            </h3>
+            <div data-entree-target="element" class="mt-4 max-w-[65ch] space-y-4 text-lg">
+                <p>
+                    My Digital School, Studio M, Pigier, MBway et IPAC Bachelor Factory soutiennent la Brain Twist Jam.
+                    Digital, design graphique, son, commerce, marketing : à elles cinq, elles couvrent
+                    <strong class="font-semibold">tous les métiers qui font un jeu vidéo</strong>.
+                </p>
+            </div>
+            <ul aria-labelledby="profils-ecoles-titre" class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-5">
+                {% for ecole in ecoles %}
+                    <li data-entree-target="element">
+                        <twig:profils:ecole :nom="ecole.nom" :logo="ecole.logo" :site="ecole.site"/>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="mt-20 lg:mt-28" data-controller="entree" data-entree-declencheur-value="scroll" data-entree-seuil-value="0.15">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <h3 id="profils-mot-titre" data-entree-target="element" class="text-3xl leading-tight text-balance sm:text-4xl">
+                    Le mot des organisateurs
+                </h3>
+                <a href="{{ path('app_home') }}#contact" data-entree-target="element" class="group inline-flex min-h-12 items-center gap-1.5 font-semibold text-violet underline-offset-4 hover:underline">
+                    Nous écrire
+                    {{ ux_icon('lucide:arrow-right', {class: 'size-5 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none'}) }}
+                </a>
+            </div>
+
+            <ul aria-labelledby="profils-mot-titre" class="mt-10 grid gap-6 lg:grid-cols-2 lg:gap-8">
+                <li data-entree-target="element">
+                    <twig:profils:citation :nom="organisateurs[0].nom" :photo="organisateurs[0].photo" :linkedin="organisateurs[0].linkedin" :portfolio="organisateurs[0].portfolio">
+                        <p>
+                            Avant le dev, j'étais animateur. J'ai toujours aimé créer des choses pour les autres et les voir s'amuser avec.
+                            La Brain Twist Jam, c'est l'occasion de continuer, cette fois avec un jeu vidéo, et de pousser chacun à dépasser ses limites.
+                        </p>
+                    </twig:profils:citation>
+                </li>
+                <li data-entree-target="element">
+                    <twig:profils:citation :nom="organisateurs[1].nom" :photo="organisateurs[1].photo" :linkedin="organisateurs[1].linkedin" :portfolio="organisateurs[1].portfolio">
+                        <p>
+                            Une game jam, c'est l'endroit idéal pour rencontrer des gens qui ne pensent pas comme toi, et apprendre d'eux.
+                            Viens avec une idée, un talent ou simplement ta curiosité : on s'occupe du reste.
+                        </p>
+                    </twig:profils:citation>
+                </li>
+            </ul>
+        </div>
+    </div>
+</section>
