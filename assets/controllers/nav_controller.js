@@ -19,6 +19,7 @@ export default class extends Controller {
     connect() {
         this.mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)');
         this.surveillerSections();
+        this.suivreDefilement();
     }
 
     disconnect() {
@@ -79,6 +80,11 @@ export default class extends Controller {
         if (this.estOuvert() && Math.abs(window.scrollY - this.defilementAOuverture) > 24) {
             this.fermer();
         }
+    }
+
+    suivreDefilement() {
+        this.element.dataset.defile = String(window.scrollY > 20);
+        this.fermerAuDefilement();
     }
 
     fermerAvecEchap(event) {

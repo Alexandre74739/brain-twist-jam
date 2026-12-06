@@ -1,0 +1,26 @@
+<section
+    id="accueil"
+    aria-labelledby="hero-titre"
+    class="relative bg-violet [.js_&]:h-[280vh] motion-reduce:[.js_&]:h-auto"
+    data-controller="hero-zoom"
+>
+    <div class="sticky top-0 h-svh w-full overflow-hidden" data-hero-zoom-target="scene">
+        <div class="absolute inset-0" aria-hidden="true">
+            <twig:fond:ondes fond="--violet" proche="--papier" lointaine="--papier" :actif="false" data-hero-zoom-target="fond"/>
+            <div class="absolute inset-0 bg-linear-to-b from-transparent to-violet"></div>
+        </div>
+
+        <twig:hero:bandeaux :textes="[
+            'Un thème, deux semaines, trois défis : à toi de jouer',
+            'Code, design ou marketing : tout le monde a sa place',
+        ]"/>
+
+        <twig:logo:spirale class="pointer-events-none absolute top-1/2 left-1/2 aspect-square h-[62%] -translate-1/2 opacity-50 md:h-[88%]"/>
+
+        <twig:hero:label texte="Venez vite rejoindre l'aventure de la game jam"/>
+
+        <twig:hero:carte/>
+
+        <twig:hero:signature/>
+    </div>
+</section>

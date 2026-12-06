@@ -1,0 +1,11 @@
+{% props fond = '--papier', proche = '--violet', lointaine = '--encre', actif = true %}
+
+<canvas
+    {{ attributes.defaults({class: 'absolute inset-0 size-full'}) }}
+    aria-hidden="true"
+    data-controller="ondes"
+    data-ondes-fond-value="{{ fond }}"
+    data-ondes-proche-value="{{ proche }}"
+    data-ondes-lointaine-value="{{ lointaine }}"
+    data-ondes-actif-value="{{ actif ? 'true' : 'false' }}"
+></canvas>

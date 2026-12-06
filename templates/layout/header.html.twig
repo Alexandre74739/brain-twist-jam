@@ -7,18 +7,19 @@
 ] %}
 
 <header
-    class="sticky top-0 z-50 bg-papier"
+    class="group/entete fixed inset-x-0 top-0 z-50 transition-[padding] duration-500 ease-out data-[defile=true]:px-3 data-[defile=true]:pt-3 sm:data-[defile=true]:px-4 motion-reduce:transition-none"
     data-controller="nav"
-    data-action="keydown@window->nav#fermerAvecEchap scroll@window->nav#fermerAuDefilement:passive"
+    data-defile="false"
+    data-action="keydown@window->nav#fermerAvecEchap scroll@window->nav#suivreDefilement:passive"
 >
-    <nav aria-label="Navigation principale" class="mx-auto flex h-18 max-w-[90rem] items-center gap-3 px-4 sm:h-24 sm:gap-4 sm:px-8 lg:px-12">
+    <nav aria-label="Navigation principale" class="mx-auto flex h-18 max-w-[90rem] items-center gap-3 rounded-none border-2 border-transparent bg-transparent px-4 transition-[background-color,border-color,border-radius] duration-500 ease-out group-data-[defile=true]/entete:rounded-xl group-data-[defile=true]/entete:border-encre group-data-[defile=true]/entete:bg-papier sm:h-24 sm:gap-4 sm:px-8 lg:px-12 motion-reduce:transition-none">
         <a href="{{ path('app_home') }}" class="shrink-0" aria-label="Brain Twist Jam, retour à l'accueil">
             <img
                 src="{{ asset('images/logo/BrainTwist_horizontal_fond_clair.svg') }}"
                 alt="Brain Twist Jam"
                 width="180"
                 height="83"
-                class="h-auto w-32 sm:w-45"
+                class="h-auto w-32 sm:w-40"
             >
         </a>
 

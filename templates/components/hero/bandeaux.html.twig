@@ -1,0 +1,14 @@
+{% props textes = [] %}
+
+<div {{ attributes.defaults({class: 'absolute inset-x-0 top-[74%] flex flex-col gap-2 md:top-1/2 md:translate-y-[calc(-50%+3rem)]'}) }}>
+    {% for texte in textes %}
+        <p class="w-full overflow-hidden whitespace-nowrap">
+            <span class="sr-only">{{ texte }}</span>
+            <span class="defilement {{ loop.index is even ? 'defilement-inverse' }} flex w-max" aria-hidden="true">
+                {% for i in 1..2 %}
+                    <span class="pr-[0.5em] font-titre text-4xl uppercase leading-tight {{ loop.parent.loop.index is even ? 'text-papier/60' : 'text-papier' }} md:text-7xl lg:text-8xl">{{ texte }} ✦</span>
+                {% endfor %}
+            </span>
+        </p>
+    {% endfor %}
+</div>

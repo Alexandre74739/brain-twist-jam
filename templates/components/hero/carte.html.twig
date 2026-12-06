@@ -1,0 +1,35 @@
+<div
+    {{ attributes.defaults({class: 'relative z-10 size-full origin-center overflow-hidden bg-papier will-change-transform'}) }}
+    data-hero-zoom-target="carte"
+>
+    <div class="relative size-full" data-hero-zoom-target="flou">
+        <twig:fond:ondes fond="--papier" proche="--violet" lointaine="--encre"/>
+
+        <div class="relative flex size-full items-center overflow-y-auto pt-18 sm:pt-24">
+            <div class="mx-auto grid w-full max-w-[90rem] items-center gap-8 px-5 py-10 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:px-12">
+                <div class="order-2 text-center lg:order-1 lg:text-left" data-controller="entree">
+                    <h1 id="hero-titre" data-entree-target="element" class="text-4xl leading-[1.1] text-balance sm:text-5xl xl:text-[64px]">
+                        La game jam de Grenoble
+                    </h1>
+                    <p data-entree-target="element" class="mx-auto mt-6 max-w-[60ch] text-lg sm:text-xl lg:mx-0">
+                        Pendant deux semaines, entre mars et avril 2027, les écoles de l'agglomération grenobloise
+                        se retrouvent pour créer des jeux vidéo, seul ou à quatre. Dev, design ou marketing, tu as ta
+                        place : le thème tombe au lancement, puis trois défis viennent bousculer ton projet.
+                    </p>
+
+                    <div data-entree-target="element" class="mt-10 flex flex-wrap justify-center gap-4 lg:justify-start">
+                        <twig:ui:bouton :href="path('app_register')">Je me préinscris</twig:ui:bouton>
+                        <twig:ui:bouton href="#a-propos" variante="secondaire">Découvrir la jam</twig:ui:bouton>
+                    </div>
+                </div>
+
+                <div
+                    class="logo-fond-clair order-1 mx-auto w-full max-w-48 sm:max-w-md lg:order-2 lg:max-w-none [@media(max-height:760px)]:max-w-40 [@media(max-height:760px)_and_(min-width:64rem)]:max-w-sm"
+                    data-controller="logo"
+                >
+                    <twig:logo:principal_anime/>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

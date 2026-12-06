@@ -137,3 +137,39 @@
         opacity: 1;
     }
 }
+
+@keyframes defilement {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+.defilement {
+    animation: defilement 28s linear infinite;
+}
+.defilement-inverse {
+    animation-duration: 34s;
+    animation-direction: reverse;
+}
+@media (prefers-reduced-motion: reduce) {
+    .defilement {
+        animation: none;
+    }
+}
+
+@keyframes rotation-spirale {
+    to {
+        transform: rotate(1turn);
+    }
+}
+.bt-spirale-seule {
+    transform-origin: 50.475% 51%;
+    animation: rotation-spirale 40s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+    .bt-spirale-seule {
+        animation: none;
+    }
+}
