@@ -16,9 +16,35 @@
 ] %}
 
 {% set organisateurs = [
-    {nom: 'Alexandre-Philippe Perez', photo: 'images/organisateurs/alexandre-philippe-perez.webp', linkedin: 'https://www.linkedin.com/in/alexandre74739/', portfolio: 'https://fablioo.com'},
-    {nom: 'Sabry Cheribet', photo: 'images/organisateurs/sabry-cheribet.webp', linkedin: 'https://www.linkedin.com/in/sabry-cheribet', portfolio: 'https://sabry-cheribet.netlify.app/'},
+    {
+        nom: 'Alexandre-Philippe Perez',
+        photo: 'images/organisateurs/alexandre-philippe-perez.webp',
+        linkedin: 'https://www.linkedin.com/in/alexandre74739/',
+        portfolio: 'https://fablioo.com',
+        citation: "Avant le dev, j'étais animateur. J'ai toujours aimé créer des choses pour les autres et les voir s'amuser avec. La Brain Twist Jam, c'est l'occasion de continuer, cette fois avec un jeu vidéo, et de pousser chacun à dépasser ses limites.",
+    },
+    {
+        nom: 'Sabry Cheribet',
+        photo: 'images/organisateurs/sabry-cheribet.webp',
+        linkedin: 'https://www.linkedin.com/in/sabry-cheribet',
+        portfolio: 'https://sabry-cheribet.netlify.app/',
+        citation: "Une game jam, c'est l'endroit idéal pour rencontrer des gens qui ne pensent pas comme toi, et apprendre d'eux. Viens avec une idée, un talent ou simplement ta curiosité : on s'occupe du reste.",
+    },
 ] %}
+
+{% set campus = {
+    titre: 'Envie de créer en étant entouré ? Viens sur place',
+    paragraphes: [
+        "Pendant les deux semaines, My Digital School Grenoble peut t'accueillir pour travailler dans ses locaux. Pratique pour sortir de chez toi, croiser d'autres équipes et avancer ensemble.",
+        'Tu préfères rester bien au chaud chez toi ? Rien ne change : tout le reste se passe en ligne.',
+    ],
+    ecole: 'My Digital School Grenoble',
+    adresse: "22 rue Galilée, 38400 Saint-Martin-d'Hères",
+    itineraire: 'https://www.google.com/maps/search/?api=1&query=My+Digital+School+22+rue+Galil%C3%A9e+38400+Saint-Martin-d%27H%C3%A8res',
+    site: 'https://www.mydigitalschool.com/ecole-multimedia-grenoble',
+    photo_principale: {src: 'images/mds/campus.webp', alt: 'Deux étudiants échangent autour d’un ordinateur portable dans les locaux de My Digital School Grenoble'},
+    photo_secondaire: {src: 'images/mds/grenoble.webp', alt: 'Grenoble, l’Isère et les montagnes enneigées en arrière-plan'},
+} %}
 
 <section
     id="profils"
@@ -45,32 +71,15 @@
         </header>
 
         <div class="mt-12 lg:mt-16" data-controller="entree" data-entree-declencheur-value="scroll" data-entree-seuil-value="0.15">
-            <twig:profils:fiche_pratique
-                id="profils-fiche-titre"
-                :infos="infos"
-                :href="path('app_register')"
-                data-entree-target="element"
-            />
+            <div data-entree-target="element">
+                {{ include('home/sections/profils/fiche_pratique.html.twig') }}
+            </div>
         </div>
 
         <div class="mt-20 lg:mt-28" data-controller="entree" data-entree-declencheur-value="scroll" data-entree-seuil-value="0.15">
-            <twig:profils:campus
-                id="profils-campus-titre"
-                titre="Envie de créer en étant entouré ? Viens sur place"
-                ecole="My Digital School Grenoble"
-                adresse="22 rue Galilée, 38400 Saint-Martin-d'Hères"
-                itineraire="https://www.google.com/maps/search/?api=1&query=My+Digital+School+22+rue+Galil%C3%A9e+38400+Saint-Martin-d%27H%C3%A8res"
-                site="https://www.mydigitalschool.com/ecole-multimedia-grenoble"
-                :photo_principale="{src: 'images/mds/campus.webp', alt: 'Deux étudiants échangent autour d’un ordinateur portable dans les locaux de My Digital School Grenoble'}"
-                :photo_secondaire="{src: 'images/mds/grenoble.webp', alt: 'Grenoble, l’Isère et les montagnes enneigées en arrière-plan'}"
-                data-entree-target="element"
-            >
-                <p>
-                    Pendant les deux semaines, My Digital School Grenoble peut t'accueillir pour travailler dans ses locaux.
-                    Pratique pour sortir de chez toi, croiser d'autres équipes et avancer ensemble.
-                </p>
-                <p>Tu préfères rester bien au chaud chez toi ? Rien ne change : tout le reste se passe en ligne.</p>
-            </twig:profils:campus>
+            <div data-entree-target="element">
+                {{ include('home/sections/profils/campus.html.twig') }}
+            </div>
         </div>
 
         <div class="mt-20 lg:mt-28" data-controller="entree" data-entree-declencheur-value="scroll" data-entree-seuil-value="0.15">
@@ -87,7 +96,7 @@
             <ul aria-labelledby="profils-ecoles-titre" class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-5">
                 {% for ecole in ecoles %}
                     <li data-entree-target="element">
-                        <twig:profils:ecole :nom="ecole.nom" :logo="ecole.logo" :site="ecole.site"/>
+                        {{ include('home/sections/profils/ecole.html.twig', {ecole: ecole}) }}
                     </li>
                 {% endfor %}
             </ul>
@@ -105,22 +114,11 @@
             </div>
 
             <ul aria-labelledby="profils-mot-titre" class="mt-10 grid gap-6 lg:grid-cols-2 lg:gap-8">
-                <li data-entree-target="element">
-                    <twig:profils:citation :nom="organisateurs[0].nom" :photo="organisateurs[0].photo" :linkedin="organisateurs[0].linkedin" :portfolio="organisateurs[0].portfolio">
-                        <p>
-                            Avant le dev, j'étais animateur. J'ai toujours aimé créer des choses pour les autres et les voir s'amuser avec.
-                            La Brain Twist Jam, c'est l'occasion de continuer, cette fois avec un jeu vidéo, et de pousser chacun à dépasser ses limites.
-                        </p>
-                    </twig:profils:citation>
-                </li>
-                <li data-entree-target="element">
-                    <twig:profils:citation :nom="organisateurs[1].nom" :photo="organisateurs[1].photo" :linkedin="organisateurs[1].linkedin" :portfolio="organisateurs[1].portfolio">
-                        <p>
-                            Une game jam, c'est l'endroit idéal pour rencontrer des gens qui ne pensent pas comme toi, et apprendre d'eux.
-                            Viens avec une idée, un talent ou simplement ta curiosité : on s'occupe du reste.
-                        </p>
-                    </twig:profils:citation>
-                </li>
+                {% for organisateur in organisateurs %}
+                    <li data-entree-target="element">
+                        {{ include('home/sections/profils/citation.html.twig', {organisateur: organisateur}) }}
+                    </li>
+                {% endfor %}
             </ul>
         </div>
     </div>
