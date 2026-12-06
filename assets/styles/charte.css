@@ -6,7 +6,8 @@
     --rose: #E71D73;
     --vert: #56B78B;
 
-    --violet-sombre: color-mix(in srgb, var(--violet) 78%, black);
+    --violet-sombre: color-mix(in srgb, var(--violet) 85%, black);
+    --rose-sombre: color-mix(in srgb, var(--rose) 85%, black);
 
     /* Couleurs des profils : ne jamais les intervertir. */
     --profil-dev: var(--vert);
