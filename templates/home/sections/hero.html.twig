@@ -10,16 +10,16 @@
             <div class="absolute inset-0 bg-linear-to-b from-transparent to-violet"></div>
         </div>
 
-        <twig:hero:bandeaux
-            :textes="[
-            'Un thème, deux semaines, trois défis : à toi de jouer',
-            'Code, design ou marketing : tout le monde a sa place',
-        ]"
-        />
+        {{ include('home/sections/hero/bandeaux.html.twig', {
+            textes: [
+                'Un thème, deux semaines, trois défis : à toi de jouer',
+                'Code, design ou marketing : tout le monde a sa place',
+            ],
+        }) }}
 
         <twig:logo:spirale class="bt-spirale-seule pointer-events-none absolute top-1/2 left-1/2 aspect-square h-[56%] -translate-1/2 md:h-[80%]"/>
 
-        <twig:hero:label texte="Venez vite rejoindre l'aventure"/>
+        {{ include('home/sections/hero/label.html.twig', {texte: "Venez vite rejoindre l'aventure"}) }}
 
         <div
             class="bt-spirale-seule pointer-events-none absolute top-1/2 left-1/2 z-30 aspect-square h-[56%] -translate-1/2 mask-no-repeat mask-size-[100%_100%] md:h-[80%]"
@@ -28,12 +28,12 @@
             data-hero-zoom-target="cadre"
         >
             <div class="contre-rotation absolute" data-hero-zoom-target="contre">
-                <twig:hero:label texte="Venez vite rejoindre l'aventure" :inverse="true"/>
+                {{ include('home/sections/hero/label.html.twig', {texte: "Venez vite rejoindre l'aventure", inverse: true}) }}
             </div>
         </div>
 
-        <twig:hero:carte/>
+        {{ include('home/sections/hero/carte.html.twig') }}
 
-        <twig:hero:signature/>
+        {{ include('home/sections/hero/signature.html.twig') }}
     </div>
 </section>

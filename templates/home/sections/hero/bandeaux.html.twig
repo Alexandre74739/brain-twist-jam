@@ -1,6 +1,4 @@
-{% props textes = [] %}
-
-<div {{ attributes.defaults({class: 'absolute inset-x-0 top-[81%] flex flex-col gap-2 md:top-1/2 md:translate-y-[calc(-50%+3rem)]'}) }}>
+<div class="absolute inset-x-0 top-[81%] flex flex-col gap-2 md:top-1/2 md:translate-y-[calc(-50%+3rem)]">
     {% for texte in textes %}
         <p class="w-full overflow-hidden whitespace-nowrap">
             <span class="sr-only">{{ texte }}</span>

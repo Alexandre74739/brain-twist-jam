@@ -1,7 +1,7 @@
-{% props texte, inverse = false %}
+{% set inverse = inverse ?? false %}
 
 <div
-    {{ attributes.defaults({class: 'pointer-events-none absolute inset-x-0 z-20 flex -translate-y-full justify-center px-5 lg:pb-6 xl:pb-10'}) }}
+    class="pointer-events-none absolute inset-x-0 z-20 flex -translate-y-full justify-center px-5 lg:pb-6 xl:pb-10"
     data-hero-zoom-target="label"
     {% if inverse %}aria-hidden="true"{% endif %}
 >
