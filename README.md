@@ -22,18 +22,27 @@ Ouverte à tous, en solo ou en équipe de 4 maximum. Les jeux sont déposés sur
 
 ## Installation
 
+Seul [Docker](https://docs.docker.com/get-docker/) est nécessaire : PHP, Composer, Symfony et Tailwind tournent dans les conteneurs.
+
 ```bash
-git clone <url-du-repo> brain-twist-jam
+git clone https://github.com/Alexandre74739/brain-twist-jam.git
 cd brain-twist-jam
-cp .env .env.local          # renseigner DATABASE_URL et MAILER_DSN
-docker compose up -d
-composer install
-php bin/console doctrine:migrations:migrate
-php bin/console app:create-admin   # crée un compte administrateur
-symfony serve
+docker compose up --build --watch
 ```
 
-Le site est ensuite disponible sur http://localhost:8000, l'admin sur `/admin`.
+Le site est disponible sur http://localhost:8000. Le premier build prend quelques minutes.
+
+Grâce à `--watch`, chaque fichier modifié est copié dans le conteneur et visible au rechargement de la page. Tailwind recompile le CSS automatiquement. Une modification de `composer.lock` ou d'`importmap.php` reconstruit l'image.
+
+## Déploiement
+
+À chaque push sur `main`, GitHub Actions construit l'image de production (`APP_ENV=prod`, CSS minifié, assets compilés) et la publie sur `ghcr.io/alexandre74739/brain-twist-jam`. Sur une pull request, l'image est seulement construite, pour vérifier qu'elle compile.
+
+Sur le serveur :
+
+```bash
+docker run -d -p 80:80 -e APP_SECRET=<secret> ghcr.io/alexandre74739/brain-twist-jam:latest
+```
 
 ## Équipe
 

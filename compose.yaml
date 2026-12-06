@@ -1,0 +1,40 @@
+services:
+  php:
+    image: brain-twist-jam
+    build: .
+    ports:
+      - "127.0.0.1:8000:80"
+    volumes:
+      - tailwind:/app/var/tailwind
+    develop:
+      watch:
+        - action: sync
+          path: .
+          target: /app
+          ignore:
+            - vendor/
+            - var/
+        - action: rebuild
+          path: composer.lock
+        - action: rebuild
+          path: importmap.php
+
+  tailwind:
+    image: brain-twist-jam
+    command: ["php", "bin/console", "tailwind:build", "--watch"]
+    stdin_open: true
+    healthcheck:
+      disable: true
+    volumes:
+      - tailwind:/app/var/tailwind
+    develop:
+      watch:
+        - action: sync
+          path: .
+          target: /app
+          ignore:
+            - vendor/
+            - var/
+
+volumes:
+  tailwind:
