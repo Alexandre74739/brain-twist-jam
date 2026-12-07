@@ -32,5 +32,7 @@
         <main id="contenu" class="flex-1 {% block decalage_entete %}pt-18 sm:pt-24{% endblock %}">
             {% block body %}{% endblock %}
         </main>
+
+        {{ include('layout/footer.html.twig') }}
     </body>
 </html>

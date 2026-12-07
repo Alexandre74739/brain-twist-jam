@@ -1,0 +1,101 @@
+{% set navigation = [
+    {ancre: 'a-propos', libelle: 'À propos'},
+    {ancre: 'deroule', libelle: 'Déroulé'},
+    {ancre: 'profils', libelle: 'Pour qui'},
+    {ancre: 'recompenses', libelle: 'Récompenses'},
+    {ancre: 'faq', libelle: 'FAQ'},
+] %}
+
+{% set reseaux = [
+    {nom: 'Discord', icone: 'simple-icons:discord', href: '#'},
+    {nom: 'Itch.io', icone: 'simple-icons:itchdotio', href: '#'},
+    {nom: 'Twitch', icone: 'simple-icons:twitch', href: '#'},
+    {nom: "LinkedIn d'Alexandre", icone: 'simple-icons:linkedin', href: 'https://www.linkedin.com/in/alexandre74739/', externe: true},
+] %}
+
+{% set legal = [
+    {route: 'app_mentions_legales', libelle: 'Mentions légales'},
+    {route: 'app_confidentialite', libelle: 'Politique de confidentialité'},
+] %}
+
+<footer class="bg-encre px-5 pt-16 pb-8 text-papier sm:px-8 sm:pt-20 lg:px-12">
+    <div class="mx-auto max-w-[90rem]">
+        <div class="grid gap-12 sm:grid-cols-3 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] lg:gap-10">
+            <div class="max-w-sm sm:col-span-3 lg:col-span-1">
+                <a href="{{ path('app_home') }}" class="inline-block" aria-label="Brain Twist Jam, retour à l'accueil">
+                    <img
+                        src="{{ asset('images/logo/BrainTwist_horizontal.svg') }}"
+                        alt="Brain Twist Jam"
+                        width="220"
+                        height="101"
+                        loading="lazy"
+                        decoding="async"
+                        class="h-auto w-52"
+                    >
+                </a>
+                <p class="mt-6 text-pretty">
+                    La game jam inter-écoles de Grenoble. Deux semaines, en mars et avril 2027, pour créer ton jeu vidéo, seul ou en équipe.
+                </p>
+                <twig:ui:bouton :href="path('app_register')" class="group/cta mt-8 bg-bleu-twist text-encre hover:bg-[color-mix(in_srgb,var(--bleu-twist),black_15%)] hover:text-encre">
+                    Je relève le défi
+                    {{ ux_icon('lucide:arrow-right', {class: 'size-5 shrink-0 transition-transform group-hover/cta:translate-x-1 motion-reduce:transition-none'}) }}
+                </twig:ui:bouton>
+            </div>
+
+            <nav aria-labelledby="pied-navigation">
+                <h2 id="pied-navigation" class="font-titre text-lg uppercase">Navigation</h2>
+                <ul class="mt-5 space-y-3">
+                    {% for lien in navigation %}
+                        <li>
+                            <a href="{{ path('app_home') }}#{{ lien.ancre }}" class="py-1 transition-colors hover:text-bleu-twist motion-reduce:transition-none">{{ lien.libelle }}</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </nav>
+
+            <nav aria-labelledby="pied-participer">
+                <h2 id="pied-participer" class="font-titre text-lg uppercase">Participer</h2>
+                <ul class="mt-5 space-y-3">
+                    <li>
+                        <a href="{{ path('app_register') }}" class="py-1 transition-colors hover:text-bleu-twist motion-reduce:transition-none">Inscription</a>
+                    </li>
+                    <li>
+                        <a href="{{ path('app_login') }}" class="py-1 transition-colors hover:text-bleu-twist motion-reduce:transition-none">Connexion</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <nav aria-labelledby="pied-communaute">
+                <h2 id="pied-communaute" class="font-titre text-lg uppercase">Communauté</h2>
+                <ul class="mt-5 space-y-3">
+                    {% for reseau in reseaux %}
+                        <li>
+                            <a href="{{ reseau.href }}"{% if reseau.externe ?? false %} target="_blank" rel="noopener"{% endif %} class="inline-flex items-center gap-3 py-1 transition-colors hover:text-bleu-twist motion-reduce:transition-none">
+                                {{ ux_icon(reseau.icone, {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
+                                {{ reseau.nom }}{% if reseau.externe ?? false %}<span class="sr-only"> (nouvel onglet)</span>{% endif %}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </nav>
+        </div>
+
+        <div class="mt-16 flex flex-col gap-3 border-t border-papier/15 pt-6 text-sm text-papier/75 sm:flex-row sm:items-center sm:justify-between">
+            <p>
+                © {{ 'now'|date('Y') }} Brain Twist Jam · Grenoble · Organisée par
+                <a href="https://fablioo.com" target="_blank" rel="noopener" class="underline underline-offset-4 transition-colors hover:text-papier motion-reduce:transition-none">Alexandre-Philippe Perez<span class="sr-only"> (nouvel onglet)</span></a>
+                et
+                <a href="https://sabry-cheribet.netlify.app/" target="_blank" rel="noopener" class="underline underline-offset-4 transition-colors hover:text-papier motion-reduce:transition-none">Sabry Cheribet<span class="sr-only"> (nouvel onglet)</span></a>
+            </p>
+            <nav aria-label="Informations légales">
+                <ul class="flex flex-wrap gap-x-6 gap-y-2">
+                    {% for lien in legal %}
+                        <li>
+                            <a href="{{ path(lien.route) }}" class="py-1 underline-offset-4 transition-colors hover:text-papier hover:underline motion-reduce:transition-none">{{ lien.libelle }}</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+</footer>
