@@ -1,16 +1,16 @@
 <dialog
     id="deroule-detail-{{ numero }}"
     aria-labelledby="deroule-detail-{{ numero }}-titre"
-    class="deroule-detail mx-0 mt-auto mb-0 w-full max-w-none overflow-hidden rounded-t-2xl border-0 bg-papier p-0 text-encre sm:m-auto sm:max-w-lg sm:rounded-xl"
-    data-deroule-target="detail"
-    data-action="click->deroule#fermerSurFond cancel->deroule#annuler"
+    class="modale mx-0 mt-auto mb-0 w-full max-w-none overflow-hidden rounded-t-2xl border-0 bg-papier p-0 text-encre sm:m-auto sm:max-w-lg sm:rounded-xl"
+    data-modale-target="detail"
+    data-action="click->modale#fermerSurFond cancel->modale#annuler"
 >
     <div class="flex max-h-[85svh] flex-col">
         <div class="relative shrink-0 px-6 pt-8 sm:px-10 sm:pt-10">
             <button
                 type="button"
                 class="absolute top-4 right-4 inline-flex size-11 items-center justify-center rounded-charte transition-colors hover:text-violet motion-reduce:transition-none"
-                data-action="deroule#fermer"
+                data-action="modale#fermer"
             >
                 <span class="sr-only">Fermer</span>
                 {{ ux_icon('lucide:x', {class: 'size-6'}) }}
@@ -29,7 +29,7 @@
         </div>
 
         <div class="flex shrink-0 justify-center border-t border-encre/15 px-6 py-4 sm:px-10">
-            <div class="logo-fond-clair w-48" aria-hidden="true" data-deroule-logo></div>
+            <div class="logo-fond-clair w-48" aria-hidden="true" data-modale-logo></div>
         </div>
     </div>
 </dialog>

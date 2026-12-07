@@ -1,0 +1,174 @@
+{% set podium = [
+    {place: 2, suffixe: 'e', icone: 'game-icons:podium-second', texte: 'Juste derrière', ordre: 'order-1'},
+    {place: 1, suffixe: 're', icone: 'game-icons:podium-winner', texte: 'Le jeu de la jam', ordre: 'order-2 sm:-translate-y-8'},
+    {place: 3, suffixe: 'e', icone: 'game-icons:podium-third', texte: 'La dernière marche', ordre: 'order-3'},
+] %}
+
+{% set criteres_podium = [
+    'le plaisir de jeu',
+    'la créativité et l\'ambiance',
+    'les rendus dev, design et marketing',
+    'l\'intégration des trois twists',
+] %}
+
+{% set badges = [
+    {
+        nom: 'Meilleur game design',
+        icone: 'game-icons:gamepad',
+        critere: "Des mécaniques bien pensées, une prise en main fluide et une difficulté bien dosée.",
+        intro: "Ce badge récompense le jeu le mieux construit : celui qu'on prend en main sans tuto et qu'on n'arrive plus à lâcher.",
+        criteres: [
+            {nom: 'Mécaniques', detail: "claires, originales, et au service du thème."},
+            {nom: 'Prise en main', detail: "des contrôles réactifs, on comprend vite quoi faire."},
+            {nom: 'Équilibrage', detail: "une difficulté qui monte bien, ni trop dure ni trop facile."},
+            {nom: 'Stabilité', detail: "le jeu tourne du début à la fin, sans bug bloquant."},
+        ],
+    },
+    {
+        nom: 'Meilleure direction artistique',
+        icone: 'game-icons:palette',
+        critere: "Un univers visuel et sonore cohérent, qu'on reconnaît au premier coup d'œil.",
+        intro: "Ce badge récompense le jeu qui marque le plus, à l'œil comme à l'oreille.",
+        criteres: [
+            {nom: 'Cohérence', detail: "un style homogène, du menu au dernier écran."},
+            {nom: 'Identité', detail: "un univers reconnaissable, qui ne ressemble à aucun autre."},
+            {nom: 'Son et musique', detail: "une ambiance sonore qui porte le jeu."},
+            {nom: 'Lisibilité', detail: "on comprend toujours ce qui se passe à l'écran."},
+        ],
+    },
+    {
+        nom: 'Meilleure campagne de lancement',
+        icone: 'game-icons:megaphone',
+        critere: "Page itch.io, trailer, visuels pour les réseaux : le jeu qu'on a envie de lancer avant même d'y jouer.",
+        intro: "Ce badge récompense l'équipe qui a le mieux donné envie de jouer à son jeu.",
+        criteres: [
+            {nom: 'Page itch.io', detail: "claire et soignée, avec captures, description et contrôles."},
+            {nom: 'Trailer', detail: "court, rythmé, et qui montre vraiment le gameplay."},
+            {nom: 'Visuels réseaux', detail: "prêts à poster, fidèles au jeu."},
+            {nom: 'Pitch', detail: "on comprend le jeu en une phrase."},
+        ],
+    },
+    {
+        nom: 'Meilleure prise de risque',
+        icone: 'game-icons:dice-fire',
+        critere: "Une idée folle, un genre inattendu, un twist poussé à fond : l'audace paie, même si tout n'est pas parfait.",
+        intro: "Ce badge récompense l'audace : l'équipe qui a tenté ce que personne d'autre n'a osé.",
+        criteres: [
+            {nom: 'Originalité', detail: "un concept, un genre ou une forme qu'on n'attendait pas."},
+            {nom: 'Twists', detail: "des défis détournés de façon surprenante plutôt que subis."},
+            {nom: 'Pari', detail: "une technique, un style ou un sujet qui sort de la zone de confort."},
+            {nom: 'Engagement', detail: "l'idée est assumée jusqu'au bout, même imparfaite."},
+        ],
+    },
+    {
+        nom: 'Coup de cœur du jury',
+        icone: 'game-icons:heart-wings',
+        critere: "Le jeu dont le jury parle encore après la délibération.",
+        intro: "Pas de grille stricte pour ce badge : c'est le jeu que le jury a préféré, tout simplement. Il regarde surtout :",
+        criteres: [
+            {nom: 'Émotion', detail: "le jeu fait rire, frissonner ou réfléchir."},
+            {nom: 'Souvenir', detail: "on en parle encore après la délibération."},
+            {nom: 'Soin', detail: "les petits détails qui montrent l'amour du travail bien fait."},
+            {nom: 'Personnalité', detail: "l'équipe a mis un peu d'elle-même dans son jeu."},
+        ],
+    },
+] %}
+
+<section
+    id="recompenses"
+    aria-labelledby="recompenses-titre"
+    class="relative bg-violet text-papier [--biseau:clamp(1.5rem,4.5vw,4rem)]"
+    data-controller="modale"
+>
+    {# Biais d'entrée, parallèle à celui qui ouvre le bandeau du compte à rebours. #}
+    <svg class="pointer-events-none block h-(--biseau) w-full text-bleu-twist" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 0H1440L0 100Z" fill="currentColor"/>
+    </svg>
+
+    <div class="relative overflow-hidden px-5 pt-12 pb-16 sm:px-8 sm:pt-16 sm:pb-24 lg:px-12 lg:pt-20">
+    <div class="pointer-events-none absolute inset-0 hidden lg:block" aria-hidden="true">
+        <twig:logo:spirale class="absolute -top-24 -right-40 aspect-square w-[42rem] max-w-none opacity-10"/>
+    </div>
+    <div class="relative mx-auto max-w-[90rem]">
+        <header class="max-w-4xl" data-controller="entree" data-entree-declencheur-value="scroll" data-entree-seuil-value="0.2">
+            <h2 id="recompenses-titre" data-entree-target="element" class="text-4xl leading-[1.05] text-balance sm:text-5xl xl:text-6xl">
+                Trois places sur le podium, cinq badges à décrocher
+            </h2>
+            <p data-entree-target="element" class="mt-6 max-w-[65ch] text-lg sm:mt-8 sm:text-xl">
+                Tous les jeux sont joués, notés et classés. Les trois premiers montent sur le podium.
+                Pour les autres, cinq badges récompensent ce que ton jeu fait mieux que tout le monde.
+            </p>
+        </header>
+
+        <div
+            class="mt-12 grid items-center gap-12 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16"
+            data-controller="entree"
+            data-entree-declencheur-value="scroll"
+            data-entree-seuil-value="0.15"
+            data-entree-ecart-value="0.08"
+        >
+            <div>
+                <h3 data-entree-target="element" class="text-2xl leading-tight sm:text-3xl">Le podium</h3>
+                <p data-entree-target="element" class="mt-4 max-w-[60ch] text-pretty">
+                    Le jury joue à tous les jeux et les note. Le classement général désigne les trois meilleurs,
+                    qui montent sur le podium et repartent chacun avec une récompense. Pour y grimper, tout compte :
+                </p>
+                <ul data-entree-target="element" class="mt-4 space-y-2">
+                    {% for critere in criteres_podium %}
+                        <li class="flex gap-3">
+                            {{ ux_icon('lucide:chevron-right', {class: 'mt-1 size-5 shrink-0'}) }}
+                            <span>{{ critere }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <ol class="grid grid-cols-3 items-end gap-3 sm:gap-5 sm:pt-8" aria-label="Le podium">
+                {% for marche in podium %}
+                    <li data-entree-target="element" class="{{ marche.ordre }}">
+                        <div class="flex flex-col items-center rounded-charte bg-papier px-2 py-5 text-center text-encre sm:px-4 sm:py-7 {{ marche.place == 1 ? 'sm:py-10' }}">
+                            {{ ux_icon(marche.icone, {class: 'size-10 text-violet sm:size-14', 'aria-hidden': 'true'}) }}
+                            <p class="mt-3 font-titre leading-none text-violet uppercase">
+                                <span class="text-5xl sm:text-7xl">{{ marche.place }}</span><span class="text-xl sm:text-3xl">{{ marche.suffixe }}</span>
+                                <span class="sr-only"> place</span>
+                            </p>
+                            <p class="mt-2 font-titre text-sm uppercase sm:text-lg" aria-hidden="true">Place</p>
+                            <p class="mt-1 text-sm font-semibold text-balance sm:text-base">{{ marche.texte }}</p>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ol>
+        </div>
+
+        <div class="mt-20 lg:mt-28" data-controller="entree" data-entree-declencheur-value="scroll" data-entree-seuil-value="0.1" data-entree-ecart-value="0.08">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+                <h3 data-entree-target="element" class="text-2xl leading-tight sm:text-3xl">Les badges</h3>
+                <p data-entree-target="element" class="max-w-[60ch] text-pretty lg:text-right">
+                    Hors podium, un badge te récompense aussi.
+                    <strong class="font-semibold">Une seule récompense par jeu :</strong> badges et podium ne se cumulent pas.
+                </p>
+            </div>
+            <ul class="mt-8 flex flex-wrap justify-center gap-4 sm:gap-6 xl:gap-4">
+                {% for badge in badges %}
+                    <li data-entree-target="element" class="w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)] xl:w-[calc((100%-4rem)/5)]">
+                        {{ include('home/sections/recompenses/carte.html.twig', {numero: loop.index}) }}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    </div>
+
+    {# Biais de sortie vers la FAQ, même pente. #}
+    <svg class="pointer-events-none -mt-px block h-(--biseau) w-full text-papier" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 100L1440 0V100Z" fill="currentColor"/>
+    </svg>
+
+    <template data-modale-target="logo">
+        <twig:logo:horizontal_anime/>
+    </template>
+
+    {% for badge in badges %}
+        {{ include('home/sections/recompenses/detail.html.twig', {numero: loop.index}) }}
+    {% endfor %}
+</section>
