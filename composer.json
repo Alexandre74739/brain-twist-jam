@@ -7,19 +7,33 @@
         "php": ">=8.4",
         "ext-ctype": "*",
         "ext-iconv": "*",
+        "doctrine/doctrine-bundle": "^3.4",
+        "doctrine/doctrine-migrations-bundle": "^4.0",
+        "doctrine/orm": "^3.8",
+        "knpuniversity/oauth2-client-bundle": "^2.20",
+        "league/oauth2-google": "^5.0",
         "symfony/asset": "8.1.*",
         "symfony/asset-mapper": "8.1.*",
         "symfony/console": "8.1.*",
         "symfony/dotenv": "8.1.*",
         "symfony/flex": "^2",
+        "symfony/form": "8.1.*",
         "symfony/framework-bundle": "8.1.*",
+        "symfony/google-mailer": "8.1.*",
+        "symfony/mailer": "8.1.*",
+        "symfony/rate-limiter": "8.1.*",
         "symfony/runtime": "8.1.*",
+        "symfony/security-bundle": "8.1.*",
         "symfony/stimulus-bundle": "^3.8",
+        "symfony/translation": "8.1.*",
         "symfony/twig-bundle": "8.1.*",
         "symfony/ux-icons": "^3.8",
         "symfony/ux-twig-component": "^3.8",
+        "symfony/validator": "8.1.*",
         "symfony/yaml": "8.1.*",
+        "symfonycasts/reset-password-bundle": "^1.26",
         "symfonycasts/tailwind-bundle": "^1.0",
+        "symfonycasts/verify-email-bundle": "^1.19",
         "twig/extra-bundle": "^3.31"
     },
     "config": {
@@ -71,11 +85,12 @@
     },
     "extra": {
         "symfony": {
-            "allow-contrib": false,
+            "allow-contrib": "true",
             "require": "8.1.*"
         }
     },
     "require-dev": {
-        "symfony/http-client": "8.1.*"
+        "symfony/http-client": "8.1.*",
+        "symfony/maker-bundle": "^1.68"
     }
 }
