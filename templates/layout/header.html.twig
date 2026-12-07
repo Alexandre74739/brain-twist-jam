@@ -63,7 +63,16 @@
             style="transform: translateX(100%)"
             data-nav-target="tiroir"
         >
-            <div class="flex h-18 shrink-0 items-center justify-end px-4 sm:h-24 sm:px-8">
+            <div class="flex h-18 shrink-0 items-center justify-between gap-3 px-4 sm:h-24 sm:px-8">
+                <a href="{{ path('app_home') }}" class="shrink-0" aria-label="Brain Twist Jam, retour à l'accueil" data-action="nav#fermer">
+                    <img
+                        src="{{ asset('images/logo/BrainTwist_horizontal_fond_clair.svg') }}"
+                        alt="Brain Twist Jam"
+                        width="180"
+                        height="83"
+                        class="h-auto w-32 sm:w-40"
+                    >
+                </a>
                 <button
                     type="button"
                     class="inline-flex size-11 shrink-0 items-center justify-center rounded-charte"
