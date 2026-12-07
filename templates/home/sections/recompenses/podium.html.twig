@@ -1,0 +1,48 @@
+{% set podium = [
+    {place: 2, libelle: '2e place', icone: 'game-icons:podium-second', ordre: 'order-1', marche: 'h-24 bg-encre sm:h-32'},
+    {place: 1, libelle: '1re place', icone: 'game-icons:podium-winner', ordre: 'order-2', marche: 'h-36 bg-violet sm:h-48'},
+    {place: 3, libelle: '3e place', icone: 'game-icons:podium-third', ordre: 'order-3', marche: 'h-16 bg-encre sm:h-24'},
+] %}
+
+{% set criteres_podium = [
+    'le plaisir de jeu',
+    'la créativité et l\'ambiance',
+    'les rendus dev, design et marketing',
+    'l\'intégration des trois twists',
+] %}
+
+<div
+    class="mt-12 grid items-end gap-10 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16"
+    data-controller="entree"
+    data-entree-declencheur-value="scroll"
+    data-entree-seuil-value="0.15"
+    data-entree-ecart-value="0.08"
+>
+    <div class="lg:pb-4">
+        <h3 data-entree-target="element" class="text-2xl leading-tight sm:text-3xl">Le podium</h3>
+        <p data-entree-target="element" class="mt-4 max-w-[60ch] text-pretty">
+            Le jury joue à tous les jeux et les note. Le classement général désigne les trois meilleurs,
+            qui montent sur le podium et repartent chacun avec une récompense. Pour y grimper, tout compte :
+        </p>
+        <ul data-entree-target="element" class="mt-4 space-y-2">
+            {% for critere in criteres_podium %}
+                <li class="flex gap-3">
+                    {{ ux_icon('lucide:chevron-right', {class: 'mt-1 size-5 shrink-0 text-violet'}) }}
+                    <span>{{ critere }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <ul data-entree-target="element" class="grid grid-cols-3 items-end border-b-4 border-encre" aria-label="Le podium">
+        {% for marche in podium %}
+            <li class="flex flex-col items-center {{ marche.ordre }}">
+                {{ ux_icon(marche.icone, {class: 'podium-icone size-12 text-violet sm:size-16', 'aria-hidden': 'true'}) }}
+                <p class="mt-2 mb-3 font-titre text-base uppercase sm:text-xl">{{ marche.libelle }}</p>
+                <div class="flex w-full items-start justify-center rounded-t-charte pt-3 text-papier sm:pt-4 {{ marche.marche }}" aria-hidden="true">
+                    <span class="font-titre text-5xl leading-none sm:text-7xl">{{ marche.place }}</span>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+</div>

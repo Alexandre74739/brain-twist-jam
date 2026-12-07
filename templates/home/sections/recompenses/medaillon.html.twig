@@ -1,7 +1,6 @@
-{# Médaillon de badge : fond violet animé (formes propres à chaque badge), spirale en filigrane, icône au centre. #}
 <span
     class="badge-medaillon relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-violet text-papier {{ taille }}"
-    style="--duree: {{ 14 + (numero * 5) % 11 }}s; --decalage: -{{ numero * 3.7 }}s; --sens: {{ numero is odd ? 'alternate' : 'alternate-reverse' }};"
+    style="--duree: {{ 14 + (numero * 5) % 11 }}s; --decalage: -{{ numero * 3.7 }}s; --sens: {{ numero is odd ? 'alternate' : 'alternate-reverse' }}; --sens-spirale: {{ numero is odd ? 'normal' : 'reverse' }};"
     aria-hidden="true"
 >
     <svg class="badge-formes pointer-events-none absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -9,6 +8,6 @@
         <path class="badge-forme badge-forme-b" d="M60 -24C82 -10 66 12 84 26S124 24 126 44V-30Z"/>
         <path class="badge-forme badge-forme-c" d="M-24 -10C-2 4 10 -2 18 14S10 42 -6 48L-30 40Z"/>
     </svg>
-    <twig:logo:spirale class="pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[150%] max-w-none -translate-1/2 opacity-30"/>
-    {{ ux_icon(badge.icone, {class: 'badge-icone relative ' ~ taille_icone}) }}
+    <twig:logo:spirale class="badge-spirale pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[150%] max-w-none -translate-1/2 opacity-30"/>
+    <span class="badge-icone relative block">{{ ux_icon(badge.icone, {class: 'block ' ~ taille_icone}) }}</span>
 </span>

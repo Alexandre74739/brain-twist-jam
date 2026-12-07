@@ -1,0 +1,102 @@
+{% set badges = [
+    {
+        nom: 'Meilleur game design',
+        icone: 'game-icons:gamepad',
+        critere: "Des mécaniques bien pensées, une prise en main fluide et une difficulté bien dosée.",
+        intro: "Ce badge récompense le jeu le mieux construit : celui qu'on prend en main sans tuto et qu'on n'arrive plus à lâcher.",
+        criteres: [
+            {nom: 'Mécaniques', detail: "claires, originales, et au service du thème."},
+            {nom: 'Prise en main', detail: "des contrôles réactifs, on comprend vite quoi faire."},
+            {nom: 'Équilibrage', detail: "une difficulté qui monte bien, ni trop dure ni trop facile."},
+            {nom: 'Stabilité', detail: "le jeu tourne du début à la fin, sans bug bloquant."},
+        ],
+    },
+    {
+        nom: 'Meilleure direction artistique',
+        icone: 'game-icons:palette',
+        critere: "Un univers visuel et sonore cohérent, qu'on reconnaît au premier coup d'œil.",
+        intro: "Ce badge récompense le jeu qui marque le plus, à l'œil comme à l'oreille.",
+        criteres: [
+            {nom: 'Cohérence', detail: "un style homogène, du menu au dernier écran."},
+            {nom: 'Identité', detail: "un univers reconnaissable, qui ne ressemble à aucun autre."},
+            {nom: 'Son et musique', detail: "une ambiance sonore qui porte le jeu."},
+            {nom: 'Lisibilité', detail: "on comprend toujours ce qui se passe à l'écran."},
+        ],
+    },
+    {
+        nom: 'Meilleure campagne de lancement',
+        icone: 'game-icons:megaphone',
+        critere: "Page itch.io, trailer, visuels pour les réseaux : le jeu qu'on a envie de lancer avant même d'y jouer.",
+        intro: "Ce badge récompense l'équipe qui a le mieux donné envie de jouer à son jeu.",
+        criteres: [
+            {nom: 'Page itch.io', detail: "claire et soignée, avec captures, description et contrôles."},
+            {nom: 'Trailer', detail: "court, rythmé, et qui montre vraiment le gameplay."},
+            {nom: 'Visuels réseaux', detail: "prêts à poster, fidèles au jeu."},
+            {nom: 'Pitch', detail: "on comprend le jeu en une phrase."},
+        ],
+    },
+    {
+        nom: 'Meilleure prise de risque',
+        icone: 'game-icons:dice-fire',
+        critere: "Une idée folle, un genre inattendu, un twist poussé à fond : l'audace paie, même si tout n'est pas parfait.",
+        intro: "Ce badge récompense l'audace : l'équipe qui a tenté ce que personne d'autre n'a osé.",
+        criteres: [
+            {nom: 'Originalité', detail: "un concept, un genre ou une forme qu'on n'attendait pas."},
+            {nom: 'Twists', detail: "des défis détournés de façon surprenante plutôt que subis."},
+            {nom: 'Pari', detail: "une technique, un style ou un sujet qui sort de la zone de confort."},
+            {nom: 'Engagement', detail: "l'idée est assumée jusqu'au bout, même imparfaite."},
+        ],
+    },
+    {
+        nom: 'Coup de cœur du jury',
+        icone: 'game-icons:heart-wings',
+        critere: "Le jeu dont le jury parle encore après la délibération.",
+        intro: "Pas de grille stricte pour ce badge : c'est le jeu que le jury a préféré, tout simplement. Il regarde surtout :",
+        criteres: [
+            {nom: 'Émotion', detail: "le jeu fait rire, frissonner ou réfléchir."},
+            {nom: 'Souvenir', detail: "on en parle encore après la délibération."},
+            {nom: 'Soin', detail: "les petits détails qui montrent l'amour du travail bien fait."},
+            {nom: 'Personnalité', detail: "l'équipe a mis un peu d'elle-même dans son jeu."},
+        ],
+    },
+] %}
+
+<div class="mt-20 lg:mt-28" data-controller="entree" data-entree-declencheur-value="scroll" data-entree-seuil-value="0.1" data-entree-ecart-value="0.08">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+        <h3 data-entree-target="element" class="text-2xl leading-tight sm:text-3xl">Les badges</h3>
+        <p data-entree-target="element" class="max-w-[60ch] text-pretty lg:text-right">
+            Hors podium, un badge te récompense aussi.
+            <strong class="font-semibold">Une seule récompense par jeu :</strong> badges et podium ne se cumulent pas.
+        </p>
+    </div>
+    <ul class="mt-8 flex flex-wrap justify-center gap-4 sm:gap-6">
+        {% for badge in badges %}
+            {% set numero = loop.index %}
+            <li data-entree-target="element" class="w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]">
+                <twig:ui:carte
+                    aria-labelledby="badge-carte-{{ numero }}"
+                    class="badge-succes flex h-full flex-col items-center gap-4 bg-white px-5 pt-8 pb-5 text-center"
+                >
+                    {{ include('home/sections/recompenses/medaillon.html.twig', {numero: numero, taille: 'size-28', taille_icone: 'size-14'}) }}
+                    <h4 id="badge-carte-{{ numero }}" class="font-titre text-xl leading-tight text-balance uppercase">{{ badge.nom }}</h4>
+                    <p class="text-pretty">{{ badge.critere }}</p>
+                    <button
+                        type="button"
+                        class="btn btn-principal btn-sm mt-auto gap-1 after:absolute after:inset-0 after:rounded-charte focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-3 focus-visible:after:outline-encre"
+                        aria-haspopup="dialog"
+                        aria-controls="badge-detail-{{ numero }}"
+                        data-action="modale#ouvrir"
+                        data-modale-id-param="badge-detail-{{ numero }}"
+                    >
+                        Voir les critères<span class="sr-only"> : {{ badge.nom }}</span>
+                        {{ ux_icon('lucide:chevron-right', {class: 'size-5 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none'}) }}
+                    </button>
+                </twig:ui:carte>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+
+{% for badge in badges %}
+    {{ include('home/sections/recompenses/detail.html.twig', {numero: loop.index}) }}
+{% endfor %}
