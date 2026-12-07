@@ -11,12 +11,12 @@
 <section
     id="compte-a-rebours"
     aria-labelledby="rebours-titre"
-    class="relative mt-16 bg-bleu-twist text-encre [clip-path:inset(-5rem_0_0_0)] sm:mt-24"
+    class="relative mt-16 bg-bleu-twist text-encre [--biseau:clamp(1.5rem,4.5vw,4rem)] [clip-path:inset(-5rem_0_0_0)] sm:mt-24"
     data-controller="compte-a-rebours"
     data-compte-a-rebours-cible-value="{{ cible|date('c') }}"
 >
     <svg
-        class="pointer-events-none absolute inset-x-0 bottom-full -mb-px block h-[clamp(1.5rem,4.5vw,4rem)] w-full text-bleu-twist"
+        class="pointer-events-none absolute inset-x-0 bottom-full -mb-px block h-(--biseau) w-full text-bleu-twist"
         viewBox="0 0 1440 100"
         preserveAspectRatio="none"
         aria-hidden="true"
@@ -28,8 +28,8 @@
         <twig:logo:spirale class="bt-spirale-seule absolute top-1/2 left-1/2 aspect-square h-[92%] -translate-1/2 opacity-25"/>
     </div>
 
-    <div class="pointer-events-none absolute inset-0 hidden lg:block" aria-hidden="true">
-        <twig:logo:spirale class="bt-spirale-seule absolute top-[calc(-1*clamp(1.5rem,4.5vw,4rem))] right-0 aspect-square h-[150%] max-w-none translate-x-[30%] opacity-45"/>
+    <div class="pointer-events-none absolute inset-x-0 -top-(--biseau) bottom-0 hidden overflow-hidden lg:block" aria-hidden="true">
+        <twig:logo:spirale class="bt-spirale-seule absolute top-0 right-0 aspect-square h-[calc(150%-1.5*var(--biseau))] max-w-none translate-x-[30%] opacity-45"/>
     </div>
 
     <div
