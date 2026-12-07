@@ -34,6 +34,21 @@ Le site est disponible sur http://localhost:8000. Le premier build prend quelque
 
 Grâce à `--watch`, chaque fichier modifié est copié dans le conteneur et visible au rechargement de la page. Tailwind recompile le CSS automatiquement. Une modification de `composer.lock` ou d'`importmap.php` reconstruit l'image.
 
+### Sans Docker
+
+Il faut PHP 8.4, [Composer](https://getcomposer.org/download/) et la [CLI Symfony](https://symfony.com/download).
+
+```bash
+git clone https://github.com/Alexandre74739/brain-twist-jam.git
+cd brain-twist-jam
+composer install
+symfony serve -d
+```
+
+Le site est disponible sur http://127.0.0.1:8000. `symfony serve` lance aussi, en arrière-plan, la compilation Tailwind en mode watch (déclarée dans `.symfony.local.yaml`) : le CSS est recompilé à chaque modification. `symfony server:log` affiche ses messages et `symfony server:stop` arrête le tout.
+
+Si tu lances le site autrement qu'avec `symfony serve`, compile le CSS toi-même dans un second terminal avec `php bin/console tailwind:build --watch`. Sans ça, la page plante avec l'erreur « Built Tailwind CSS file does not exist ».
+
 ## Déploiement
 
 À chaque push sur `main`, GitHub Actions construit l'image de production (`APP_ENV=prod`, CSS minifié, assets compilés) et la publie sur `ghcr.io/alexandre74739/brain-twist-jam`. Sur une pull request, l'image est seulement construite, pour vérifier qu'elle compile.
