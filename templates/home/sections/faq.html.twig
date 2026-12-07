@@ -1,0 +1,111 @@
+{#
+    Les réponses acceptent un peu de HTML (strong, liens) : elles sont écrites ici, jamais saisies par un visiteur.
+    Le même tableau alimente les données structurées FAQPage, sans balises.
+#}
+{% set questions = [
+    {
+        question: "Je n'ai jamais créé de jeu vidéo, je peux participer ?",
+        reponse: [
+            "Oui, et tu ne seras pas la seule personne dans ce cas. Une game jam, c'est fait pour <strong class=\"font-semibold\">apprendre en faisant</strong> : tu testes, tu te plantes, tu corriges, et tu progresses plus vite en deux semaines qu'en des mois de tutos.",
+            "Un jeu, ce n'est pas que du code. Il lui faut aussi du dessin, du son, une histoire et une page pour le présenter : chacun apporte ce qu'il sait déjà faire, et apprend le reste au contact des autres.",
+            "Et les twists remettent tout le monde à égalité : même les habitués doivent improviser. Le conseil : vise un jeu simple et fini plutôt qu'un projet énorme qui ne verra jamais le jour.",
+        ],
+    },
+    {
+        question: 'Je ne suis pas étudiant, je peux participer ?',
+        reponse: [
+            "Oui. Salarié, freelance, en reconversion, autodidacte ou simple curieux : la Brain Twist Jam est <strong class=\"font-semibold\">ouverte à tout le monde</strong>, de Grenoble ou d'ailleurs.",
+            "Cinq écoles grenobloises la soutiennent, mais tu n'as pas besoin d'en faire partie. Les règles sont les mêmes pour chacun, et le podium aussi.",
+            "Ton équipe peut d'ailleurs mélanger étudiants et non-étudiants. C'est même tout l'intérêt : croiser des gens qui n'ont pas le même parcours que toi.",
+        ],
+    },
+    {
+        question: "Je n'ai pas d'équipe, comment je fais pour tout faire ?",
+        reponse: [
+            "Le cœur de la jam, c'est <strong class=\"font-semibold\">ton jeu vidéo</strong> : c'est lui qui t'ouvre les portes du podium. Alors vise un jeu jouable sur itch.io, même tout simple. Et si tu n'arrives pas au bout, rien n'est perdu : les badges et le top 4 restent à ta portée.",
+            "En plus du jeu, chaque profil a son propre rendu : dev, design et marketing. Pour vraiment marquer des points, il faut couvrir les trois. Seul, tu portes toutes les casquettes, et c'est vite beaucoup en deux semaines.",
+            "Le plus simple reste de monter une équipe, <strong class=\"font-semibold\">jusqu'à quatre personnes</strong>, avec au moins un dev, un design et un marketing. Tu peux mélanger les écoles et les spécialités : c'est souvent là que naissent les meilleures idées.",
+        ],
+    },
+    {
+        question: 'Comment les jeux sont-ils notés ?',
+        reponse: [
+            "Une fois tous les jeux déposés, ils sont joués, comparés et notés. Tout compte : le <strong class=\"font-semibold\">plaisir de jeu</strong>, la créativité, l'ambiance et les rendus de chaque profil.",
+            "Et surtout, la façon dont ton jeu intègre les <strong class=\"font-semibold\">trois twists</strong>, ces contraintes surprises qui tombent pendant la jam. Un twist bien encaissé peut faire la différence face à un jeu plus technique.",
+            "Dernier réflexe : vérifie que ton jeu se lance avant l'heure limite. Un jeu qui ne démarre pas ne peut être ni joué, ni noté. Le <a href=\"" ~ path('app_home') ~ "#deroule\" class=\"font-semibold text-violet underline underline-offset-4\">déroulé complet</a> détaille chaque étape.",
+        ],
+    },
+    {
+        question: 'Faut-il venir à Grenoble pour participer ?',
+        reponse: [
+            "Non. La jam se passe <strong class=\"font-semibold\">en ligne</strong> : tu crées depuis chez toi, où que tu sois. Le thème et les twists sont révélés en même temps sur le site et sur le Discord, donc personne n'a d'avance.",
+            "Si tu es dans le coin, My Digital School Grenoble peut t'accueillir dans ses locaux de Saint-Martin-d'Hères pendant les deux semaines. Pratique pour sortir de chez toi, croiser d'autres équipes et avancer ensemble.",
+            "C'est une option, pas une obligation : tu peux aussi alterner entre les deux, selon ton emploi du temps.",
+        ],
+    },
+    {
+        question: "Combien ça coûte, et qu'est-ce qu'on gagne ?",
+        reponse: [
+            "Rien à payer : la Brain Twist Jam est <strong class=\"font-semibold\">gratuite</strong>, à l'inscription comme pendant la jam. Il te faut juste un ordinateur et une connexion internet pour suivre le Discord.",
+            "Les <strong class=\"font-semibold\">trois meilleurs jeux</strong> montent sur le podium, et chacun repart avec une récompense. Mais le podium n'est pas la seule façon de briller : décroche un <strong class=\"font-semibold\">badge</strong> et tu repars aussi avec une récompense.",
+            "Podium ou pas, tu repars avec un jeu publié sur itch.io, prêt pour ton portfolio, de nouvelles rencontres entre écoles et une vraie expérience à mettre en avant sur ton CV.",
+        ],
+    },
+] %}
+
+{% set donnees_structurees = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: questions|map(q => {
+        '@type': 'Question',
+        name: q.question,
+        acceptedAnswer: {'@type': 'Answer', text: q.reponse|map(p => p|striptags)|join(' ')},
+    }),
+} %}
+
+<section
+    id="faq"
+    aria-labelledby="faq-titre"
+    class="px-5 pt-20 pb-20 sm:px-8 sm:pt-28 sm:pb-28 lg:px-12 lg:pt-32"
+>
+    <div class="mx-auto max-w-[90rem]">
+        <header class="max-w-4xl" data-controller="entree" data-entree-declencheur-value="scroll" data-entree-seuil-value="0.2">
+            <h2 id="faq-titre" data-entree-target="element" class="text-4xl leading-[1.05] text-balance sm:text-5xl xl:text-6xl">
+                Tu as des questions ? On a les réponses.
+            </h2>
+            <p data-entree-target="element" class="mt-6 max-w-[65ch] text-lg sm:mt-8 sm:text-xl">
+                Pas d'équipe, jamais créé de jeu, pas à Grenoble ? Pas de panique, on se pose tous les mêmes questions.
+                Voici nos réponses, sans blabla, pour te lancer dans la grande aventure de la Brain Twist Jam.
+            </p>
+        </header>
+
+        <div class="mt-12 max-w-6xl lg:mt-16" data-controller="entree" data-entree-declencheur-value="scroll" data-entree-seuil-value="0.15" data-entree-ecart-value="0.08">
+            <div class="border-b border-encre/15" data-controller="faq">
+                {% for item in questions %}
+                    <details class="faq-item group/faq border-t border-encre/15" data-faq-target="item" data-entree-target="element">
+                        <summary
+                            class="flex list-none items-center justify-between gap-6 py-6 sm:py-7 [&::-webkit-details-marker]:hidden"
+                            data-action="click->faq#basculer"
+                        >
+                            <h3 class="text-xl leading-tight text-pretty transition-colors duration-200 group-hover/faq:text-violet sm:text-2xl motion-reduce:transition-none">
+                                {{ item.question }}
+                            </h3>
+                            <span class="faq-icone flex size-11 shrink-0 items-center justify-center rounded-full border border-encre/15" aria-hidden="true">
+                                {{ ux_icon('lucide:plus', {class: 'size-5'}) }}
+                            </span>
+                        </summary>
+                        <div class="faq-reponse overflow-hidden">
+                            <div class="space-y-3 pb-8 text-pretty" data-faq-target="contenu">
+                                {% for paragraphe in item.reponse %}
+                                    <p>{{ paragraphe|raw }}</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </details>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script type="application/ld+json">{{ donnees_structurees|json_encode(constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_HEX_TAG'))|raw }}</script>
+</section>

@@ -140,6 +140,31 @@
     }
 }
 
+.faq-icone {
+    transition:
+        rotate 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.2s,
+        border-color 0.2s,
+        color 0.2s;
+}
+.faq-item:hover .faq-icone {
+    border-color: color-mix(in srgb, var(--encre) 40%, transparent);
+}
+.faq-item[open]:not([data-ouvert="false"]) .faq-icone {
+    rotate: 45deg;
+    background-color: var(--violet);
+    border-color: var(--violet);
+    color: var(--papier);
+}
+.faq-item[open]:not([data-ouvert="false"]) h3 {
+    color: var(--violet);
+}
+@media (prefers-reduced-motion: reduce) {
+    .faq-icone {
+        transition: none;
+    }
+}
+
 html:has(.deroule-detail[open]) {
     overflow: hidden;
 }
