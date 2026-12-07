@@ -116,6 +116,24 @@
         background: var(--encre);
         color: var(--papier);
     }
+    .champ {
+        width: 100%;
+        min-height: 3rem;
+        padding: 0.625rem 0.875rem;
+        background: #fff;
+        color: var(--encre);
+        border: var(--contour);
+        border-radius: var(--arrondi);
+        font: inherit;
+    }
+    .champ:focus-visible {
+        outline: 3px solid var(--bleu-twist);
+        outline-offset: 0;
+        border-color: var(--bleu-twist);
+    }
+    .champ[aria-invalid="true"] {
+        border-color: var(--rose);
+    }
 }
 
 .logo-fond-clair .bt-logo {

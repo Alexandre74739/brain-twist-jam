@@ -1,0 +1,73 @@
+{% use 'form_div_layout.html.twig' %}
+
+{% block form_row_render %}
+    <div{% with {attr: row_attr|merge({class: (row_attr.class|default('') ~ ' flex flex-col gap-1.5')|trim})} %}{{ block('attributes') }}{% endwith %}>
+        {% if 'checkbox' in block_prefixes %}
+            <div class="flex items-start gap-3">
+                {{- form_widget(form, widget_attr) -}}
+                {{- form_label(form) -}}
+            </div>
+        {% else %}
+            {{- form_label(form) -}}
+            {{- form_widget(form, widget_attr) -}}
+        {% endif %}
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+    </div>
+{% endblock %}
+
+{% block form_label %}
+    {% set label_attr = label_attr|merge({class: (label_attr.class|default('') ~ ('checkbox' in block_prefixes ? ' cursor-pointer' : ' font-semibold'))|trim}) %}
+    {{- parent() -}}
+{% endblock %}
+
+{% block form_widget_simple %}
+    {% if type|default('text') != 'hidden' %}
+        {% set attr = attr|merge({class: (attr.class|default('') ~ ' champ')|trim}) %}
+    {% endif %}
+    {{- parent() -}}
+{% endblock %}
+
+{% block checkbox_widget %}
+    {% set attr = attr|merge({class: (attr.class|default('') ~ ' mt-0.5 size-6 shrink-0 cursor-pointer accent-violet')|trim}) %}
+    {{- parent() -}}
+{% endblock %}
+
+{% block password_widget %}
+    <div class="relative" data-controller="mot-de-passe">
+        {% set attr = attr|merge({class: (attr.class|default('') ~ ' pr-14')|trim, 'data-mot-de-passe-target': 'champ'}) %}
+        {{- parent() -}}
+        <button
+            type="button"
+            hidden
+            class="absolute inset-y-0.5 right-0.5 flex w-12 items-center justify-center rounded-r-charte"
+            aria-label="Afficher le mot de passe"
+            aria-pressed="false"
+            aria-controls="{{ id }}"
+            data-mot-de-passe-target="bouton"
+            data-action="mot-de-passe#basculer"
+        >
+            {{ ux_icon('lucide:eye', {class: 'size-5', 'aria-hidden': 'true', 'data-mot-de-passe-target': 'afficher'}) }}
+            {{ ux_icon('lucide:eye-off', {class: 'hidden size-5', 'aria-hidden': 'true', 'data-mot-de-passe-target': 'masquer'}) }}
+        </button>
+    </div>
+{% endblock %}
+
+{% block form_help %}
+    {% if help is not empty %}
+        <p id="{{ id }}_help" class="text-base text-encre/75">{{ help }}</p>
+    {% endif %}
+{% endblock %}
+
+{% block form_errors %}
+    {% if errors|length > 0 %}
+        <ul class="flex flex-col gap-1"{% if form is rootform %} role="alert"{% endif %}>
+            {% for error in errors %}
+                <li id="{{ id ~ '_error' ~ loop.index }}" class="flex items-start gap-2 text-base font-semibold">
+                    {{ ux_icon('lucide:circle-alert', {class: 'mt-0.5 size-5 shrink-0 text-rose', 'aria-hidden': 'true'}) }}
+                    <span>{{ error.message }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
