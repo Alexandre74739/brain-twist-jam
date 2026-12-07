@@ -62,13 +62,11 @@
 ] %}
 
 <div class="mt-20 lg:mt-28" data-controller="entree" data-entree-declencheur-value="scroll" data-entree-seuil-value="0.1" data-entree-ecart-value="0.08">
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
-        <h3 data-entree-target="element" class="text-2xl leading-tight sm:text-3xl">Les badges</h3>
-        <p data-entree-target="element" class="max-w-[60ch] text-pretty lg:text-right">
-            Hors podium, un badge te récompense aussi.
-            <strong class="font-semibold">Une seule récompense par jeu :</strong> badges et podium ne se cumulent pas.
-        </p>
-    </div>
+    <h3 data-entree-target="element" class="text-2xl leading-tight sm:text-3xl">Les badges</h3>
+    <p data-entree-target="element" class="mt-4 max-w-[60ch] text-pretty">
+        Pas sur le podium ? Ton jeu peut quand même repartir récompensé : chaque badge salue
+        ce qu'un jeu fait mieux que tous les autres alors soit fier de cette victoire là aussi.
+    </p>
     <ul class="mt-8 flex flex-wrap justify-center gap-4 sm:gap-6">
         {% for badge in badges %}
             {% set numero = loop.index %}
