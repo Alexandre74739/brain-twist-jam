@@ -79,7 +79,7 @@
             </p>
         </header>
 
-        <div class="mt-12 max-w-6xl lg:mt-16" data-controller="entree" data-entree-declencheur-value="scroll" data-entree-seuil-value="0.15" data-entree-ecart-value="0.08">
+        <div class="mt-12 lg:mt-16" data-controller="entree" data-entree-declencheur-value="scroll" data-entree-seuil-value="0.15" data-entree-ecart-value="0.08">
             <div class="border-b border-encre/15" data-controller="faq">
                 {% for item in questions %}
                     <details class="faq-item group/faq border-t border-encre/15" data-faq-target="item" data-entree-target="element">
@@ -95,7 +95,7 @@
                             </span>
                         </summary>
                         <div class="faq-reponse overflow-hidden">
-                            <div class="space-y-3 pb-8 text-pretty" data-faq-target="contenu">
+                            <div class="pb-8 text-pretty" data-faq-target="contenu">
                                 {% for paragraphe in item.reponse %}
                                     <p>{{ paragraphe|raw }}</p>
                                 {% endfor %}
