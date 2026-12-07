@@ -21,8 +21,6 @@
     {{ form_start(formulaire, {attr: {class: 'mt-6 flex flex-col gap-10', novalidate: 'novalidate'}}) }}
         {{ form_errors(formulaire) }}
 
-        <p class="text-center text-base text-encre/75">Tous les champs sont obligatoires.</p>
-
         <fieldset class="flex flex-col gap-5">
             <legend class="mb-5 font-titre text-xl uppercase">Toi</legend>
             <div class="grid gap-5 sm:grid-cols-2">
@@ -42,6 +40,8 @@
                 {{ form_row(formulaire.motDePasse.second) }}
             </div>
         </fieldset>
+
+        {{ form_row(formulaire.siteWeb, {row_attr: {class: 'absolute -left-[9999px] size-px overflow-hidden', 'aria-hidden': 'true'}}) }}
 
         <div class="flex flex-col gap-6">
             {{ form_row(formulaire.accepteConfidentialite) }}

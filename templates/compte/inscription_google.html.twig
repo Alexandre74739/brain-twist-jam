@@ -17,8 +17,6 @@
     {{ form_start(formulaire, {attr: {class: 'mt-8 flex flex-col gap-10', novalidate: 'novalidate'}}) }}
         {{ form_errors(formulaire) }}
 
-        <p class="text-center text-base text-encre/75">Tous les champs sont obligatoires.</p>
-
         <div class="grid gap-5 sm:grid-cols-2">
             {{ form_row(formulaire.prenom) }}
             {{ form_row(formulaire.nom) }}
