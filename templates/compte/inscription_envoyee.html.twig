@@ -1,0 +1,21 @@
+{% extends 'compte/page.html.twig' %}
+
+{% block title %}Vérifie ta boîte mail · Brain Twist Jam{% endblock %}
+{% block description %}Confirme ton adresse e-mail pour finaliser ton inscription à la Brain Twist Jam.{% endblock %}
+
+{% block titre_page %}Vérifie ta boîte mail{% endblock %}
+
+{% block contenu %}
+    <div class="mt-6 flex flex-col gap-4 text-center">
+        <p>
+            Si un compte en attente de confirmation correspond à ton adresse, nous venons de t'envoyer un lien.
+            Clique dessus pour finaliser ton inscription. Il est valable une heure.
+        </p>
+        <p>Pense à regarder dans tes spams si tu ne le vois pas d'ici quelques minutes.</p>
+    </div>
+
+    <div class="mt-10 flex flex-col gap-3 border-t border-encre/15 pt-6 text-base text-center">
+        <p>Toujours rien ? <a href="{{ path('app_renvoyer_confirmation') }}" class="font-semibold text-violet underline underline-offset-4">Renvoie-moi le lien</a></p>
+        <p>Déjà confirmé ? <a href="{{ path('app_login') }}" class="font-semibold text-violet underline underline-offset-4">Connecte-toi</a></p>
+    </div>
+{% endblock %}

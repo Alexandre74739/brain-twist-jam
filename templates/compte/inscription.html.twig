@@ -1,0 +1,55 @@
+{% extends 'compte/page.html.twig' %}
+
+{% block title %}Inscription · Brain Twist Jam{% endblock %}
+{% block description %}Crée ton compte pour participer à la Brain Twist Jam, la game jam inter-écoles de Grenoble.{% endblock %}
+
+{% block largeur %}max-w-2xl{% endblock %}
+
+{% block titre_page %}Inscription{% endblock %}
+
+{% block chapo %}
+    <p class="mx-auto mt-4 max-w-[65ch] text-center text-lg">
+        Crée ton compte pour participer à la jam. Tu pourras ensuite monter ton équipe et inviter tes coéquipiers.
+    </p>
+{% endblock %}
+
+{% block contenu %}
+    <div class="mx-auto mt-8 flex max-w-md flex-col gap-6">
+        {{ include('compte/_bouton_google.html.twig') }}
+    </div>
+
+    {{ form_start(formulaire, {attr: {class: 'mt-6 flex flex-col gap-10', novalidate: 'novalidate'}}) }}
+        {{ form_errors(formulaire) }}
+
+        <p class="text-center text-base text-encre/75">Tous les champs sont obligatoires.</p>
+
+        <fieldset class="flex flex-col gap-5">
+            <legend class="mb-5 font-titre text-xl uppercase">Toi</legend>
+            <div class="grid gap-5 sm:grid-cols-2">
+                {{ form_row(formulaire.prenom) }}
+                {{ form_row(formulaire.nom) }}
+                {{ form_row(formulaire.pseudo, {row_attr: {class: 'sm:col-span-2'}}) }}
+                {{ form_row(formulaire.dateNaissance) }}
+                {{ form_row(formulaire.ville) }}
+            </div>
+        </fieldset>
+
+        <fieldset class="flex flex-col gap-5">
+            <legend class="mb-5 font-titre text-xl uppercase">Ton compte</legend>
+            <div class="grid gap-5 sm:grid-cols-2">
+                {{ form_row(formulaire.email, {row_attr: {class: 'sm:col-span-2'}}) }}
+                {{ form_row(formulaire.motDePasse.first) }}
+                {{ form_row(formulaire.motDePasse.second) }}
+            </div>
+        </fieldset>
+
+        <div class="flex flex-col gap-6">
+            {{ form_row(formulaire.accepteConfidentialite) }}
+            <twig:ui:bouton type="submit" class="w-full bg-rose hover:bg-(--rose-sombre)">Je m'inscris</twig:ui:bouton>
+        </div>
+    {{ form_end(formulaire) }}
+
+    <p class="mt-10 border-t border-encre/15 pt-6 text-center text-base">
+        Tu as déjà un compte ? <a href="{{ path('app_login') }}" class="font-semibold text-violet underline underline-offset-4">Connecte-toi</a>
+    </p>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'compte/page.html.twig' %}
+
+{% block title %}Renvoyer le lien de confirmation · Brain Twist Jam{% endblock %}
+{% block description %}Reçois un nouveau lien pour confirmer ton adresse e-mail.{% endblock %}
+
+{% block titre_page %}Renvoyer le lien{% endblock %}
+
+{% block chapo %}
+    <p class="mt-4 text-center text-lg">Indique l'adresse utilisée à l'inscription. Nous t'enverrons un nouveau lien de confirmation.</p>
+{% endblock %}
+
+{% block contenu %}
+    {{ form_start(formulaire, {attr: {class: 'mt-8 flex flex-col gap-6', novalidate: 'novalidate'}}) }}
+        {{ form_errors(formulaire) }}
+        {{ form_row(formulaire.email) }}
+        <twig:ui:bouton type="submit" class="w-full">Renvoyer le lien</twig:ui:bouton>
+    {{ form_end(formulaire) }}
+
+    <p class="mt-10 border-t border-encre/15 pt-6 text-center text-base">
+        <a href="{{ path('app_login') }}" class="font-semibold text-violet underline underline-offset-4">Retour à la connexion</a>
+    </p>
+{% endblock %}
