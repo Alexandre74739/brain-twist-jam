@@ -1,0 +1,8 @@
+{% extends 'emails/base.html.twig' %}
+
+{% set lien = url('app_reinitialiser', {jeton: jeton}) %}
+
+{% block titre %}Nouveau mot de passe{% endblock %}
+{% block intro %}Tu as demandé à changer ton mot de passe. Clique sur le bouton pour en choisir un nouveau.{% endblock %}
+{% block bouton %}Je choisis un mot de passe{% endblock %}
+{% block pied %}Tu n'as rien demandé&nbsp;? Ignore ce message, ton mot de passe actuel reste valable.{% endblock %}
