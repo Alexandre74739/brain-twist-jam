@@ -54,6 +54,12 @@ final class InscriptionType extends AbstractType
 
         if (!$options['avec_google']) {
             $this->ajouterIdentifiants($builder);
+            $builder->add('siteWeb', TextType::class, [
+                'mapped' => false,
+                'required' => false,
+                'label' => 'Laisse ce champ vide',
+                'attr' => ['tabindex' => '-1', 'autocomplete' => 'off'],
+            ]);
         }
 
         $builder->add('accepteConfidentialite', CheckboxType::class, [

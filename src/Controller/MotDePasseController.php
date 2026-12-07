@@ -8,6 +8,7 @@ use App\Security\ReinitialisationMotDePasse;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use SymfonyCasts\Bundle\ResetPassword\Controller\ResetPasswordControllerTrait;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
@@ -17,10 +18,16 @@ final class MotDePasseController extends AbstractController
     use ResetPasswordControllerTrait;
 
     #[Route('/mot-de-passe-oublie', name: 'app_mot_de_passe_oublie', methods: ['GET', 'POST'])]
-    public function demander(Request $request, ReinitialisationMotDePasse $reinitialisation): Response
+    public function demander(Request $request, ReinitialisationMotDePasse $reinitialisation, RateLimiterFactoryInterface $motDePasseOublieLimiter): Response
     {
         $formulaire = $this->createForm(AdresseEmailType::class);
         $formulaire->handleRequest($request);
+
+        if ($formulaire->isSubmitted() && !$motDePasseOublieLimiter->create($request->getClientIp())->consume()->isAccepted()) {
+            $this->addFlash('erreur', 'Trop de demandes depuis ta connexion. Réessaie dans quelques minutes.');
+
+            return $this->redirectToRoute('app_mot_de_passe_oublie');
+        }
 
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
             $reinitialisation->demander($formulaire->get('email')->getData());

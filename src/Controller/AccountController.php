@@ -33,7 +33,7 @@ final class AccountController extends AbstractController
     }
 
     #[Route('/inscription', name: 'app_register', methods: ['GET', 'POST'])]
-    public function register(Request $request, Inscription $inscription): Response
+    public function register(Request $request, Inscription $inscription, RateLimiterFactoryInterface $inscriptionLimiter): Response
     {
         if ($this->getUser()) {
             return $this->redirectToRoute('app_profil');
@@ -42,6 +42,16 @@ final class AccountController extends AbstractController
         $utilisateur = new Utilisateur();
         $formulaire = $this->createForm(InscriptionType::class, $utilisateur);
         $formulaire->handleRequest($request);
+
+        if ($formulaire->isSubmitted() && !$inscriptionLimiter->create($request->getClientIp())->consume()->isAccepted()) {
+            $this->addFlash('erreur', 'Trop de tentatives d\'inscription depuis ta connexion. Réessaie dans un moment.');
+
+            return $this->redirectToRoute('app_register');
+        }
+
+        if ($formulaire->isSubmitted() && '' !== (string) $formulaire->get('siteWeb')->getData()) {
+            return $this->redirectToRoute('app_inscription_envoyee');
+        }
 
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
             $inscription->inscrire($utilisateur, $formulaire->get('motDePasse')->getData());

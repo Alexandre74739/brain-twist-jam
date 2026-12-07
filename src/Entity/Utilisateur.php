@@ -40,17 +40,19 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 100)]
     #[Assert\NotBlank(message: 'Indique ton prénom.')]
     #[Assert\Length(max: 100)]
+    #[Assert\Regex(pattern: '/^[\p{L}\p{M}][\p{L}\p{M} \'’.-]*\z/u', message: 'Ton prénom ne peut contenir que des lettres, des espaces, des apostrophes, des points et des tirets.')]
     private ?string $prenom = null;
 
     #[ORM\Column(length: 100)]
     #[Assert\NotBlank(message: 'Indique ton nom.')]
     #[Assert\Length(max: 100)]
+    #[Assert\Regex(pattern: '/^[\p{L}\p{M}][\p{L}\p{M} \'’.-]*\z/u', message: 'Ton nom ne peut contenir que des lettres, des espaces, des apostrophes, des points et des tirets.')]
     private ?string $nom = null;
 
     #[ORM\Column(length: 30, unique: true)]
     #[Assert\NotBlank(message: 'Choisis un pseudo.')]
     #[Assert\Length(min: 3, max: 30, minMessage: 'Ton pseudo doit faire au moins {{ limit }} caractères.', maxMessage: 'Ton pseudo doit faire au plus {{ limit }} caractères.')]
-    #[Assert\Regex(pattern: '/^[\p{L}\p{N}_.-]+$/u', message: 'Ton pseudo peut contenir des lettres, des chiffres, des points, des tirets et des tirets bas.')]
+    #[Assert\Regex(pattern: '/^[\p{L}\p{N}_.-]+\z/u', message: 'Ton pseudo peut contenir des lettres, des chiffres, des points, des tirets et des tirets bas.')]
     private ?string $pseudo = null;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
@@ -62,6 +64,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 100)]
     #[Assert\NotBlank(message: 'Indique ta ville.')]
     #[Assert\Length(max: 100)]
+    #[Assert\Regex(pattern: '/^[\p{L}\p{M}][\p{L}\p{M}\p{N} \'’.-]*\z/u', message: 'Ta ville ne peut contenir que des lettres, des chiffres, des espaces, des apostrophes, des points et des tirets.')]
     private ?string $ville = null;
 
     #[ORM\Column]

@@ -22,7 +22,7 @@ final readonly class ProfilGoogle
             (string) $googleUser->getEmail(),
             $googleUser->getFirstName(),
             $googleUser->getLastName(),
-            $googleUser->getAvatar(),
+            str_starts_with((string) $googleUser->getAvatar(), 'https://') ? $googleUser->getAvatar() : null,
         );
     }
 }

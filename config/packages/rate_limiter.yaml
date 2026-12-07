@@ -4,3 +4,11 @@ framework:
             policy: sliding_window
             limit: 3
             interval: '15 minutes'
+        inscription:
+            policy: sliding_window
+            limit: 20
+            interval: '1 hour'
+        mot_de_passe_oublie:
+            policy: sliding_window
+            limit: 10
+            interval: '15 minutes'
