@@ -32,8 +32,23 @@
         </ul>
 
         <div class="ml-auto flex items-center gap-2 sm:gap-3 xl:ml-6">
-            <twig:ui:bouton :href="path('app_login')" variante="secondaire" taille="sm" class="hidden xl:inline-flex">Connexion</twig:ui:bouton>
-            <twig:ui:bouton :href="path('app_register')" taille="sm" class="px-3 text-[15px] sm:px-4 sm:text-base">Inscription</twig:ui:bouton>
+            {% if app.user %}
+                <a href="{{ path('app_profil') }}" class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-violet font-titre text-base text-papier transition-colors hover:bg-(--violet-sombre)" title="{{ app.user.pseudo }}">
+                    {% if app.user.avatarUrl %}
+                        <img src="{{ app.user.avatarUrl }}" alt="" width="44" height="44" referrerpolicy="no-referrer" class="size-full rounded-full object-cover">
+                    {% else %}
+                        <span aria-hidden="true">{{ app.user.initiales }}</span>
+                    {% endif %}
+                    <span class="sr-only">Mon profil ({{ app.user.pseudo }})</span>
+                </a>
+                <form method="post" action="{{ path('_logout_main') }}" class="hidden xl:block">
+                    <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
+                    <twig:ui:bouton type="submit" variante="secondaire" taille="sm">Déconnexion</twig:ui:bouton>
+                </form>
+            {% else %}
+                <twig:ui:bouton :href="path('app_login')" variante="secondaire" taille="sm" class="hidden xl:inline-flex">Connexion</twig:ui:bouton>
+                <twig:ui:bouton :href="path('app_register')" taille="sm" class="px-3 text-[15px] sm:px-4 sm:text-base">Inscription</twig:ui:bouton>
+            {% endif %}
 
             <button
                 type="button"
@@ -107,9 +122,17 @@
             </div>
 
             <div class="px-5 pb-6">
-                <twig:ui:bouton :href="path('app_login')" variante="secondaire" icone="lucide:log-in" class="w-full" data-action="nav#fermer">
-                    Connexion
-                </twig:ui:bouton>
+                {% if app.user %}
+                    <p class="mb-3 truncate text-center font-semibold">Ton compte : {{ app.user.pseudo }}</p>
+                    <form method="post" action="{{ path('_logout_main') }}">
+                        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
+                        <twig:ui:bouton type="submit" variante="secondaire" icone="lucide:log-out" class="w-full">Déconnexion</twig:ui:bouton>
+                    </form>
+                {% else %}
+                    <twig:ui:bouton :href="path('app_login')" variante="secondaire" icone="lucide:log-in" class="w-full" data-action="nav#fermer">
+                        Connexion
+                    </twig:ui:bouton>
+                {% endif %}
             </div>
         </nav>
     </div>
