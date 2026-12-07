@@ -1,0 +1,50 @@
+{% extends 'legal/page.html.twig' %}
+
+{% block title %}Mentions légales · Brain Twist Jam{% endblock %}
+{% block description %}Mentions légales du site de la Brain Twist Jam : éditeur, responsable de la publication, hébergeur et propriété intellectuelle.{% endblock %}
+
+{% block titre_page %}Mentions légales{% endblock %}
+{% block mise_a_jour %}décembre 2026{% endblock %}
+
+{% block contenu %}
+    <section>
+        <h2>Éditeur du site</h2>
+        <p>
+            Le site de la Brain Twist Jam est édité par Alexandre-Philippe Perez et Sabry Cheribet, organisateurs de la jam.
+        </p>
+        <ul>
+            <li>Adresse : [à compléter]</li>
+            <li>E-mail : [à compléter]</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Responsable de la publication</h2>
+        <p>[à compléter]</p>
+    </section>
+
+    <section>
+        <h2>Hébergeur</h2>
+        <ul>
+            <li>Nom : [à compléter]</li>
+            <li>Adresse : [à compléter]</li>
+            <li>Téléphone : [à compléter]</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Propriété intellectuelle</h2>
+        <p>
+            Le nom Brain Twist Jam, son logo, ses textes et ses visuels appartiennent à leurs auteurs. Tu ne peux pas les reproduire
+            sans leur accord. Les logos des écoles appartiennent à chacune d'elles.
+        </p>
+    </section>
+
+    <section>
+        <h2>Données personnelles</h2>
+        <p>
+            Pour savoir quelles données nous collectons et comment tu peux exercer tes droits, consulte la
+            <a href="{{ path('app_confidentialite') }}">politique de confidentialité</a>.
+        </p>
+    </section>
+{% endblock %}
