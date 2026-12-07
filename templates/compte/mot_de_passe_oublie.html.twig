@@ -1,0 +1,22 @@
+{% extends 'compte/page.html.twig' %}
+
+{% block title %}Mot de passe oublié · Brain Twist Jam{% endblock %}
+{% block description %}Reçois un lien pour choisir un nouveau mot de passe.{% endblock %}
+
+{% block titre_page %}Mot de passe oublié{% endblock %}
+
+{% block chapo %}
+    <p class="mt-4 text-center text-lg">Indique l'adresse de ton compte. Nous t'enverrons un lien pour choisir un nouveau mot de passe.</p>
+{% endblock %}
+
+{% block contenu %}
+    {{ form_start(formulaire, {attr: {class: 'mt-8 flex flex-col gap-6', novalidate: 'novalidate'}}) }}
+        {{ form_errors(formulaire) }}
+        {{ form_row(formulaire.email) }}
+        <twig:ui:bouton type="submit" class="w-full">Recevoir le lien</twig:ui:bouton>
+    {{ form_end(formulaire) }}
+
+    <p class="mt-10 border-t border-encre/15 pt-6 text-center text-base">
+        <a href="{{ path('app_login') }}" class="font-semibold text-violet underline underline-offset-4">Retour à la connexion</a>
+    </p>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'compte/page.html.twig' %}
+
+{% block title %}Nouveau mot de passe · Brain Twist Jam{% endblock %}
+{% block description %}Choisis un nouveau mot de passe pour ton compte Brain Twist Jam.{% endblock %}
+
+{% block titre_page %}Nouveau mot de passe{% endblock %}
+
+{% block contenu %}
+    {{ form_start(formulaire, {attr: {class: 'mt-8 flex flex-col gap-6', novalidate: 'novalidate'}}) }}
+        {{ form_errors(formulaire) }}
+        {{ form_row(formulaire.motDePasse.first) }}
+        {{ form_row(formulaire.motDePasse.second) }}
+        <twig:ui:bouton type="submit" class="w-full">Changer mon mot de passe</twig:ui:bouton>
+    {{ form_end(formulaire) }}
+{% endblock %}
