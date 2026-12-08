@@ -4,7 +4,8 @@ framework:
     default_locale: fr
 
     # Note that the session will be started ONLY if you read or write from it.
-    session: true
+    session:
+        handler_id: '%env(DATABASE_URL)%'
 
     #esi: true
     #fragments: true

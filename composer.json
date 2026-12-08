@@ -73,6 +73,13 @@
             "assets:install %PUBLIC_DIR%": "symfony-cmd",
             "importmap:install": "symfony-cmd"
         },
+        "vercel": [
+            "@php bin/console importmap:install --env=prod",
+            "@php bin/console tailwind:build --minify --env=prod",
+            "@php bin/console asset-map:compile --env=prod",
+            "@php bin/console assets:install public --env=prod",
+            "@php bin/console cache:warmup --env=prod --no-debug"
+        ],
         "post-install-cmd": [
             "@auto-scripts"
         ],

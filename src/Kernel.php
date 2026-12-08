@@ -16,4 +16,36 @@ class Kernel extends BaseKernel
     {
         return ['prod', 'dev', 'test'];
     }
+
+    public function getCacheDir(): string
+    {
+        if ($this->surVercel()) {
+            return '/tmp/cache/'.$this->environment;
+        }
+
+        return parent::getCacheDir();
+    }
+
+    public function getBuildDir(): string
+    {
+        if ($this->surVercel()) {
+            return $this->getProjectDir().'/var/cache/'.$this->environment;
+        }
+
+        return parent::getBuildDir();
+    }
+
+    public function getLogDir(): string
+    {
+        if ($this->surVercel()) {
+            return '/tmp/log';
+        }
+
+        return parent::getLogDir();
+    }
+
+    private function surVercel(): bool
+    {
+        return (bool) ($_SERVER['VERCEL'] ?? $_ENV['VERCEL'] ?? getenv('VERCEL'));
+    }
 }
