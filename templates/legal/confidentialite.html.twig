@@ -1,7 +1,7 @@
 {% extends 'legal/page.html.twig' %}
 
 {% block title %}Politique de confidentialité · Brain Twist Jam{% endblock %}
-{% block description %}Politique de confidentialité de la Brain Twist Jam : données collectées, finalités, durée de conservation, cookies et droits RGPD.{% endblock %}
+{% block description %}Politique de confidentialité de la Brain Twist Jam : données collectées, finalités, destinataires, durée de conservation, cookies et droits RGPD.{% endblock %}
 
 {% block titre_page %}Politique de confidentialité{% endblock %}
 {% block mise_a_jour %}décembre 2026{% endblock %}
@@ -17,42 +17,93 @@
 
     <section>
         <h2>Données collectées</h2>
-        <p>Quand tu t'inscris, nous collectons :</p>
+        <p>Quand tu crées ton compte, nous collectons :</p>
         <ul>
-            <li>ton nom, ton prénom, ton pseudo, ta date de naissance et ta ville ;</li>
-            <li>ton adresse e-mail et ton mot de passe, stocké sous une forme hachée que personne, pas même nous, ne peut relire ;</li>
-            <li>le nom de ton équipe et de ses membres.</li>
+            <li>ton prénom, ton nom, ton pseudo, ta date de naissance et ta ville ;</li>
+            <li>ton adresse e-mail ;</li>
+            <li>ton mot de passe, stocké sous une forme hachée que personne, pas même nous, ne peut relire ;</li>
+            <li>la date de création de ton compte et l'état de confirmation de ton adresse e-mail.</li>
         </ul>
+        <p>
+            Si tu t'inscris ou te connectes avec Google, nous recevons en plus de Google ton identifiant Google, ton adresse e-mail,
+            ton prénom, ton nom et l'adresse de ta photo de profil. Nous n'avons jamais accès à ton mot de passe Google.
+        </p>
+        <p>
+            Pour protéger les formulaires contre les abus, ton adresse IP est utilisée de façon temporaire pour limiter le nombre
+            de tentatives d'inscription, de renvoi de confirmation et de réinitialisation du mot de passe.
+        </p>
     </section>
 
     <section>
         <h2>Pourquoi nous les utilisons</h2>
         <ul>
-            <li>gérer ton inscription et ton équipe ;</li>
-            <li>t'envoyer les informations de la jam (thème, twists, résultats) ;</li>
-            <li>publier le classement à la fin de la jam.</li>
+            <li>créer et gérer ton compte, et vérifier ton adresse e-mail ;</li>
+            <li>vérifier que tu as l'âge minimum requis pour participer ;</li>
+            <li>t'envoyer les e-mails liés à ton compte (confirmation, réinitialisation du mot de passe) et les informations de la jam ;</li>
+            <li>afficher ton pseudo et ton avatar sur le site ;</li>
+            <li>sécuriser le site contre les inscriptions abusives.</li>
         </ul>
-        <p>Ce traitement repose sur ton inscription. Nous ne vendons pas tes données et nous ne les utilisons pas pour de la publicité.</p>
+        <p>
+            Ces traitements reposent sur ton inscription à la jam, c'est-à-dire l'exécution du règlement que tu acceptes
+            (article 6.1.b du RGPD), et, pour la sécurité du site, sur notre intérêt légitime (article 6.1.f du RGPD).
+            Nous ne vendons pas tes données et nous ne les utilisons pas pour de la publicité.
+        </p>
+    </section>
+
+    <section>
+        <h2>Âge minimum</h2>
+        <p>
+            L'inscription est ouverte à partir de 15 ans, l'âge à partir duquel tu peux consentir seul au traitement de tes
+            données en France.
+        </p>
+    </section>
+
+    <section>
+        <h2>Qui y a accès</h2>
+        <p>Seuls les organisateurs ont accès à tes données. Elles sont confiées, pour le fonctionnement du site, à :</p>
+        <ul>
+            <li>Vercel Inc., qui héberge le site ;</li>
+            <li>Neon Inc., qui héberge la base de données sur des serveurs situés à Francfort, en Allemagne ;</li>
+            <li>Google, qui achemine les e-mails envoyés par le site via Gmail, et qui gère la connexion avec Google si tu la choisis.</li>
+        </ul>
+        <p>
+            Vercel et Google sont des sociétés américaines : certaines données peuvent être traitées aux États-Unis. Ces transferts
+            sont encadrés par le cadre de protection des données UE–États-Unis (Data Privacy Framework) et par les clauses
+            contractuelles types de la Commission européenne.
+        </p>
     </section>
 
     <section>
         <h2>Durée de conservation</h2>
-        <p>Nous gardons tes données jusqu'à la fin de l'édition 2027, puis un an au maximum. Ensuite, nous les supprimons.</p>
+        <ul>
+            <li>ton compte et ses données : jusqu'à la fin de l'édition 2027, puis un an au maximum, sauf si tu demandes leur suppression avant ;</li>
+            <li>les liens de réinitialisation du mot de passe : une heure, jusqu'à leur expiration ;</li>
+            <li>les compteurs liés à ton adresse IP : au plus une heure.</li>
+        </ul>
     </section>
 
     <section>
         <h2>Cookies</h2>
         <p>
             Le site n'utilise ni cookie publicitaire ni outil de mesure d'audience. Il dépose seulement les cookies techniques
-            nécessaires à la connexion et à la sécurité des formulaires, qui ne demandent pas ton accord.
+            nécessaires à ta connexion et à la sécurité des formulaires, qui ne demandent pas ton accord.
+        </p>
+    </section>
+
+    <section>
+        <h2>Sécurité</h2>
+        <p>
+            Les échanges avec le site sont chiffrés (HTTPS), les mots de passe sont hachés et l'accès à la base de données est
+            réservé aux organisateurs.
         </p>
     </section>
 
     <section>
         <h2>Tes droits</h2>
         <p>
-            Tu peux accéder à tes données, les corriger, les supprimer, t'opposer à leur traitement ou les récupérer.
-            Écris-nous à <a href="mailto:braintwistjam@gmail.com">braintwistjam@gmail.com</a>.
+            Tu peux accéder à tes données, les corriger, les supprimer, limiter leur traitement, t'opposer à leur traitement
+            ou les récupérer dans un format lisible. Tu peux aussi définir des directives sur le sort de tes données après ton décès.
+            Écris-nous à <a href="mailto:braintwistjam@gmail.com">braintwistjam@gmail.com</a> : nous te répondons sous un mois.
         </p>
         <p>
             Si tu estimes que tes droits ne sont pas respectés, tu peux adresser une réclamation à la
