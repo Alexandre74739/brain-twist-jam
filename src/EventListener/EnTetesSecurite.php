@@ -4,6 +4,7 @@ namespace App\EventListener;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -14,14 +15,25 @@ final class EnTetesSecurite
 
     public function __construct(
         #[Autowire('%kernel.debug%')] private readonly bool $debug,
+        private readonly RequestStack $requestStack,
     ) {
     }
 
     #[AsEventListener(event: KernelEvents::REQUEST, priority: 512)]
     public function genererNonce(RequestEvent $event): void
     {
-        if ($event->isMainRequest()) {
-            $event->getRequest()->attributes->set(self::ATTRIBUT_NONCE, bin2hex(random_bytes(16)));
+        $requete = $event->getRequest();
+
+        if ($requete->attributes->has(self::ATTRIBUT_NONCE)) {
+            return;
+        }
+
+        $nonce = $event->isMainRequest()
+            ? bin2hex(random_bytes(16))
+            : $this->requestStack->getMainRequest()?->attributes->get(self::ATTRIBUT_NONCE);
+
+        if (null !== $nonce) {
+            $requete->attributes->set(self::ATTRIBUT_NONCE, $nonce);
         }
     }
 
