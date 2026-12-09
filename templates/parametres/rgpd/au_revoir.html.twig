@@ -1,0 +1,39 @@
+{% if app.flashes('au_revoir') is not empty %}
+    <div data-controller="modale" data-modale-ouverte-value="au-revoir">
+        <dialog
+            id="au-revoir"
+            aria-labelledby="au-revoir-titre"
+            aria-describedby="au-revoir-texte"
+            class="modale mx-0 mt-auto mb-0 w-full max-w-none overflow-hidden rounded-t-2xl border-0 bg-papier p-0 text-encre sm:m-auto sm:max-w-lg sm:rounded-xl"
+            data-modale-target="detail"
+            data-action="click->modale#fermerSurFond cancel->modale#annuler"
+        >
+            <div class="flex max-h-[85svh] flex-col">
+                <div class="relative shrink-0 px-6 pt-8 sm:px-10 sm:pt-10">
+                    <button
+                        type="button"
+                        class="absolute top-4 right-4 inline-flex size-11 cursor-pointer items-center justify-center rounded-charte transition-colors hover:text-violet motion-reduce:transition-none"
+                        data-action="modale#fermer"
+                    >
+                        <span class="sr-only">Fermer</span>
+                        {{ ux_icon('lucide:x', {class: 'size-6', 'aria-hidden': 'true'}) }}
+                    </button>
+
+                    <div class="flex items-center gap-4 pr-10">
+                        <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-charte bg-rose text-papier">
+                            {{ ux_icon('lucide:heart-crack', {class: 'size-6', 'aria-hidden': 'true'}) }}
+                        </span>
+                        <h2 id="au-revoir-titre" class="text-2xl leading-tight text-balance">Snif, tu nous quittes déjà&nbsp;?</h2>
+                    </div>
+                </div>
+
+                <div id="au-revoir-texte" class="min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-8 sm:px-10 sm:pb-10">
+                    <p class="text-pretty">Ton compte et toutes tes données ont bien été supprimés. On est un peu tristes de te voir partir, mais merci d'être passé par la Brain Twist Jam.</p>
+                    <p class="mt-3 text-pretty">Si l'envie de créer un jeu te reprend, la porte reste grande ouverte : il suffit de te réinscrire.</p>
+
+                    <twig:ui:bouton class="mt-6 w-full" data-action="modale#fermer">Revenir sur le site</twig:ui:bouton>
+                </div>
+            </div>
+        </dialog>
+    </div>
+{% endif %}
