@@ -39,6 +39,7 @@ final class GoogleController extends AbstractController
         }
 
         $utilisateur = (new Utilisateur())
+            ->setEmail($profil->email)
             ->setPrenom($profil->prenom)
             ->setNom($profil->nom);
         $formulaire = $this->createForm(InscriptionType::class, $utilisateur, ['avec_google' => true]);
