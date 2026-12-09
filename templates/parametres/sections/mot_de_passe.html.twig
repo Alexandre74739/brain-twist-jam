@@ -1,0 +1,26 @@
+{% set a_un_mot_de_passe = utilisateur.password is not null %}
+
+{% embed 'parametres/sections/section.html.twig' with {
+    id: 'mot-de-passe',
+    titre: a_un_mot_de_passe ? 'Mot de passe' : 'Créer un mot de passe',
+    icone: 'lucide:key-round',
+    description: a_un_mot_de_passe
+        ? 'Après le changement, tes autres appareils seront déconnectés.'
+        : 'Tu te connectes avec Google. Crée un mot de passe pour pouvoir aussi te connecter avec ton adresse e-mail.',
+} %}
+    {% block contenu %}
+    {{ form_start(formulaires.motDePasse, {attr: attributs_formulaire|merge({class: 'grid gap-6 sm:max-w-[25rem]'})}) }}
+        {{ form_errors(formulaires.motDePasse) }}
+        {% if formulaires.motDePasse.motDePasseActuel is defined %}
+            {{ form_row(formulaires.motDePasse.motDePasseActuel) }}
+        {% endif %}
+        {{ form_row(formulaires.motDePasse.motDePasse.first) }}
+        {{ form_row(formulaires.motDePasse.motDePasse.second) }}
+        <div>
+            <twig:ui:bouton type="submit" icone="lucide:check" class="w-full {{ attente }}">
+                {{ a_un_mot_de_passe ? 'Changer mon mot de passe' : 'Créer mon mot de passe' }}
+            </twig:ui:bouton>
+        </div>
+    {{ form_end(formulaires.motDePasse) }}
+    {% endblock %}
+{% endembed %}
