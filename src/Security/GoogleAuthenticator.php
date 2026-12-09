@@ -50,7 +50,7 @@ final class GoogleAuthenticator extends OAuth2Authenticator
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
-        $cible = $this->getTargetPath($request->getSession(), $firewallName) ?? $this->urlGenerator->generate('app_profil');
+        $cible = $this->getTargetPath($request->getSession(), $firewallName) ?? $this->urlGenerator->generate('app_actus');
 
         return new RedirectResponse($cible);
     }

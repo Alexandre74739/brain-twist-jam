@@ -50,7 +50,7 @@ final class GoogleController extends AbstractController
             $request->getSession()->remove(GoogleAuthenticator::SESSION_PROFIL);
             $security->login($utilisateur, GoogleAuthenticator::class, 'main');
 
-            return $this->redirectToRoute('app_profil');
+            return $this->redirectToRoute('app_actus');
         }
 
         return $this->render('compte/inscription_google.html.twig', [

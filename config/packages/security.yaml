@@ -24,7 +24,7 @@ security:
                 username_parameter: email
                 password_parameter: mot_de_passe
                 enable_csrf: true
-                default_target_path: app_profil
+                default_target_path: app_actus
             logout:
                 path: /deconnexion
                 target: app_home

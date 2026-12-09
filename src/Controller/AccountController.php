@@ -23,7 +23,7 @@ final class AccountController extends AbstractController
     public function login(AuthenticationUtils $authenticationUtils): Response
     {
         if ($this->getUser()) {
-            return $this->redirectToRoute('app_profil');
+            return $this->redirectToRoute('app_actus');
         }
 
         return $this->render('compte/connexion.html.twig', [
@@ -36,7 +36,7 @@ final class AccountController extends AbstractController
     public function register(Request $request, Inscription $inscription, RateLimiterFactoryInterface $inscriptionLimiter): Response
     {
         if ($this->getUser()) {
-            return $this->redirectToRoute('app_profil');
+            return $this->redirectToRoute('app_actus');
         }
 
         $utilisateur = new Utilisateur();
