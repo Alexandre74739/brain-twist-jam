@@ -1,0 +1,20 @@
+{% for message in messages %}
+    {% set auteur = message.auteur %}
+    {% set moi = auteur and auteur.id == app.user.id %}
+    <li class="flex items-start gap-3 {{ moi ? 'flex-row-reverse' }}" data-id="{{ message.id }}">
+        {% if auteur %}
+            <twig:ui:avatar :utilisateur="auteur" taille="sm"/>
+        {% else %}
+            <span aria-hidden="true" class="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-encre/15">
+                {{ ux_icon('lucide:user-round', {class: 'size-5'}) }}
+            </span>
+        {% endif %}
+        <div class="max-w-[80%] min-w-0 rounded-charte px-4 py-2.5 {{ moi ? 'bg-violet text-papier' : 'border border-encre/15 bg-white' }}">
+            <p class="flex flex-wrap items-baseline gap-x-2 text-sm {{ moi ? 'justify-end text-papier/85' : 'text-encre/75' }}">
+                <span class="font-semibold">{{ moi ? 'Toi' : (auteur ? auteur.pseudo : 'Ancien membre') }}</span>
+                <time datetime="{{ message.envoyeLe|date('c') }}">{{ message.envoyeLe|format_datetime('short', 'short', locale: 'fr', timezone: 'Europe/Paris') }}</time>
+            </p>
+            <p class="mt-0.5 text-base wrap-break-word whitespace-pre-line">{{ message.contenu }}</p>
+        </div>
+    </li>
+{% endfor %}

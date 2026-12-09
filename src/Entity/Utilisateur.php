@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Equipe\AppartientAEquipe;
 use App\Repository\UtilisateurRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -12,7 +13,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UtilisateurRepository::class)]
 #[UniqueEntity(fields: ['pseudo'], message: 'Ce pseudo est déjà pris.')]
-class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
+class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, AppartientAEquipe
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -81,6 +82,10 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $avertiInactiviteLe = null;
+
+    #[ORM\ManyToOne(inversedBy: 'membres')]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?Equipe $equipe = null;
 
     public function __construct()
     {
@@ -279,10 +284,32 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->avertiInactiviteLe;
     }
 
+    public function getEquipe(): ?Equipe
+    {
+        return $this->equipe;
+    }
+
+    public function rejoindre(Equipe $equipe): static
+    {
+        $this->equipe = $equipe;
+        $equipe->ajouterMembre($this);
+
+        return $this;
+    }
+
+    public function quitterEquipe(): static
+    {
+        $this->equipe?->retirerMembre($this);
+        $this->equipe = null;
+
+        return $this;
+    }
+
     public function __serialize(): array
     {
         $donnees = (array) $this;
         $donnees["\0".self::class."\0password"] = hash('crc32c', (string) $this->password);
+        unset($donnees["\0".self::class."\0equipe"]);
 
         return $donnees;
     }

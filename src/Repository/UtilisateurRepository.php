@@ -2,6 +2,8 @@
 
 namespace App\Repository;
 
+use App\Entity\Equipe;
+use App\Entity\InvitationEquipe;
 use App\Entity\Utilisateur;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -35,6 +37,24 @@ class UtilisateurRepository extends ServiceEntityRepository implements PasswordU
     public function trouverParEmail(string $email): ?Utilisateur
     {
         return $this->findOneBy(['email' => mb_strtolower(trim($email))]);
+    }
+
+    public function rechercherInvitables(string $recherche, Equipe $equipe, int $nombre, int $decalage = 0): array
+    {
+        $motif = addcslashes(mb_strtolower(trim($recherche)), '%_\\').'%';
+
+        return $this->createQueryBuilder('u')
+            ->where('LOWER(u.pseudo) LIKE :motif')
+            ->andWhere('u.equipe IS NULL')
+            ->andWhere('u.estVerifie = true')
+            ->andWhere(\sprintf('NOT EXISTS (SELECT i.id FROM %s i WHERE i.invite = u AND i.equipe = :equipe)', InvitationEquipe::class))
+            ->setParameter('motif', $motif)
+            ->setParameter('equipe', $equipe)
+            ->orderBy('u.pseudo')
+            ->setFirstResult($decalage)
+            ->setMaxResults($nombre)
+            ->getQuery()
+            ->getResult();
     }
 
     public function trouverNonConfirmesCreesAvant(\DateTimeImmutable $limite, int $nombre): array

@@ -1,0 +1,14 @@
+{% props equipe, taille = 'md' %}
+
+{% set dimensions = {
+    xl: {pixels: 128, classes: 'size-24 text-3xl sm:size-32 sm:text-4xl'},
+    md: {pixels: 48, classes: 'size-12 text-lg'},
+}[taille] %}
+
+<span aria-hidden="true" {{ attributes.defaults({class: 'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-encre font-titre text-papier ' ~ dimensions.classes}) }}>
+    {%- if equipe.logoModifieLe -%}
+        <img src="{{ path('app_equipe_image_afficher', {id: equipe.id, type: 'logo', v: equipe.logoModifieLe.timestamp}) }}" alt="" width="{{ dimensions.pixels }}" height="{{ dimensions.pixels }}" class="size-full object-cover">
+    {%- else -%}
+        {{ equipe.initiales }}
+    {%- endif -%}
+</span>

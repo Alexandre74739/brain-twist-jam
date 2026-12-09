@@ -1,0 +1,24 @@
+{{ form_start(formulaire, {attr: {novalidate: 'novalidate', class: 'grid gap-6', 'data-controller': 'envoi', 'data-action': 'submit->envoi#patienter pageshow@window->envoi#reactiver'}}) }}
+    {{ form_errors(formulaire) }}
+    {{ form_row(formulaire.nom) }}
+    {{ form_row(formulaire.lienItch) }}
+
+    <fieldset class="flex flex-col gap-1.5">
+        <legend class="mb-1.5 font-semibold">{{ formulaire.specialitesRecherchees.vars.label }}</legend>
+        <div class="flex flex-wrap gap-3">
+            {% for choix in formulaire.specialitesRecherchees %}
+                <label class="inline-flex cursor-pointer items-center gap-2 rounded-charte border border-encre/15 bg-white px-3 py-2 font-semibold transition-colors hover:border-encre/40 has-checked:border-violet has-checked:bg-violet/10">
+                    {{ form_widget(choix) }}
+                    {{ choix.vars.label }}
+                </label>
+            {% endfor %}
+        </div>
+        {{ form_errors(formulaire.specialitesRecherchees) }}
+    </fieldset>
+
+    {{ form_row(formulaire.recrute) }}
+
+    <div class="flex justify-end">
+        <twig:ui:bouton type="submit" :icone="icone" class="w-full sm:w-auto disabled:cursor-wait disabled:opacity-60">{{ bouton }}</twig:ui:bouton>
+    </div>
+{{ form_end(formulaire) }}

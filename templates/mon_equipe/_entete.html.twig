@@ -1,0 +1,47 @@
+<header>
+    <div class="relative aspect-2/1 overflow-hidden rounded-charte bg-violet sm:aspect-4/1">
+        {% if equipe.banniereModifieeLe %}
+            <img
+                src="{{ path('app_equipe_image_afficher', {id: equipe.id, type: 'banniere', v: equipe.banniereModifieeLe.timestamp}) }}"
+                alt=""
+                width="1600"
+                height="400"
+                class="size-full object-cover"
+            >
+        {% else %}
+            <twig:logo:spirale class="pointer-events-none absolute -top-24 -right-16 size-96"/>
+        {% endif %}
+    </div>
+
+    <div class="flex flex-col gap-4 px-4 sm:flex-row sm:items-start sm:gap-6 sm:px-8">
+        <twig:equipe:logo :equipe="equipe" taille="xl" class="relative -mt-12 border-4 border-papier sm:-mt-16"/>
+
+        <div class="min-w-0 grow sm:pt-4">
+            <h1 id="equipe-titre" class="text-[1.75rem] leading-[1.05] wrap-break-word sm:text-4xl">{{ equipe.nom }}</h1>
+            <ul class="mt-3 flex flex-wrap items-center gap-2" aria-label="En bref">
+                <li class="inline-flex items-center gap-1.5 rounded-badge border border-encre/15 bg-white px-2.5 py-1 font-semibold">
+                    {{ ux_icon('lucide:users', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+                    {{ equipe.nombreMembres }}/{{ constant('App\\Entity\\Equipe::TAILLE_MAX') }} membres
+                </li>
+                {% if equipe.recrute %}
+                    <li class="inline-flex items-center gap-1.5 rounded-badge bg-encre px-2.5 py-1 font-semibold text-papier">
+                        {{ ux_icon('lucide:megaphone', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+                        On recrute
+                    </li>
+                {% endif %}
+                {% for specialite in equipe.specialitesRecherchees %}
+                    <li class="rounded-badge px-2.5 py-1 font-titre text-sm uppercase {{ specialite.classesBadge }}">
+                        <span class="sr-only">Recherche :</span> {{ specialite.libelle }}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        {% if equipe.lienItch %}
+            <twig:ui:bouton :href="equipe.lienItch" variante="secondaire" icone="simple-icons:itchdotio" class="self-start sm:mt-4" target="_blank" rel="noopener noreferrer">
+                Page itch.io
+                <span class="sr-only">(nouvel onglet)</span>
+            </twig:ui:bouton>
+        {% endif %}
+    </div>
+</header>

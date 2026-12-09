@@ -1,0 +1,24 @@
+{% embed 'parametres/sections/section.html.twig' with {id: 'quitter', titre: 'Quitter l\'équipe', icone: 'lucide:log-out', danger: true} %}
+    {% block contenu %}
+    <p class="text-pretty">
+        {% if equipe.nombreMembres > 1 %}
+            Tu ne verras plus la discussion ni les documents. Pour revenir, un membre devra t'inviter à nouveau.
+        {% else %}
+            Tu es le dernier membre : l'équipe, sa discussion et ses documents seront supprimés.
+        {% endif %}
+    </p>
+    <form
+        method="post"
+        action="{{ path('app_equipe_quitter') }}"
+        class="mt-5"
+        data-controller="confirmation"
+        data-confirmation-message-value="{{ equipe.nombreMembres > 1 ? 'Quitter l\'équipe ' ~ equipe.nom ~ ' ?' : 'Quitter et supprimer l\'équipe ' ~ equipe.nom ~ ' ?' }}"
+        data-action="submit->confirmation#confirmer"
+    >
+        <input type="hidden" name="_token" value="{{ csrf_token('quitter-equipe') }}">
+        <twig:ui:bouton type="submit" icone="lucide:log-out" class="w-full bg-encre text-papier hover:bg-[color-mix(in_srgb,var(--encre),white_15%)] sm:w-auto">
+            Quitter l'équipe
+        </twig:ui:bouton>
+    </form>
+    {% endblock %}
+{% endembed %}

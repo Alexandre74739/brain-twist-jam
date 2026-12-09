@@ -1,0 +1,39 @@
+{% for participant in resultats %}
+    <li
+        id="suggestion-{{ participant.id }}"
+        role="option"
+        aria-selected="false"
+        class="flex cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors hover:bg-bleu-twist/10 aria-selected:bg-bleu-twist/20"
+        data-recherche-membre-target="option"
+        data-url="{{ path('app_equipe_inviter', {id: participant.id}) }}"
+        data-pseudo="{{ participant.pseudo }}"
+        data-action="mousedown->recherche-membre#choisir"
+    >
+        <twig:ui:avatar :utilisateur="participant" taille="sm"/>
+        <span class="min-w-0 grow">
+            <span class="block truncate"><strong class="font-semibold">{{ participant.pseudo|slice(0, recherche|length) }}</strong>{{ participant.pseudo|slice(recherche|length) }}</span>
+            <span class="block truncate text-sm text-encre/75">{{ participant.prenom }} · {{ participant.ville }}</span>
+        </span>
+    </li>
+{% endfor %}
+
+{% if suite %}
+    <li
+        id="suggestion-suite-{{ suite }}"
+        role="option"
+        aria-selected="false"
+        class="flex cursor-pointer items-center justify-center gap-2 border-t border-encre/15 px-3 py-2.5 font-semibold text-violet transition-colors hover:bg-bleu-twist/10 aria-selected:bg-bleu-twist/20"
+        data-recherche-membre-target="option"
+        data-suite="{{ suite }}"
+        data-action="mousedown->recherche-membre#choisir"
+    >
+        {{ ux_icon('lucide:chevrons-down', {class: 'size-5', 'aria-hidden': 'true'}) }}
+        Afficher d'autres pseudos
+    </li>
+{% endif %}
+
+{% if resultats is empty and decalage == 0 %}
+    <li role="presentation" class="px-3 py-3 text-base text-encre/80">
+        Aucun participant disponible ne commence par «&nbsp;{{ recherche }}&nbsp;». Il a peut-être déjà une équipe, ou une invitation de ta part.
+    </li>
+{% endif %}
