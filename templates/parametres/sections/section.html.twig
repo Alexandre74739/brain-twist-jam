@@ -1,0 +1,23 @@
+{% set danger = danger ?? false %}
+{% set description = description ?? null %}
+
+<section
+    id="{{ id }}"
+    aria-labelledby="{{ id }}-titre"
+    class="scroll-mt-28 rounded-charte border bg-white p-6 sm:scroll-mt-32 sm:p-8 {{ danger ? 'border-rose/40' : 'border-encre/15' }}"
+>
+    <div class="flex items-start gap-4">
+        <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-charte {{ danger ? 'bg-rose text-papier' : 'bg-bleu-twist text-encre' }}">
+            {{ ux_icon(icone, {class: 'size-6', 'aria-hidden': 'true'}) }}
+        </span>
+        <div class="min-w-0">
+            <h2 id="{{ id }}-titre" class="text-2xl leading-tight">{{ titre }}</h2>
+            {% if description %}
+                <p class="mt-1 text-pretty text-encre/80">{{ description }}</p>
+            {% endif %}
+        </div>
+    </div>
+    <div class="mt-6">
+        {% block contenu %}{% endblock %}
+    </div>
+</section>
