@@ -5,10 +5,11 @@
     md: {pixels: 44, classes: 'size-11 text-base'},
     sm: {pixels: 40, classes: 'size-10 text-sm'},
 }[taille] %}
+{% set source = utilisateur.aUnePhoto ? path('app_photo_profil', {id: utilisateur.id, v: utilisateur.photoModifieeLe.timestamp}) : utilisateur.avatarUrl %}
 
 <span aria-hidden="true" {{ attributes.defaults({class: 'inline-flex shrink-0 items-center justify-center rounded-full bg-violet font-titre text-papier ' ~ dimensions.classes}) }}>
-    {%- if utilisateur.avatarUrl -%}
-        <img src="{{ utilisateur.avatarUrl }}" alt="" width="{{ dimensions.pixels }}" height="{{ dimensions.pixels }}" referrerpolicy="no-referrer" class="size-full rounded-full object-cover">
+    {%- if source -%}
+        <img src="{{ source }}" alt="" width="{{ dimensions.pixels }}" height="{{ dimensions.pixels }}" referrerpolicy="no-referrer" class="size-full rounded-full object-cover">
     {%- else -%}
         {{ utilisateur.initiales }}
     {%- endif -%}
