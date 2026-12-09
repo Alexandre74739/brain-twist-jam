@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <title>Mes données · Brain Twist Jam</title>
+        <style>
+            @page {
+                margin: 0;
+            }
+            body {
+                margin: 0;
+                font-family: "DejaVu Sans", sans-serif;
+                font-size: 10pt;
+                line-height: 1.5;
+                color: #3c3c3b;
+            }
+            .bandeau {
+                background: #662483;
+                padding: 26px 48px;
+            }
+            .bandeau img {
+                height: 54px;
+            }
+            .contenu {
+                padding: 24px 48px 70px;
+            }
+            h1 {
+                margin: 0;
+                font-size: 19pt;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+            .sous-titre {
+                margin: 4px 0 0;
+                color: #6e6e6c;
+            }
+            h2 {
+                margin: 18px 0 4px;
+                padding-bottom: 6px;
+                border-bottom: 2px solid #2ec7d3;
+                font-size: 11pt;
+                text-transform: uppercase;
+                color: #662483;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            th,
+            td {
+                padding: 4px 0;
+                border-bottom: 1px solid #e4e2dd;
+                text-align: left;
+                vertical-align: top;
+            }
+            th {
+                width: 40%;
+                font-weight: bold;
+            }
+            .photo img {
+                width: 84px;
+                height: 84px;
+            }
+            .photo td {
+                border-bottom: 0;
+                vertical-align: middle;
+            }
+            .vide {
+                color: #6e6e6c;
+            }
+            .droits {
+                page-break-inside: avoid;
+            }
+            .droits p {
+                margin: 0 0 4px;
+            }
+            .pied {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                padding: 14px 48px;
+                border-top: 1px solid #e4e2dd;
+                background: #f6f4ef;
+                font-size: 8pt;
+                color: #6e6e6c;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="bandeau">
+            <img src="{{ logo }}" alt="Brain Twist Jam">
+        </div>
+
+        <div class="pied">
+            Document généré à ta demande, au titre de ton droit d'accès (article 15 du RGPD). Brain Twist Jam · braintwistjam@gmail.com
+        </div>
+
+        <div class="contenu">
+            <h1>Mes données personnelles</h1>
+            <p class="sous-titre">
+                Export du {{ exporte_le|format_datetime(pattern: "d MMMM y 'à' HH'h'mm", locale: 'fr', timezone: 'Europe/Paris') }} pour {{ utilisateur.pseudo }}
+            </p>
+
+            <h2>Identité</h2>
+            <table>
+                <tr><th>Prénom</th><td>{{ utilisateur.prenom }}</td></tr>
+                <tr><th>Nom</th><td>{{ utilisateur.nom }}</td></tr>
+                <tr><th>Pseudo</th><td>{{ utilisateur.pseudo }}</td></tr>
+                <tr><th>Date de naissance</th><td>{{ utilisateur.dateNaissance ? utilisateur.dateNaissance|format_date('long', locale : 'fr') : '—' }}</td></tr>
+                <tr><th>Ville</th><td>{{ utilisateur.ville }}</td></tr>
+            </table>
+
+            <h2>Compte</h2>
+            <table>
+                <tr><th>Adresse e-mail</th><td>{{ utilisateur.email }}</td></tr>
+                <tr><th>Adresse confirmée</th><td>{{ utilisateur.estVerifie ? 'Oui' : 'Non' }}</td></tr>
+                <tr><th>Inscription</th><td>{{ utilisateur.creeLe|format_datetime(pattern: "d MMMM y 'à' HH'h'mm", locale: 'fr', timezone: 'Europe/Paris') }}</td></tr>
+                <tr><th>Mot de passe</th><td>{{ utilisateur.password ? 'Défini (enregistré chiffré, jamais lisible)' : 'Aucun' }}</td></tr>
+                <tr><th>Connexion Google</th><td>{{ utilisateur.googleId ? 'Liée' : 'Non liée' }}</td></tr>
+                {% if utilisateur.avatarUrl %}
+                    <tr><th>Photo Google</th><td>{{ utilisateur.avatarUrl }}</td></tr>
+                {% endif %}
+            </table>
+
+            <h2>Photo de profil</h2>
+            {% if photo %}
+                <table class="photo">
+                    <tr>
+                        <td style="width: 100px;"><img src="{{ photo }}" alt="Ta photo de profil"></td>
+                        <td>Ajoutée le {{ utilisateur.photoModifieeLe|format_datetime(pattern: "d MMMM y 'à' HH'h'mm", locale: 'fr', timezone: 'Europe/Paris') }}</td>
+                    </tr>
+                </table>
+            {% else %}
+                <p class="vide">Aucune photo enregistrée sur le site.</p>
+            {% endif %}
+
+            <h2>Tes droits</h2>
+            <div class="droits">
+                <p>Tu peux modifier tes informations et supprimer ton compte à tout moment depuis la page Paramètres du site.</p>
+                <p>Pour toute autre demande (rectification, limitation, opposition), écris à braintwistjam@gmail.com : nous te répondons sous un mois.</p>
+                <p>Politique de confidentialité : {{ url('app_confidentialite') }}</p>
+            </div>
+        </div>
+    </body>
+</html>
