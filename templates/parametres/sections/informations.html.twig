@@ -1,0 +1,17 @@
+{% embed 'parametres/sections/section.html.twig' with {id: 'informations', titre: 'Informations personnelles', icone: 'lucide:user-round', description: 'Elles apparaissent sur ton profil. Ton pseudo est visible par les autres participants.'} %}
+    {% block contenu %}
+    {{ form_start(formulaires.informations, {attr: attributs_formulaire|merge({class: 'grid gap-6 sm:grid-cols-2'})}) }}
+        {% if formulaires.informations.vars.errors|length > 0 %}
+            <div class="sm:col-span-2">{{ form_errors(formulaires.informations) }}</div>
+        {% endif %}
+        {{ form_row(formulaires.informations.prenom) }}
+        {{ form_row(formulaires.informations.nom) }}
+        {{ form_row(formulaires.informations.pseudo, {row_attr: {class: 'sm:col-span-2'}}) }}
+        {{ form_row(formulaires.informations.ville) }}
+        {{ form_row(formulaires.informations.dateNaissance) }}
+        <div class="flex justify-end sm:col-span-2">
+            <twig:ui:bouton type="submit" icone="lucide:check" class="w-full sm:w-auto {{ attente }}">Enregistrer</twig:ui:bouton>
+        </div>
+    {{ form_end(formulaires.informations) }}
+    {% endblock %}
+{% endembed %}
