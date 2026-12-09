@@ -2,7 +2,7 @@ FROM dunglas/frankenphp:1-php8.4
 
 WORKDIR /app
 
-RUN install-php-extensions intl opcache zip @composer \
+RUN install-php-extensions gd intl opcache zip @composer \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 
 ARG APP_ENV=dev
