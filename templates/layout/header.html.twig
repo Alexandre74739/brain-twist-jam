@@ -1,10 +1,20 @@
-{% set liens = [
-    {ancre: 'a-propos', libelle: 'À propos', icone: 'lucide:info', couleur: 'bg-bleu-twist hover:bg-[color-mix(in_srgb,var(--bleu-twist),white_25%)] text-encre'},
-    {ancre: 'deroule', libelle: 'Déroulé', icone: 'lucide:calendar-clock', couleur: 'bg-violet hover:bg-[color-mix(in_srgb,var(--violet),white_18%)] text-papier'},
-    {ancre: 'profils', libelle: 'Pour qui', icone: 'lucide:users', couleur: 'bg-rose hover:bg-[color-mix(in_srgb,var(--rose),white_15%)] text-papier'},
-    {ancre: 'recompenses', libelle: 'Récompenses', icone: 'lucide:trophy', couleur: 'bg-encre hover:bg-[color-mix(in_srgb,var(--encre),white_15%)] text-papier'},
-    {ancre: 'faq', libelle: 'FAQ', icone: 'lucide:circle-help', couleur: 'bg-vert hover:bg-[color-mix(in_srgb,var(--vert),white_25%)] text-encre'},
-] %}
+{% if app.user %}
+    {% set liens = [
+        {href: path('app_actus'), route: 'app_actus', libelle: 'Actus', icone: 'lucide:newspaper', couleur: 'bg-bleu-twist hover:bg-[color-mix(in_srgb,var(--bleu-twist),white_25%)] text-encre'},
+        {href: path('app_planning'), route: 'app_planning', libelle: 'Planning', icone: 'lucide:calendar-clock', couleur: 'bg-violet hover:bg-[color-mix(in_srgb,var(--violet),white_18%)] text-papier'},
+        {href: path('app_equipes'), route: 'app_equipes', libelle: 'Équipes', icone: 'lucide:users', couleur: 'bg-rose hover:bg-[color-mix(in_srgb,var(--rose),white_15%)] text-papier'},
+        {href: path('app_jeux'), route: 'app_jeux', libelle: 'Jeux', icone: 'lucide:gamepad-2', couleur: 'bg-encre hover:bg-[color-mix(in_srgb,var(--encre),white_15%)] text-papier'},
+        {href: path('app_aide'), route: 'app_aide', libelle: 'Aide', icone: 'lucide:circle-help', couleur: 'bg-vert hover:bg-[color-mix(in_srgb,var(--vert),white_25%)] text-encre'},
+    ] %}
+{% else %}
+    {% set liens = [
+        {href: path('app_home') ~ '#a-propos', route: null, libelle: 'À propos', icone: 'lucide:info', couleur: 'bg-bleu-twist hover:bg-[color-mix(in_srgb,var(--bleu-twist),white_25%)] text-encre'},
+        {href: path('app_home') ~ '#deroule', route: null, libelle: 'Déroulé', icone: 'lucide:calendar-clock', couleur: 'bg-violet hover:bg-[color-mix(in_srgb,var(--violet),white_18%)] text-papier'},
+        {href: path('app_home') ~ '#profils', route: null, libelle: 'Pour qui', icone: 'lucide:users', couleur: 'bg-rose hover:bg-[color-mix(in_srgb,var(--rose),white_15%)] text-papier'},
+        {href: path('app_home') ~ '#recompenses', route: null, libelle: 'Récompenses', icone: 'lucide:trophy', couleur: 'bg-encre hover:bg-[color-mix(in_srgb,var(--encre),white_15%)] text-papier'},
+        {href: path('app_home') ~ '#faq', route: null, libelle: 'FAQ', icone: 'lucide:circle-help', couleur: 'bg-vert hover:bg-[color-mix(in_srgb,var(--vert),white_25%)] text-encre'},
+    ] %}
+{% endif %}
 
 <header
     class="group/entete fixed inset-x-0 top-0 z-50 transition-[padding] duration-500 ease-out data-[defile=true]:px-3 data-[defile=true]:pt-3 sm:data-[defile=true]:px-4 motion-reduce:transition-none"
@@ -26,7 +36,7 @@
         <ul class="ml-auto hidden items-center gap-8 font-semibold xl:flex">
             {% for lien in liens %}
                 <li>
-                    <a href="{{ path('app_home') }}#{{ lien.ancre }}" class="py-2 hover:text-violet" data-nav-target="lien">{{ lien.libelle }}</a>
+                    <a href="{{ lien.href }}" class="py-2 hover:text-violet" data-nav-target="lien"{% if lien.route and app.current_route == lien.route %} aria-current="page"{% endif %}>{{ lien.libelle }}</a>
                 </li>
             {% endfor %}
         </ul>
@@ -92,7 +102,7 @@
                 {% for lien in liens %}
                     <li class="border-b-2 border-encre" data-nav-target="ligne">
                         <a
-                            href="{{ path('app_home') }}#{{ lien.ancre }}"
+                            href="{{ lien.href }}"
                             class="group/lien flex min-h-16 items-center gap-4 px-5 text-xl font-bold {{ lien.couleur }} transition-colors duration-150 active:brightness-90 motion-reduce:transition-none"
                             data-action="nav#fermer"
                         >
