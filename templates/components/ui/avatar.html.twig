@@ -1,0 +1,11 @@
+{% props utilisateur, taille = 'md' %}
+
+{% set dimensions = {md: {pixels: 44, classes: 'size-11 text-base'}, sm: {pixels: 40, classes: 'size-10 text-sm'}}[taille] %}
+
+<span aria-hidden="true" {{ attributes.defaults({class: 'inline-flex shrink-0 items-center justify-center rounded-full bg-violet font-titre text-papier ' ~ dimensions.classes}) }}>
+    {%- if utilisateur.avatarUrl -%}
+        <img src="{{ utilisateur.avatarUrl }}" alt="" width="{{ dimensions.pixels }}" height="{{ dimensions.pixels }}" referrerpolicy="no-referrer" class="size-full rounded-full object-cover">
+    {%- else -%}
+        {{ utilisateur.initiales }}
+    {%- endif -%}
+</span>
