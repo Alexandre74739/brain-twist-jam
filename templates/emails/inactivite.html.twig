@@ -1,0 +1,6 @@
+{% extends 'emails/base.html.twig' %}
+
+{% block titre %}Ton compte va être supprimé{% endblock %}
+{% block intro %}Tu ne t'es pas connecté à ton compte Brain Twist Jam depuis bientôt deux ans. Pour protéger tes données, nous supprimerons ton compte à partir du {{ suppression_le|format_date('long', locale: 'fr') }}. Tu veux le garder&nbsp;? Connecte-toi simplement avant cette date.{% endblock %}
+{% block bouton %}Me connecter{% endblock %}
+{% block pied %}Tu n'en as plus besoin&nbsp;? Tu n'as rien à faire : ton compte et tes données seront effacés automatiquement.{% endblock %}

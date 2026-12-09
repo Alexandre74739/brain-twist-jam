@@ -36,4 +36,67 @@ class UtilisateurRepository extends ServiceEntityRepository implements PasswordU
     {
         return $this->findOneBy(['email' => mb_strtolower(trim($email))]);
     }
+
+    public function trouverNonConfirmesCreesAvant(\DateTimeImmutable $limite, int $nombre): array
+    {
+        return $this->createQueryBuilder('u')
+            ->where('u.estVerifie = false')
+            ->andWhere('u.creeLe < :limite')
+            ->setParameter('limite', $limite)
+            ->orderBy('u.creeLe')
+            ->setMaxResults($nombre)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function trouverInactifsAAvertir(\DateTimeImmutable $limiteActivite, int $nombre): array
+    {
+        return $this->createQueryBuilder('u')
+            ->where('u.estVerifie = true')
+            ->andWhere('u.derniereActiviteLe < :limiteActivite')
+            ->andWhere('u.avertiInactiviteLe IS NULL')
+            ->setParameter('limiteActivite', $limiteActivite)
+            ->orderBy('u.derniereActiviteLe')
+            ->setMaxResults($nombre)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function trouverInactifsASupprimer(\DateTimeImmutable $limiteActivite, \DateTimeImmutable $limiteAvertissement, int $nombre): array
+    {
+        return $this->createQueryBuilder('u')
+            ->where('u.estVerifie = true')
+            ->andWhere('u.derniereActiviteLe < :limiteActivite')
+            ->andWhere('u.avertiInactiviteLe < :limiteAvertissement')
+            ->setParameter('limiteActivite', $limiteActivite)
+            ->setParameter('limiteAvertissement', $limiteAvertissement)
+            ->orderBy('u.derniereActiviteLe')
+            ->setMaxResults($nombre)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function marquerAverti(Utilisateur $utilisateur): bool
+    {
+        return 1 === $this->createQueryBuilder('u')
+            ->update()
+            ->set('u.avertiInactiviteLe', ':maintenant')
+            ->where('u.id = :id')
+            ->andWhere('u.avertiInactiviteLe IS NULL')
+            ->setParameter('maintenant', new \DateTimeImmutable(), 'datetime_immutable')
+            ->setParameter('id', $utilisateur->getId())
+            ->getQuery()
+            ->execute();
+    }
+
+    public function annulerAvertissement(Utilisateur $utilisateur): void
+    {
+        $this->createQueryBuilder('u')
+            ->update()
+            ->set('u.avertiInactiviteLe', 'NULL')
+            ->where('u.id = :id')
+            ->setParameter('id', $utilisateur->getId())
+            ->getQuery()
+            ->execute();
+    }
 }
