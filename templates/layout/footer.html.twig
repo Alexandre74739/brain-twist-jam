@@ -7,7 +7,7 @@
 ] %}
 
 {% set reseaux = [
-    {nom: 'Discord', icone: 'simple-icons:discord', href: '#'},
+    {nom: 'Discord', icone: 'simple-icons:discord', href: 'https://discord.gg/RU7NMEG8C'},
     {nom: 'Itch.io', icone: 'simple-icons:itchdotio', href: '#'},
     {nom: 'Twitch', icone: 'simple-icons:twitch', href: '#'},
     {nom: 'Mail', icone: 'lucide:mail', href: 'mailto:braintwistjam@gmail.com'},
@@ -69,10 +69,11 @@
                 <h2 id="pied-communaute" class="font-titre text-lg uppercase">Communauté</h2>
                 <ul class="mt-5 space-y-3">
                     {% for reseau in reseaux %}
+                        {% set externe = reseau.href starts with 'http' %}
                         <li>
-                            <a href="{{ reseau.href }}"{% if reseau.externe ?? false %} target="_blank" rel="noopener"{% endif %} class="inline-flex items-center gap-3 py-1 transition-colors hover:text-bleu-twist motion-reduce:transition-none">
+                            <a href="{{ reseau.href }}"{% if externe %} target="_blank" rel="noopener"{% endif %} class="inline-flex items-center gap-3 py-1 transition-colors hover:text-bleu-twist motion-reduce:transition-none">
                                 {{ ux_icon(reseau.icone, {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
-                                {{ reseau.nom }}{% if reseau.externe ?? false %}<span class="sr-only"> (nouvel onglet)</span>{% endif %}
+                                {{ reseau.nom }}{% if externe %}<span class="sr-only"> (nouvel onglet)</span>{% endif %}
                             </a>
                         </li>
                     {% endfor %}
