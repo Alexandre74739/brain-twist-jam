@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paramètres · Brain Twist Jam{% endblock %}
+
+{% block body %}
+    {% set utilisateur = app.user %}
+    {% set attributs_formulaire = {novalidate: 'novalidate', 'data-controller': 'envoi', 'data-action': 'submit->envoi#patienter pageshow@window->envoi#reactiver'} %}
+    {% set attente = 'disabled:cursor-wait disabled:opacity-60' %}
+
+    <section aria-labelledby="parametres-titre" class="px-5 pt-10 pb-20 sm:px-8 sm:pt-14 sm:pb-28 lg:px-12">
+        <div class="mx-auto max-w-5xl">
+            <h1 id="parametres-titre" class="text-[1.75rem] leading-[1.05] text-balance sm:text-4xl">Paramètres</h1>
+            <p class="mt-3 max-w-2xl text-lg text-pretty">
+                Ton compte, tes règles : mets ton profil à jour, change ton mot de passe, et télécharge ou supprime tes données quand tu veux.
+            </p>
+
+            <div class="mt-10 grid gap-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-12">
+                {{ include('parametres/sections/navigation.html.twig') }}
+
+                <div class="grid gap-8">
+                    {{ include('parametres/sections/informations.html.twig') }}
+                    {{ include('parametres/sections/mot_de_passe.html.twig') }}
+                    {{ include('parametres/sections/donnees.html.twig') }}
+                    {{ include('parametres/sections/suppression.html.twig') }}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

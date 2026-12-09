@@ -55,12 +55,6 @@ final class ProfilController extends AbstractController
         return $this->redirectToRoute('app_profil', status: Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/profil/parametres', name: 'app_profil_parametres', methods: ['GET'])]
-    public function parametres(): Response
-    {
-        return $this->render('profil/parametres.html.twig');
-    }
-
     #[Route('/profil/equipe', name: 'app_profil_equipe', methods: ['GET'])]
     public function equipe(): Response
     {
