@@ -1,0 +1,53 @@
+{% props utilisateur %}
+
+<div
+    {{ attributes.defaults({class: 'relative'}) }}
+    data-controller="menu-compte"
+    data-action="keydown@window->menu-compte#fermerAvecEchap click@window->menu-compte#fermerAuClicExterieur focusout->menu-compte#fermerSiFocusSort"
+>
+    <button
+        type="button"
+        class="group/avatar inline-flex shrink-0 cursor-pointer rounded-full aria-expanded:ring-2 aria-expanded:ring-bleu-twist aria-expanded:ring-offset-2 aria-expanded:ring-offset-papier"
+        title="{{ utilisateur.pseudo }}"
+        aria-expanded="false"
+        aria-controls="menu-compte"
+        data-menu-compte-target="bouton"
+        data-action="menu-compte#basculer"
+    >
+        <twig:ui:avatar :utilisateur="utilisateur" class="transition-colors group-hover/avatar:bg-(--violet-sombre)"/>
+        <span class="sr-only">Menu du compte ({{ utilisateur.pseudo }})</span>
+    </button>
+
+    <div
+        id="menu-compte"
+        hidden
+        data-menu-compte-target="panneau"
+        class="absolute top-full -right-13 mt-3 w-72 overflow-hidden rounded-charte border border-encre/15 bg-papier shadow-[0_8px_30px_-6px_color-mix(in_srgb,var(--encre)_28%,transparent)] sm:-right-14 xl:right-0"
+    >
+        <div class="flex items-center gap-3 border-b border-encre/15 p-4">
+            <twig:ui:avatar :utilisateur="utilisateur" taille="sm"/>
+            <div class="min-w-0">
+                <p class="truncate font-semibold">{{ utilisateur.pseudo }}</p>
+                <p class="truncate text-sm text-encre/80">{{ utilisateur.email }}</p>
+            </div>
+        </div>
+
+        <ul class="p-2">
+            <li><twig:compte:lien_menu route="app_profil" icone="lucide:user-round">Mon profil</twig:compte:lien_menu></li>
+            <li><twig:compte:lien_menu route="app_profil_equipe" icone="lucide:users">Mon équipe</twig:compte:lien_menu></li>
+            <li><twig:compte:lien_menu route="app_profil_jeu" icone="lucide:gamepad-2">Mon jeu</twig:compte:lien_menu></li>
+        </ul>
+
+        <ul class="border-t border-encre/15 p-2">
+            <li><twig:compte:lien_menu route="app_profil_parametres" icone="lucide:settings">Paramètres</twig:compte:lien_menu></li>
+        </ul>
+
+        <form method="post" action="{{ path('_logout_main') }}" class="border-t border-encre/15 p-2">
+            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
+            <button type="submit" class="flex w-full cursor-pointer items-center gap-3 rounded-charte px-3 py-2.5 font-semibold transition-colors hover:bg-bleu-twist/10">
+                {{ ux_icon('lucide:log-out', {class: 'size-5 shrink-0'}) }}
+                Déconnexion
+            </button>
+        </form>
+    </div>
+</div>

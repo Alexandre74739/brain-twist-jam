@@ -1,0 +1,10 @@
+{% props route, icone %}
+
+<a
+    href="{{ path(route) }}"
+    {{ attributes.defaults({class: 'flex items-center gap-3 rounded-charte px-3 py-2.5 font-semibold transition-colors hover:bg-bleu-twist/10 aria-[current=page]:bg-bleu-twist/10'}) }}
+    {% if app.current_route == route %}aria-current="page"{% endif %}
+>
+    {{ ux_icon(icone, {class: 'size-5 shrink-0'}) }}
+    {% block content %}{% endblock %}
+</a>
