@@ -78,6 +78,19 @@ final class ParametresController extends AbstractController
         return $reponse;
     }
 
+    #[Route('/export.json', name: 'app_parametres_export_json', methods: ['GET'])]
+    public function exportJson(#[CurrentUser] Utilisateur $utilisateur, ExportDonnees $exportDonnees): Response
+    {
+        $reponse = new Response($exportDonnees->genererJson($utilisateur), Response::HTTP_OK, [
+            'Content-Type' => 'application/json; charset=UTF-8',
+            'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, 'brain-twist-jam-mes-donnees.json'),
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+        $reponse->headers->set('Cache-Control', 'no-store, private');
+
+        return $reponse;
+    }
+
     #[Route('/suppression', name: 'app_parametres_suppression', methods: ['POST'])]
     public function suppression(Request $request, #[CurrentUser] Utilisateur $utilisateur, SuppressionCompte $suppressionCompte): Response
     {
