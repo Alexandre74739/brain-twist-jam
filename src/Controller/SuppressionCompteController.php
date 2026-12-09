@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Utilisateur;
 use App\Profil\GestionCompte;
+use App\Profil\MotifSuppression;
 use App\Profil\SuppressionCompte;
 use App\Repository\UtilisateurRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -56,7 +57,7 @@ final class SuppressionCompteController extends AbstractController
         if ($connecteSurCeCompte) {
             $security->logout(false);
         }
-        $gestionCompte->supprimer($utilisateur);
+        $gestionCompte->supprimer($utilisateur, MotifSuppression::Demande);
         $this->addFlash('au_revoir', true);
 
         return $this->redirectToRoute('app_home', status: Response::HTTP_SEE_OTHER);

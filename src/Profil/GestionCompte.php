@@ -3,6 +3,7 @@
 namespace App\Profil;
 
 use App\Entity\Utilisateur;
+use App\Repository\StatistiqueSuppressionRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
@@ -11,6 +12,7 @@ final readonly class GestionCompte
     public function __construct(
         private EntityManagerInterface $entityManager,
         private UserPasswordHasherInterface $passwordHasher,
+        private StatistiqueSuppressionRepository $statistiques,
     ) {}
 
     public function enregistrer(): void
@@ -29,9 +31,12 @@ final readonly class GestionCompte
         $this->entityManager->flush();
     }
 
-    public function supprimer(Utilisateur $utilisateur): void
+    public function supprimer(Utilisateur $utilisateur, MotifSuppression $motif): void
     {
-        $this->entityManager->remove($utilisateur);
-        $this->entityManager->flush();
+        $this->entityManager->wrapInTransaction(function () use ($utilisateur, $motif): void {
+            $this->entityManager->remove($utilisateur);
+            $this->entityManager->flush();
+            $this->statistiques->compter($motif);
+        });
     }
 }
