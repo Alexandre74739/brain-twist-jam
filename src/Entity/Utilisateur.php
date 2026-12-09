@@ -37,6 +37,9 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 500, nullable: true)]
     private ?string $avatarUrl = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $photoModifieeLe = null;
+
     #[ORM\Column(length: 100)]
     #[Assert\NotBlank(message: 'Indique ton prénom.')]
     #[Assert\Length(max: 100)]
@@ -141,6 +144,30 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $this->googleId = $googleId;
         $this->avatarUrl = $avatarUrl;
+
+        return $this;
+    }
+
+    public function getPhotoModifieeLe(): ?\DateTimeImmutable
+    {
+        return $this->photoModifieeLe;
+    }
+
+    public function aUnePhoto(): bool
+    {
+        return null !== $this->photoModifieeLe;
+    }
+
+    public function marquerPhotoModifiee(): static
+    {
+        $this->photoModifieeLe = new \DateTimeImmutable();
+
+        return $this;
+    }
+
+    public function oublierPhoto(): static
+    {
+        $this->photoModifieeLe = null;
 
         return $this;
     }
