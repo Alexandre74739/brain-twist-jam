@@ -1,0 +1,31 @@
+{% macro message(type, texte) %}
+    <div
+        role="{{ type == 'erreur' ? 'alert' : 'status' }}"
+        class="pointer-events-auto flex w-full items-start gap-3 rounded-charte border border-encre/15 bg-white p-4 shadow-[0_8px_30px_-6px_color-mix(in_srgb,var(--encre)_28%,transparent)]"
+        data-controller="message"
+        {% if type == 'succes' %}data-message-duree-value="5000"{% endif %}
+        data-action="mouseenter->message#arreter mouseleave->message#demarrer focusin->message#arreter focusout->message#demarrer"
+    >
+        {{ ux_icon(type == 'erreur' ? 'lucide:circle-alert' : 'lucide:circle-check', {class : 'mt-0.5 size-6 shrink-0 ' ~ (type == 'erreur' ? 'text-rose' : 'text-vert'), 'aria-hidden' : 'true'}) }}
+        <p class="grow font-semibold" data-texte>{{ texte }}</p>
+        <button type="button" class="-m-1 inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-charte transition-colors hover:bg-encre/10" data-action="message#fermer">
+            {{ ux_icon('lucide:x', {class: 'size-5', 'aria-hidden': 'true'}) }}
+            <span class="sr-only">Fermer le message</span>
+        </button>
+    </div>
+{% endmacro %}
+
+<div
+    {{ attributes.defaults({class: 'pointer-events-none fixed inset-x-4 bottom-4 z-[60] grid gap-3 sm:left-auto sm:w-96'}) }}
+    data-controller="messages"
+    data-action="messages:afficher@window->messages#afficher"
+>
+    {%- for type, messages in app.flashes(['succes', 'erreur']) -%}
+        {%- for message in messages -%}
+            {{ _self.message(type, message) }}
+        {%- endfor -%}
+    {%- endfor -%}
+
+    <template data-messages-target="modele" data-type="succes">{{ _self.message('succes', '') }}</template>
+    <template data-messages-target="modele" data-type="erreur">{{ _self.message('erreur', '') }}</template>
+</div>
