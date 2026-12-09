@@ -76,9 +76,16 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private \DateTimeImmutable $creeLe;
 
+    #[ORM\Column]
+    private \DateTimeImmutable $derniereActiviteLe;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $avertiInactiviteLe = null;
+
     public function __construct()
     {
         $this->creeLe = new \DateTimeImmutable();
+        $this->derniereActiviteLe = $this->creeLe;
     }
 
     public function getId(): ?int
@@ -252,6 +259,24 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     public function getCreeLe(): \DateTimeImmutable
     {
         return $this->creeLe;
+    }
+
+    public function getDerniereActiviteLe(): \DateTimeImmutable
+    {
+        return $this->derniereActiviteLe;
+    }
+
+    public function marquerActif(): static
+    {
+        $this->derniereActiviteLe = new \DateTimeImmutable();
+        $this->avertiInactiviteLe = null;
+
+        return $this;
+    }
+
+    public function getAvertiInactiviteLe(): ?\DateTimeImmutable
+    {
+        return $this->avertiInactiviteLe;
     }
 
     public function __serialize(): array

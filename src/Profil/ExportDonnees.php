@@ -60,6 +60,7 @@ final readonly class ExportDonnees
                 'email' => $utilisateur->getEmail(),
                 'email_confirme' => $utilisateur->estVerifie(),
                 'cree_le' => $utilisateur->getCreeLe()->format(\DATE_ATOM),
+                'derniere_connexion_le' => $utilisateur->getDerniereActiviteLe()->format(\DATE_ATOM),
                 'mot_de_passe_defini' => null !== $utilisateur->getPassword(),
                 'google_id' => $utilisateur->getGoogleId(),
                 'photo_google' => $utilisateur->getAvatarUrl(),

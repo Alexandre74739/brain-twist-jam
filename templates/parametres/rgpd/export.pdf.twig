@@ -116,6 +116,7 @@
                 <tr><th>Adresse e-mail</th><td>{{ utilisateur.email }}</td></tr>
                 <tr><th>Adresse confirmée</th><td>{{ utilisateur.estVerifie ? 'Oui' : 'Non' }}</td></tr>
                 <tr><th>Inscription</th><td>{{ utilisateur.creeLe|format_datetime(pattern: "d MMMM y 'à' HH'h'mm", locale: 'fr', timezone: 'Europe/Paris') }}</td></tr>
+                <tr><th>Dernière connexion</th><td>{{ utilisateur.derniereActiviteLe|format_datetime(pattern: "d MMMM y 'à' HH'h'mm", locale: 'fr', timezone: 'Europe/Paris') }}</td></tr>
                 <tr><th>Mot de passe</th><td>{{ utilisateur.password ? 'Défini (enregistré chiffré, jamais lisible)' : 'Aucun' }}</td></tr>
                 <tr><th>Connexion Google</th><td>{{ utilisateur.googleId ? 'Liée' : 'Non liée' }}</td></tr>
                 {% if utilisateur.avatarUrl %}
