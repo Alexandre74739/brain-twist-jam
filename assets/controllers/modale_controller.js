@@ -4,18 +4,18 @@ import { btJouer } from "../lib/brain-twist-anim.js";
 
 const EASE = [0.22, 1, 0.36, 1];
 
-/*
- * Modales <dialog> de la charte : entrée animée (feuille du bas sur mobile),
- * fermeture sur le voile ou Échap, logo horizontal animé dans le pied.
- */
 export default class extends Controller {
     static targets = ["detail", "logo"];
+    static values = { ouverte: String };
 
     connect() {
         this.mouvementReduit = window.matchMedia(
             "(prefers-reduced-motion: reduce)",
         );
         this.mobile = window.matchMedia("(max-width: 639px)");
+        if (this.ouverteValue) {
+            this.ouvrir({ params: { id: this.ouverteValue } });
+        }
     }
 
     ouvrir({ params: { id } }) {
