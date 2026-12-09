@@ -1,0 +1,60 @@
+<div data-controller="tiroir" data-action="keydown@window->tiroir#fermerAvecEchap" class="lg:sticky lg:top-32 lg:self-start">
+    <twig:ui:bouton
+        variante="secondaire"
+        icone="lucide:panel-left-open"
+        class="w-full sm:w-auto lg:hidden"
+        aria-controls="parametres-menu"
+        aria-expanded="false"
+        data-tiroir-target="bouton"
+        data-action="tiroir#ouvrir"
+    >
+        Sections des paramètres
+    </twig:ui:bouton>
+
+    <div
+        class="fixed inset-0 z-[65] bg-encre/50 opacity-0 transition-opacity duration-300 pointer-events-none data-[ouvert=true]:pointer-events-auto data-[ouvert=true]:opacity-100 motion-reduce:transition-none lg:hidden"
+        data-tiroir-target="voile"
+        data-action="click->tiroir#fermer"
+        aria-hidden="true"
+    ></div>
+
+    <nav
+        id="parametres-menu"
+        aria-label="Sections des paramètres"
+        class="fixed inset-y-0 left-0 z-[70] flex w-[min(20rem,85vw)] -translate-x-full flex-col overflow-y-auto border-r border-encre/15 bg-papier transition-transform duration-300 ease-out data-[ouvert=true]:translate-x-0 motion-reduce:transition-none lg:static lg:z-auto lg:w-auto lg:translate-x-0 lg:overflow-visible lg:border-0 lg:bg-transparent lg:transition-none"
+        data-tiroir-target="panneau"
+    >
+        <div class="flex h-18 shrink-0 items-center justify-between gap-3 border-b border-encre/15 px-5 sm:h-24 lg:hidden">
+            <p class="font-titre text-xl uppercase">Paramètres</p>
+            <button
+                type="button"
+                class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-charte transition-colors hover:text-violet"
+                data-tiroir-target="croix"
+                data-action="tiroir#fermer"
+            >
+                <span class="sr-only">Fermer le menu</span>
+                {{ ux_icon('lucide:x', {class: 'size-6', 'aria-hidden': 'true'}) }}
+            </button>
+        </div>
+
+        <ul class="flex flex-col gap-1 p-3 lg:p-0">
+            {% for lien in [
+                {ancre: 'informations', libelle: 'Informations', icone: 'lucide:user-round'},
+                {ancre: 'mot-de-passe', libelle: 'Mot de passe', icone: 'lucide:key-round'},
+                {ancre: 'donnees', libelle: 'Mes données', icone: 'lucide:shield-check'},
+                {ancre: 'suppression', libelle: 'Supprimer mon compte', icone: 'lucide:user-x'},
+            ] %}
+                <li>
+                    <a
+                        href="#{{ lien.ancre }}"
+                        class="flex items-center gap-3 rounded-charte px-3 py-3 font-semibold whitespace-nowrap transition-colors hover:bg-bleu-twist/10 lg:py-2.5"
+                        data-action="tiroir#fermer"
+                    >
+                        {{ ux_icon(lien.icone, {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
+                        {{ lien.libelle }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </nav>
+</div>
