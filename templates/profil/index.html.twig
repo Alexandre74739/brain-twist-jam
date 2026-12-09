@@ -6,10 +6,41 @@
     {% set utilisateur = app.user %}
 
     <section aria-labelledby="profil-titre" class="px-5 pt-10 pb-20 sm:px-8 sm:pt-14 sm:pb-28 lg:px-12">
-        <div class="mx-auto max-w-5xl">
+        <div class="mx-auto max-w-5xl" data-controller="photo-profil">
             <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-center gap-5 sm:gap-6">
-                    <twig:ui:avatar :utilisateur="utilisateur" taille="xl"/>
+                    <div class="group/photo relative flex shrink-0" data-photo-profil-target="photo">
+                        <twig:ui:avatar :utilisateur="utilisateur" taille="xl"/>
+                        <span class="absolute inset-0 hidden items-center justify-center rounded-full bg-encre/60 text-papier group-aria-busy/photo:flex" aria-hidden="true">
+                            {{ ux_icon('lucide:loader-circle', {class: 'size-8 animate-spin motion-reduce:animate-none'}) }}
+                        </span>
+
+                        {% if utilisateur.aUnePhoto %}
+                            <form method="post" action="{{ path('app_profil_photo_supprimer') }}" data-action="submit->photo-profil#patienter">
+                                <input type="hidden" name="_token" value="{{ csrf_token('supprimer-photo') }}">
+                                <button type="submit" class="absolute -right-1 -bottom-1 inline-flex size-10 cursor-pointer items-center justify-center rounded-full border-2 border-papier bg-violet text-papier transition-colors hover:bg-(--violet-sombre) focus-visible:ring-2 focus-visible:ring-bleu-twist focus-visible:ring-offset-2 focus-visible:ring-offset-papier" title="Supprimer ma photo">
+                                    {{ ux_icon('lucide:trash-2', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                                    <span class="sr-only">Supprimer ma photo</span>
+                                </button>
+                            </form>
+                        {% else %}
+                            {{ form_start(formulaire_photo, {attr: {'data-photo-profil-target': 'formulaire'}}) }}
+                                {{ form_widget(formulaire_photo.photo, {attr: {
+                                    class: 'peer sr-only',
+                                    'data-photo-profil-target': 'champ',
+                                    'data-action': 'change->photo-profil#choisir',
+                                }}) }}
+                                <label
+                                    for="{{ formulaire_photo.photo.vars.id }}"
+                                    class="absolute -right-1 -bottom-1 inline-flex size-10 cursor-pointer items-center justify-center rounded-full border-2 border-papier bg-violet text-papier transition-colors hover:bg-(--violet-sombre) peer-focus-visible:ring-2 peer-focus-visible:ring-bleu-twist peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-papier"
+                                    title="Ajouter une photo"
+                                >
+                                    {{ ux_icon('lucide:camera', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                                    <span class="sr-only">Ajouter une photo</span>
+                                </label>
+                            {{ form_end(formulaire_photo) }}
+                        {% endif %}
+                    </div>
 
                     <div class="min-w-0">
                         <h1 id="profil-titre" class="truncate text-[1.75rem] leading-[1.05] sm:text-4xl">{{ utilisateur.pseudo }}</h1>
