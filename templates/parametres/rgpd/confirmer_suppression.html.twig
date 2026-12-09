@@ -1,0 +1,31 @@
+{% extends 'compte/page.html.twig' %}
+
+{% block title %}Suppression de ton compte · Brain Twist Jam{% endblock %}
+{% block description %}Suppression de ton compte Brain Twist Jam.{% endblock %}
+
+{% block largeur %}max-w-lg{% endblock %}
+
+{% block titre_page %}Suppression en cours{% endblock %}
+
+{% block contenu %}
+    {% set automatique = automatique ?? true %}
+    <div class="mt-8 flex flex-col items-center gap-6 text-center">
+        {% if automatique %}
+            <span class="inline-flex size-14 items-center justify-center text-violet" aria-hidden="true">
+                {{ ux_icon('lucide:loader-circle', {class: 'size-10 animate-spin motion-reduce:animate-none'}) }}
+            </span>
+            <p class="text-pretty" role="status">On supprime le compte <strong class="font-semibold">{{ utilisateur.pseudo }}</strong> et toutes ses données…</p>
+        {% else %}
+            <p class="text-pretty">Clique sur le bouton pour supprimer le compte <strong class="font-semibold">{{ utilisateur.pseudo }}</strong> et toutes ses données.</p>
+        {% endif %}
+
+        <form method="post" action="{{ app.request.uri }}"{% if automatique %} data-controller="soumission-auto"{% endif %}>
+            <input type="hidden" name="_token" value="{{ csrf_token('confirmer-suppression') }}">
+            {% if automatique %}<noscript>{% endif %}
+                <twig:ui:bouton type="submit" icone="lucide:user-x" class="bg-encre text-papier hover:bg-[color-mix(in_srgb,var(--encre),white_15%)]">
+                    Confirmer la suppression
+                </twig:ui:bouton>
+            {% if automatique %}</noscript>{% endif %}
+        </form>
+    </div>
+{% endblock %}
