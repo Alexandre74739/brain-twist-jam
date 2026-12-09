@@ -34,8 +34,11 @@ final class ProfilController extends AbstractController
         if (!$formulaire->isSubmitted()) {
             $this->addFlash('erreur', 'Ton image est trop lourde pour être envoyée.');
         } elseif ($formulaire->isValid()) {
-            $gestionPhoto->remplacer($utilisateur, $formulaire->get('photo')->getData());
-            $this->addFlash('succes', 'Ta photo de profil est à jour.');
+            if ($gestionPhoto->remplacer($utilisateur, $formulaire->get('photo')->getData())) {
+                $this->addFlash('succes', 'Ta photo de profil est à jour.');
+            } else {
+                $this->addFlash('erreur', 'Impossible de lire cette image. Essaie avec une autre.');
+            }
         } else {
             foreach ($formulaire->getErrors(true) as $erreur) {
                 $this->addFlash('erreur', $erreur->getMessage());

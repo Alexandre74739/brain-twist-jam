@@ -10,14 +10,21 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 final readonly class GestionPhoto
 {
+    private const int COTE = 256;
+
     public function __construct(
         private PhotoProfilRepository $photos,
         private EntityManagerInterface $entityManager,
     ) {}
 
-    public function remplacer(Utilisateur $utilisateur, UploadedFile $fichier): void
+    public function remplacer(Utilisateur $utilisateur, UploadedFile $fichier): bool
     {
-        $nouvellePhoto = new PhotoProfil($utilisateur, $fichier->getContent(), (string) $fichier->getMimeType());
+        $contenu = $this->reencoder($fichier->getContent());
+        if (null === $contenu) {
+            return false;
+        }
+
+        $nouvellePhoto = new PhotoProfil($utilisateur, $contenu, 'image/webp');
 
         $this->entityManager->wrapInTransaction(function () use ($utilisateur, $nouvellePhoto): void {
             $anciennePhoto = $this->photos->trouverPour($utilisateur);
@@ -30,6 +37,8 @@ final readonly class GestionPhoto
             $utilisateur->marquerPhotoModifiee();
             $this->entityManager->flush();
         });
+
+        return true;
     }
 
     public function supprimer(Utilisateur $utilisateur): void
@@ -41,5 +50,28 @@ final readonly class GestionPhoto
 
         $utilisateur->oublierPhoto();
         $this->entityManager->flush();
+    }
+
+    private function reencoder(string $contenu): ?string
+    {
+        $source = @imagecreatefromstring($contenu);
+        if (false === $source) {
+            return null;
+        }
+
+        $largeur = imagesx($source);
+        $hauteur = imagesy($source);
+        $cote = min($largeur, $hauteur);
+
+        $image = imagecreatetruecolor(self::COTE, self::COTE);
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+        imagecopyresampled($image, $source, 0, 0, intdiv($largeur - $cote, 2), intdiv($hauteur - $cote, 2), self::COTE, self::COTE, $cote, $cote);
+
+        ob_start();
+        $reussi = imagewebp($image, null, 85);
+        $resultat = (string) ob_get_clean();
+
+        return $reussi && '' !== $resultat ? $resultat : null;
     }
 }
