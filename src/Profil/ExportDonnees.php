@@ -43,36 +43,6 @@ final readonly class ExportDonnees
         return (string) $dompdf->output();
     }
 
-    public function genererJson(Utilisateur $utilisateur): string
-    {
-        $photo = $this->photos->trouverPour($utilisateur);
-
-        return json_encode([
-            'exporte_le' => (new \DateTimeImmutable())->format(\DATE_ATOM),
-            'identite' => [
-                'prenom' => $utilisateur->getPrenom(),
-                'nom' => $utilisateur->getNom(),
-                'pseudo' => $utilisateur->getPseudo(),
-                'date_naissance' => $utilisateur->getDateNaissance()?->format('Y-m-d'),
-                'ville' => $utilisateur->getVille(),
-            ],
-            'compte' => [
-                'email' => $utilisateur->getEmail(),
-                'email_confirme' => $utilisateur->estVerifie(),
-                'cree_le' => $utilisateur->getCreeLe()->format(\DATE_ATOM),
-                'derniere_connexion_le' => $utilisateur->getDerniereActiviteLe()->format(\DATE_ATOM),
-                'mot_de_passe_defini' => null !== $utilisateur->getPassword(),
-                'google_id' => $utilisateur->getGoogleId(),
-                'photo_google' => $utilisateur->getAvatarUrl(),
-            ],
-            'photo_profil' => null === $photo ? null : [
-                'ajoutee_le' => $utilisateur->getPhotoModifieeLe()?->format(\DATE_ATOM),
-                'type' => $photo->getTypeMime(),
-                'contenu_base64' => base64_encode($photo->getContenu()),
-            ],
-        ], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR);
-    }
-
     private function enDataUri(string $contenu, string $typeMime): string
     {
         return \sprintf('data:%s;base64,%s', $typeMime, base64_encode($contenu));
