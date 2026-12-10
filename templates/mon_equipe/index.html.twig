@@ -3,7 +3,13 @@
 {% block title %}{{ equipe.nom }} · Mon équipe · Brain Twist Jam{% endblock %}
 
 {% block body %}
-    <section aria-labelledby="equipe-titre" class="px-5 pt-10 pb-20 sm:px-8 sm:pt-14 sm:pb-28 lg:px-12">
+    <section
+        aria-labelledby="equipe-titre"
+        class="px-5 pt-10 pb-20 sm:px-8 sm:pt-14 sm:pb-28 lg:px-12"
+        data-controller="actualisation-equipe"
+        data-actualisation-equipe-url-value="{{ path('app_equipe_zones') }}"
+        data-action="equipe:actualisation@window->actualisation-equipe#recevoir"
+    >
         <div class="mx-auto max-w-6xl">
             {{ include('mon_equipe/_entete.html.twig') }}
 

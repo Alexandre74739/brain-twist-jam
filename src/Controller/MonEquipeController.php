@@ -9,6 +9,7 @@ use App\Equipe\DiscussionEquipe;
 use App\Equipe\FormatsDocument;
 use App\Equipe\GestionEquipe;
 use App\Equipe\TypeImage;
+use App\Equipe\ZoneEquipe;
 use App\Form\EquipeType;
 use App\Form\ImageEquipeType;
 use App\Form\MessageEquipeType;
@@ -22,6 +23,7 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
@@ -48,6 +50,39 @@ final class MonEquipeController extends AbstractController
         DiscussionEquipe $discussion,
     ): Response {
         return $this->afficher($utilisateur, $documents, $discussion);
+    }
+
+    #[Route('/zones', name: 'app_equipe_zones', methods: ['GET'])]
+    public function zones(
+        #[CurrentUser] Utilisateur $utilisateur,
+        DocumentEquipeRepository $documents,
+        RateLimiterFactoryInterface $actualisationEquipeLimiter,
+        #[MapQueryParameter] string $zones = '',
+    ): Response {
+        $equipe = $this->equipeDe($utilisateur);
+
+        $limite = $actualisationEquipeLimiter->create((string) $utilisateur->getId())->consume();
+        if (!$limite->isAccepted()) {
+            return new Response(null, Response::HTTP_TOO_MANY_REQUESTS, ['Retry-After' => (string) max(1, $limite->getRetryAfter()->getTimestamp() - time())]);
+        }
+
+        $zones = ZoneEquipe::depuisListe($zones);
+        $contexte = ['equipe' => $equipe, 'zones' => $zones];
+
+        if (\in_array(ZoneEquipe::Inviter, $zones, true)) {
+            $contexte['invitations'] = $this->invitations->envoyeesPar($equipe);
+        }
+        if (\in_array(ZoneEquipe::Documents, $zones, true)) {
+            $contexte['categories'] = $documents->parCategorie($equipe);
+        }
+        if (\in_array(ZoneEquipe::Informations, $zones, true)) {
+            $contexte['formulaires'] = $this->vues($this->formulairesInformations($equipe));
+        }
+
+        $reponse = $this->render('mon_equipe/_zones.html.twig', $contexte);
+        $reponse->headers->set('Cache-Control', 'no-store, private');
+
+        return $reponse;
     }
 
     #[Route('/recherche', name: 'app_equipe_recherche', methods: ['GET'])]
@@ -114,7 +149,7 @@ final class MonEquipeController extends AbstractController
         $formulaire->handleRequest($request);
 
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
-            $this->gestionEquipe->enregistrer();
+            $this->gestionEquipe->enregistrer($equipe);
             $this->addFlash('succes', 'Les informations de l\'équipe sont à jour.');
 
             return $this->retour('informations');
@@ -193,10 +228,7 @@ final class MonEquipeController extends AbstractController
             ], $statut);
         }
 
-        $formulaires = $formulairesEnErreur + [
-            'informations' => $this->formulaireEquipe($equipe, 'app_equipe_informations'),
-            'banniere' => $this->formulaireImage(TypeImage::Banniere),
-            'logo' => $this->formulaireImage(TypeImage::Logo),
+        $formulaires = $formulairesEnErreur + $this->formulairesInformations($equipe) + [
             'message' => $this->createForm(MessageEquipeType::class, options: [
                 'action' => $this->generateUrl('app_equipe_message_envoyer'),
             ]),
@@ -209,8 +241,22 @@ final class MonEquipeController extends AbstractController
             'extensions_documents' => FormatsDocument::extensions(),
             'messages' => $discussion->historique($equipe),
             'canal_direct' => $discussion->canalDirect($equipe),
-            'formulaires' => array_map(static fn (FormInterface $formulaire) => $formulaire->createView(), $formulaires),
+            'formulaires' => $this->vues($formulaires),
         ], $statut);
+    }
+
+    private function formulairesInformations(Equipe $equipe): array
+    {
+        return [
+            'informations' => $this->formulaireEquipe($equipe, 'app_equipe_informations'),
+            'banniere' => $this->formulaireImage(TypeImage::Banniere),
+            'logo' => $this->formulaireImage(TypeImage::Logo),
+        ];
+    }
+
+    private function vues(array $formulaires): array
+    {
+        return array_map(static fn (FormInterface $formulaire) => $formulaire->createView(), $formulaires);
     }
 
     private function equipeDe(Utilisateur $utilisateur): Equipe

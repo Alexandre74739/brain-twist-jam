@@ -110,13 +110,19 @@ export default class extends Controller {
                 if (this.direct && !etaitDirect) {
                     clearTimeout(this.minuteur);
                     this.actualiser();
+                    if (this.dejaConnecte) {
+                        this.signalerActualisation({});
+                    }
+                    this.dejaConnecte = true;
                 } else if (!this.direct && etaitDirect) {
                     this.planifier();
                 }
             });
-            this.ably.channels
-                .get(this.canalValue)
-                .subscribe("message", (message) => this.recevoir(message.data));
+            const canal = this.ably.channels.get(this.canalValue);
+            canal.subscribe("message", (message) => this.recevoir(message.data));
+            canal.subscribe("actualisation", (message) =>
+                this.signalerActualisation(message.data),
+            );
         } catch {
             this.direct = false;
             this.planifier();
@@ -139,6 +145,14 @@ export default class extends Controller {
         } catch (erreur) {
             rappel(erreur.message, null);
         }
+    }
+
+    signalerActualisation(donnees) {
+        this.dispatch("actualisation", {
+            target: window,
+            prefix: "equipe",
+            detail: donnees ?? {},
+        });
     }
 
     recevoir(donnees) {

@@ -16,6 +16,7 @@ final readonly class DocumentsEquipe
         private EntityManagerInterface $entityManager,
         private DocumentEquipeRepository $documents,
         private MorceauDocumentRepository $morceaux,
+        private ActualisationEquipe $actualisation,
     ) {}
 
     public function preparer(Equipe $equipe, Utilisateur $auteur, PreparationDocument $preparation): DocumentEquipe
@@ -79,12 +80,15 @@ final readonly class DocumentsEquipe
 
         $document->marquerComplet();
         $this->entityManager->flush();
+        $this->actualisation->signaler($document->getEquipe(), ZoneEquipe::Documents);
     }
 
     public function supprimer(DocumentEquipe $document): void
     {
+        $equipe = $document->getEquipe();
         $this->entityManager->remove($document);
         $this->entityManager->flush();
+        $this->actualisation->signaler($equipe, ZoneEquipe::Documents);
     }
 
     private function tailleAttendue(DocumentEquipe $document, int $position): int

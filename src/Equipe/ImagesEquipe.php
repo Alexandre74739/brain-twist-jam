@@ -13,6 +13,7 @@ final readonly class ImagesEquipe
     public function __construct(
         private ImageEquipeRepository $images,
         private EntityManagerInterface $entityManager,
+        private ActualisationEquipe $actualisation,
     ) {}
 
     public function remplacer(Equipe $equipe, TypeImage $type, UploadedFile $fichier): bool
@@ -35,6 +36,7 @@ final readonly class ImagesEquipe
             $equipe->marquerImageModifiee($type);
             $this->entityManager->flush();
         });
+        $this->actualisation->signaler($equipe, ZoneEquipe::Entete, ZoneEquipe::Informations);
 
         return true;
     }
@@ -48,6 +50,7 @@ final readonly class ImagesEquipe
 
         $equipe->oublierImage($type);
         $this->entityManager->flush();
+        $this->actualisation->signaler($equipe, ZoneEquipe::Entete, ZoneEquipe::Informations);
     }
 
     private function reencoder(string $contenu, TypeImage $type): ?string

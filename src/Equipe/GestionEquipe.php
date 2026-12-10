@@ -16,12 +16,15 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final readonly class GestionEquipe
 {
+    private const array ZONES_COMPOSITION = [ZoneEquipe::Entete, ZoneEquipe::Membres, ZoneEquipe::Quitter, ZoneEquipe::Inviter];
+
     public function __construct(
         private EntityManagerInterface $entityManager,
         private EquipeRepository $equipes,
         private InvitationEquipeRepository $invitations,
         private MailerInterface $mailer,
         private UrlGeneratorInterface $urlGenerator,
+        private ActualisationEquipe $actualisation,
     ) {}
 
     public function creer(Utilisateur $fondateur, Equipe $equipe): void
@@ -39,9 +42,10 @@ final readonly class GestionEquipe
         });
     }
 
-    public function enregistrer(): void
+    public function enregistrer(Equipe $equipe): void
     {
         $this->entityManager->flush();
+        $this->actualisation->signaler($equipe, ZoneEquipe::Entete, ZoneEquipe::Informations, ZoneEquipe::Quitter);
     }
 
     public function annulerModifications(Equipe $equipe): void
@@ -66,6 +70,7 @@ final readonly class GestionEquipe
 
         $this->entityManager->persist(new InvitationEquipe($equipe, $invite, $invitePar));
         $this->entityManager->flush();
+        $this->actualisation->signaler($equipe, ZoneEquipe::Inviter);
 
         $this->prevenir($equipe, $invitePar, $invite);
     }
@@ -74,6 +79,7 @@ final readonly class GestionEquipe
     {
         $this->entityManager->remove($invitation);
         $this->entityManager->flush();
+        $this->actualisation->signaler($invitation->getEquipe(), ZoneEquipe::Inviter);
     }
 
     public function accepter(InvitationEquipe $invitation): Equipe
@@ -98,6 +104,7 @@ final readonly class GestionEquipe
             $this->invitations->supprimerCellesDe($invite);
             $this->entityManager->flush();
             $connexion->commit();
+            $this->actualisation->signaler($equipe, ...self::ZONES_COMPOSITION);
         } catch (\Throwable $erreur) {
             if ($connexion->isTransactionActive()) {
                 $connexion->rollBack();
@@ -117,6 +124,7 @@ final readonly class GestionEquipe
 
         $equipe->nommerChef($nouveauChef);
         $this->entityManager->flush();
+        $this->actualisation->signaler($equipe, ZoneEquipe::Membres, ZoneEquipe::Quitter);
     }
 
     public function retirer(Utilisateur $membre): void
@@ -129,6 +137,8 @@ final readonly class GestionEquipe
         if ($equipe->estChef($membre) && $equipe->nombreMembres() > 1) {
             throw new ActionEquipeImpossible('Tu es chef de l\'équipe : nomme un autre chef avant de la quitter.');
         }
+
+        $this->actualisation->signaler($equipe, ...self::ZONES_COMPOSITION);
 
         $this->entityManager->wrapInTransaction(function () use ($membre, $equipe): void {
             $this->equipes->verrouiller($equipe);
