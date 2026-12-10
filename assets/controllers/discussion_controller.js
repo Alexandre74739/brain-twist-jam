@@ -14,12 +14,13 @@ export default class extends Controller {
     ];
     static values = {
         url: String,
-        intervalle: { type: Number, default: 5000 },
+        intervalle: { type: Number, default: 10000 },
     };
 
     connect() {
         this.enCours = false;
         this.arrete = false;
+        this.enPause = false;
         this.envoiEnCours = false;
         this.descendre();
         this.ajuster();
@@ -29,17 +30,44 @@ export default class extends Controller {
                 this.actualiser();
             }
         };
+        this.surSoumission = (event) => {
+            if (
+                !event.defaultPrevented &&
+                event.target !== this.formulaireTarget
+            ) {
+                this.suspendre();
+            }
+        };
+        this.surDepart = () => this.suspendre();
+        this.surRetour = (event) => {
+            if (event.persisted) {
+                this.enPause = false;
+                this.planifier();
+            }
+        };
         document.addEventListener("visibilitychange", this.surVisibilite);
+        document.addEventListener("submit", this.surSoumission);
+        window.addEventListener("beforeunload", this.surDepart);
+        window.addEventListener("pageshow", this.surRetour);
     }
 
     disconnect() {
-        clearTimeout(this.minuteur);
+        this.suspendre();
         document.removeEventListener("visibilitychange", this.surVisibilite);
+        document.removeEventListener("submit", this.surSoumission);
+        window.removeEventListener("beforeunload", this.surDepart);
+        window.removeEventListener("pageshow", this.surRetour);
+    }
+
+    suspendre() {
+        this.enPause = true;
+        clearTimeout(this.minuteur);
+        this.requete?.abort();
     }
 
     planifier() {
         clearTimeout(this.minuteur);
-        if (!this.arrete) {
+        if (!this.arrete && !this.enPause) {
             this.minuteur = setTimeout(
                 () => this.actualiser(),
                 this.intervalleValue,
@@ -54,17 +82,19 @@ export default class extends Controller {
     }
 
     async actualiser() {
-        if (this.enCours || this.arrete || document.hidden) {
+        if (this.enCours || this.arrete || this.enPause || document.hidden) {
             this.planifier();
             return;
         }
 
         this.enCours = true;
+        this.requete = new AbortController();
         try {
             const url = new URL(this.urlValue, window.location.origin);
             url.searchParams.set("apres", this.dernierId);
             const reponse = await fetch(url, {
                 headers: { "X-Requested-With": "XMLHttpRequest" },
+                signal: this.requete.signal,
             });
             if (reponse.status === 403 || reponse.status === 401) {
                 this.arrete = true;
@@ -110,10 +140,7 @@ export default class extends Controller {
         const longueur = champ.value.length;
         const maximum = champ.maxLength > 0 ? champ.maxLength : 1000;
         this.compteurTarget.textContent = `${longueur}/${maximum}`;
-        this.compteurTarget.classList.toggle(
-            "text-rose",
-            longueur >= maximum,
-        );
+        this.compteurTarget.classList.toggle("text-rose", longueur >= maximum);
         this.boutonTarget.disabled =
             this.envoiEnCours || champ.value.trim() === "";
     }

@@ -1,6 +1,6 @@
 {% for message in messages %}
     {% set auteur = message.auteur %}
-    {% set moi = auteur and auteur.id == app.user.id %}
+    {% set moi = auteur and auteur.id == (lecteur_id ?? app.user.id) %}
     <li class="flex items-start gap-3 {{ moi ? 'flex-row-reverse' }}" data-id="{{ message.id }}">
         {% if auteur %}
             <twig:ui:avatar :utilisateur="auteur" taille="sm"/>

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "437f649943b93c26b2bd00734947d728",
+    "content-hash": "ba3fb6b7606d16f8e32122531b6a8812",
     "packages": [
         {
             "name": "composer/semver",
@@ -4189,16 +4189,16 @@
         },
         {
             "name": "symfony/http-client",
-            "version": "v8.1.13",
+            "version": "v8.1.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/http-client.git",
-                "reference": "8ca86a4c1ccc90e077706ce99fd447dcbe7a13b9"
+                "reference": "cba5a1e1900023cf81f4e3c5b1a6ecacd0ae6f53"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/http-client/zipball/8ca86a4c1ccc90e077706ce99fd447dcbe7a13b9",
-                "reference": "8ca86a4c1ccc90e077706ce99fd447dcbe7a13b9",
+                "url": "https://api.github.com/repos/symfony/http-client/zipball/cba5a1e1900023cf81f4e3c5b1a6ecacd0ae6f53",
+                "reference": "cba5a1e1900023cf81f4e3c5b1a6ecacd0ae6f53",
                 "shasum": ""
             },
             "require": {
@@ -4263,7 +4263,7 @@
                 "http"
             ],
             "support": {
-                "source": "https://github.com/symfony/http-client/tree/v8.1.13"
+                "source": "https://github.com/symfony/http-client/tree/v8.1.14"
             },
             "funding": [
                 {
@@ -4283,7 +4283,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T13:27:33+00:00"
+            "time": "2026-12-10T08:03:09+00:00"
         },
         {
             "name": "symfony/http-client-contracts",

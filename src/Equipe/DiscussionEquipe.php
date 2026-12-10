@@ -15,6 +15,7 @@ final readonly class DiscussionEquipe
     public function __construct(
         private MessageEquipeRepository $messages,
         private EntityManagerInterface $entityManager,
+        private PublicationDiscussion $publication,
     ) {}
 
     public function historique(Equipe $equipe): array
@@ -33,6 +34,7 @@ final readonly class DiscussionEquipe
 
         $this->entityManager->persist($message);
         $this->entityManager->flush();
+        $this->publication->publier($message);
 
         return $message;
     }
