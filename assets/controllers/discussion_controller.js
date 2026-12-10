@@ -99,7 +99,7 @@ export default class extends Controller {
             if (reponse.status === 403 || reponse.status === 401) {
                 this.arrete = true;
             } else if (reponse.ok) {
-                this.ajouter(await reponse.text());
+                this.ajouter((await reponse.json()).html ?? "");
             }
         } catch {
         } finally {

@@ -23,8 +23,10 @@ final class DiscussionEquipeController extends AbstractController
     {
         $equipe = $utilisateur->getEquipe() ?? throw $this->createAccessDeniedException();
 
-        $reponse = $this->render('mon_equipe/_messages.html.twig', [
-            'messages' => $discussion->nouveaux($equipe, $apres),
+        $reponse = $this->json([
+            'html' => $this->renderView('mon_equipe/_messages.html.twig', [
+                'messages' => $discussion->nouveaux($equipe, $apres),
+            ]),
         ]);
         $reponse->headers->set('Cache-Control', 'no-store, private');
 
@@ -43,6 +45,7 @@ final class DiscussionEquipeController extends AbstractController
         $formulaire->handleRequest($request);
 
         $erreur = null;
+        $message = null;
         if (!$formulaire->isSubmitted() || !$formulaire->isValid()) {
             $erreur = $formulaire->isSubmitted()
                 ? ($formulaire->getErrors(true)->current()?->getMessage() ?? 'Ton message n\'a pas pu être envoyé.')
@@ -50,12 +53,12 @@ final class DiscussionEquipeController extends AbstractController
         } elseif (!$messageEquipeLimiter->create((string) $utilisateur->getId())->consume()->isAccepted()) {
             $erreur = 'Tu envoies beaucoup de messages. Patiente quelques secondes.';
         } else {
-            $discussion->envoyer($equipe, $utilisateur, $formulaire->get('contenu')->getData());
+            $message = $discussion->envoyer($equipe, $utilisateur, $formulaire->get('contenu')->getData());
         }
 
         if ($request->isXmlHttpRequest()) {
             return null === $erreur
-                ? new Response(status: Response::HTTP_NO_CONTENT)
+                ? $this->json(['id' => $message?->getId()], Response::HTTP_CREATED)
                 : new Response($erreur, Response::HTTP_UNPROCESSABLE_ENTITY, ['Content-Type' => 'text/plain; charset=UTF-8']);
         }
 
