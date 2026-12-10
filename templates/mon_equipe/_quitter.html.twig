@@ -17,7 +17,7 @@
             id="quitter-confirmation"
             aria-labelledby="quitter-confirmation-titre"
             aria-describedby="quitter-confirmation-texte"
-            class="modale mx-0 mt-auto mb-0 w-full max-w-none overflow-hidden rounded-t-2xl border-0 bg-papier p-0 text-encre sm:m-auto sm:max-w-md sm:rounded-xl"
+            class="modale mx-0 mt-auto mb-0 w-full max-w-none overflow-hidden rounded-t-2xl border-0 bg-papier p-0 text-encre sm:m-auto sm:max-w-lg sm:rounded-xl"
             data-modale-target="detail"
             data-action="click->modale#fermerSurFond cancel->modale#annuler"
         >
@@ -39,11 +39,11 @@
                     {% endif %}
                 </p>
 
-                <form method="post" action="{{ path('app_equipe_quitter') }}" class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <form method="post" action="{{ path('app_equipe_quitter') }}" class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap-reverse sm:justify-end">
                     <input type="hidden" name="_token" value="{{ csrf_token('quitter-equipe') }}">
                     <twig:ui:bouton variante="secondaire" class="w-full sm:w-auto" data-action="modale#fermer" autofocus>Annuler</twig:ui:bouton>
                     <twig:ui:bouton type="submit" icone="lucide:log-out" class="w-full bg-rose hover:bg-(--rose-sombre) sm:w-auto">
-                        {{ dernier ? 'Quitter et supprimer' : 'Quitter' }}
+                        {{ dernier ? 'Supprimer l\'équipe' : 'Quitter' }}
                     </twig:ui:bouton>
                 </form>
             </div>

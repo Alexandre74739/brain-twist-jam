@@ -1,7 +1,7 @@
 {% props titre, icone = null, description = null, compteur = null, accent = false, ouvert = false %}
 
-<details {{ attributes.defaults({class: 'group/deroulant rounded-charte border border-encre/15'}) }} {% if ouvert %}open{% endif %}>
-    <summary class="flex cursor-pointer list-none items-start gap-3 rounded-charte p-5 transition-colors hover:bg-encre/5 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-encre motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
+<details {{ attributes.defaults({class: 'deroulant rounded-charte border border-encre/15', 'data-controller': 'deroulant'}) }} {% if ouvert %}open{% endif %}>
+    <summary data-action="click->deroulant#basculer" class="flex cursor-pointer list-none items-start gap-3 rounded-charte p-5 transition-colors hover:bg-encre/5 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-encre motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
         {% if icone %}
             <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-charte {{ accent ? 'bg-violet text-papier' : 'bg-encre/10 text-encre' }}">
                 {{ ux_icon(icone, {class: 'size-5', 'aria-hidden': 'true'}) }}
@@ -19,10 +19,12 @@
             {% endif %}
         </div>
         <span class="inline-flex size-9 shrink-0 items-center justify-center" aria-hidden="true">
-            {{ ux_icon('lucide:chevron-down', {class: 'size-5 transition-transform duration-200 group-open/deroulant:rotate-180 motion-reduce:transition-none'}) }}
+            {{ ux_icon('lucide:chevron-down', {class: 'deroulant-chevron size-5'}) }}
         </span>
     </summary>
-    <div class="px-5 pb-5">
-        {% block content %}{% endblock %}
+    <div class="overflow-hidden" data-deroulant-panneau>
+        <div class="px-5 pb-5" data-deroulant-contenu>
+            {% block content %}{% endblock %}
+        </div>
     </div>
 </details>

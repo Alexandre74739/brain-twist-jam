@@ -21,12 +21,15 @@
         <form class="mt-4 grid gap-4" novalidate data-action="submit->depot-documents#envoyer">
             <div class="flex flex-col gap-1.5">
                 <label for="depot-categorie" class="font-semibold">Catégorie</label>
-                <select id="depot-categorie" class="champ" required data-depot-documents-target="categorie">
-                    <option value="">Choisis une catégorie</option>
-                    {% for groupe in categories %}
-                        <option value="{{ groupe.categorie.value }}">{{ groupe.categorie.libelle }}</option>
-                    {% endfor %}
-                </select>
+                <div class="relative">
+                    <select id="depot-categorie" class="champ" required data-depot-documents-target="categorie">
+                        <option value="">Choisis une catégorie</option>
+                        {% for groupe in categories %}
+                            <option value="{{ groupe.categorie.value }}">{{ groupe.categorie.libelle }}</option>
+                        {% endfor %}
+                    </select>
+                    {{ ux_icon('lucide:chevron-down', {class: 'pointer-events-none absolute top-1/2 right-3.5 size-5 -translate-y-1/2', 'aria-hidden': 'true'}) }}
+                </div>
             </div>
 
             <div class="flex flex-col gap-1.5">
