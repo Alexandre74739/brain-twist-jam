@@ -22,6 +22,10 @@ when@test:
         session:
             storage_factory_id: session.storage.factory.mock_file
 
+when@panther:
+    framework:
+        test: true
+
 when@prod:
     framework:
         trusted_proxies: '127.0.0.1'

@@ -14,7 +14,7 @@ class Kernel extends BaseKernel
      */
     private function getAllowedEnvs(): array
     {
-        return ['prod', 'dev', 'test'];
+        return ['prod', 'dev', 'test', 'panther'];
     }
 
     public function getCacheDir(): string
