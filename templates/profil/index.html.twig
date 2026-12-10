@@ -64,7 +64,7 @@
                             {icone: 'lucide:mail', libelle: 'Email', valeur: utilisateur.email},
                             {icone: 'lucide:cake', libelle: 'Date de naissance', valeur: utilisateur.dateNaissance|format_date('long', locale: 'fr')},
                             {icone: 'lucide:calendar-days', libelle: 'Membre depuis', valeur: utilisateur.creeLe|format_date(pattern: 'MMMM y', locale: 'fr')},
-                            {icone: 'lucide:key-round', libelle: 'Connexion', valeur: utilisateur.googleId and utilisateur.password ? 'Google et mot de passe' : (utilisateur.googleId ? 'Google' : 'Email et mot de passe')},
+                            {icone: 'lucide:users', libelle: 'Équipe', valeur: utilisateur.equipe ? utilisateur.equipe.nom : 'Aucune équipe'},
                         ] %}
                             <li class="flex flex-col gap-1 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:gap-6">
                                 <span class="inline-flex shrink-0 items-center gap-3 font-semibold sm:w-52">
