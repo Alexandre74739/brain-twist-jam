@@ -1,0 +1,58 @@
+{% embed 'parametres/sections/section.html.twig' with {id: 'membres', titre: 'Membres', icone: 'lucide:users', description: 'Les coordonnées de tes coéquipiers ne sont visibles que par l\'équipe.'} %}
+    {% block contenu %}
+    <ul class="grid gap-4 sm:grid-cols-2">
+        {% for membre in equipe.membres %}
+            {% set moi = membre.id == app.user.id %}
+            <li class="flex flex-col gap-4 rounded-charte border border-encre/15 bg-papier p-5">
+                <div class="flex items-center gap-3">
+                    <twig:ui:avatar :utilisateur="membre"/>
+                    <div class="min-w-0 grow">
+                        <p class="flex items-center gap-2 font-semibold">
+                            <span class="truncate">{{ membre.pseudo }}</span>
+                            {% if moi %}<span class="shrink-0 rounded-badge bg-bleu-twist px-2 py-0.5 text-sm text-encre">Toi</span>{% endif %}
+                        </p>
+                        <p class="truncate text-encre/80">{{ membre.prenom }} {{ membre.nom }}</p>
+                    </div>
+                </div>
+                <ul class="grid gap-2 text-base">
+                    <li class="flex items-center gap-2">
+                        {{ ux_icon('lucide:mail', {class: 'size-5 shrink-0 text-violet', 'aria-hidden': 'true'}) }}
+                        <span class="sr-only">E-mail :</span>
+                        <a href="mailto:{{ membre.email }}" class="min-w-0 truncate underline underline-offset-4 hover:text-violet">{{ membre.email }}</a>
+                    </li>
+                    <li class="flex items-center gap-2">
+                        {{ ux_icon('lucide:map-pin', {class: 'size-5 shrink-0 text-violet', 'aria-hidden': 'true'}) }}
+                        <span class="sr-only">Ville :</span>
+                        {{ membre.ville }}
+                    </li>
+                </ul>
+                {% if not moi %}
+                    <form
+                        method="post"
+                        action="{{ path('app_equipe_retirer', {id: membre.id}) }}"
+                        class="mt-auto"
+                        data-controller="confirmation"
+                        data-confirmation-message-value="Retirer {{ membre.pseudo }} de l'équipe ?"
+                        data-action="submit->confirmation#confirmer"
+                    >
+                        <input type="hidden" name="_token" value="{{ csrf_token('retirer-membre') }}">
+                        <button type="submit" class="inline-flex items-center gap-2 rounded-charte px-2 py-1 -mx-2 text-base font-semibold text-encre/80 transition-colors hover:bg-rose/10 hover:text-encre">
+                            {{ ux_icon('lucide:user-minus', {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
+                            Retirer de l'équipe
+                        </button>
+                    </form>
+                {% endif %}
+            </li>
+        {% endfor %}
+
+        {% if equipe.placesRestantes > 0 %}
+            {% for place in 1..equipe.placesRestantes %}
+                <li class="flex min-h-40 flex-col items-center justify-center gap-2 rounded-charte border border-dashed border-encre/30 p-5 text-center text-encre/80">
+                    {{ ux_icon('lucide:user-plus', {class: 'size-7', 'aria-hidden': 'true'}) }}
+                    <p>Place libre</p>
+                </li>
+            {% endfor %}
+        {% endif %}
+    </ul>
+    {% endblock %}
+{% endembed %}

@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ equipe.nom }} · Mon équipe · Brain Twist Jam{% endblock %}
+
+{% block body %}
+    <section aria-labelledby="equipe-titre" class="px-5 pt-10 pb-20 sm:px-8 sm:pt-14 sm:pb-28 lg:px-12">
+        <div class="mx-auto max-w-6xl">
+            {{ include('mon_equipe/_entete.html.twig') }}
+
+            <div class="mt-10 grid gap-8 lg:grid-cols-5">
+                <div class="contents lg:col-span-3 lg:grid lg:content-start lg:gap-8">
+                    <div class="grid max-lg:-order-2">
+                        {{ include('mon_equipe/_membres.html.twig') }}
+                    </div>
+                    {{ include('mon_equipe/_discussion.html.twig') }}
+                    {{ include('mon_equipe/_documents.html.twig') }}
+                </div>
+
+                <div class="contents lg:col-span-2 lg:grid lg:content-start lg:gap-8">
+                    <div class="grid content-start gap-8 max-lg:-order-1">
+                        {{ include('mon_equipe/_inviter.html.twig') }}
+                        <twig:ui:carte_lien :href="path('app_profil_jeu')" icone="lucide:gamepad-2" titre="Notre jeu">
+                            Dépose le jeu de l'équipe et vos rendus avant la date limite.
+                        </twig:ui:carte_lien>
+                        {{ include('mon_equipe/_informations.html.twig') }}
+                    </div>
+                    {{ include('mon_equipe/_quitter.html.twig') }}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

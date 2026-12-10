@@ -1,0 +1,53 @@
+{% embed 'parametres/sections/section.html.twig' with {id: 'quitter', titre: 'Quitter l\'équipe', icone: 'lucide:log-out', danger: true} %}
+    {% block contenu %}
+    {% set dernier = equipe.nombreMembres <= 1 %}
+    <p class="text-pretty">
+        {% if not dernier %}
+            Tu ne verras plus la discussion ni les documents. Pour revenir, un membre devra t'inviter à nouveau.
+        {% else %}
+            Tu es le dernier membre : l'équipe, sa discussion et ses documents seront supprimés.
+        {% endif %}
+    </p>
+    <div class="mt-5" data-controller="modale">
+        <twig:ui:bouton icone="lucide:log-out" class="w-full bg-encre text-papier hover:bg-[color-mix(in_srgb,var(--encre),white_15%)] sm:w-auto" data-action="modale#ouvrir" data-modale-id-param="quitter-confirmation">
+            Quitter l'équipe
+        </twig:ui:bouton>
+
+        <dialog
+            id="quitter-confirmation"
+            aria-labelledby="quitter-confirmation-titre"
+            aria-describedby="quitter-confirmation-texte"
+            class="modale mx-0 mt-auto mb-0 w-full max-w-none overflow-hidden rounded-t-2xl border-0 bg-papier p-0 text-encre sm:m-auto sm:max-w-lg sm:rounded-xl"
+            data-modale-target="detail"
+            data-action="click->modale#fermerSurFond cancel->modale#annuler"
+        >
+            <div class="px-6 py-8 sm:px-8">
+                <div class="flex items-center gap-4">
+                    <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-charte bg-rose text-papier">
+                        {{ ux_icon('lucide:log-out', {class: 'size-6', 'aria-hidden': 'true'}) }}
+                    </span>
+                    <h2 id="quitter-confirmation-titre" class="text-2xl leading-tight text-balance">
+                        {{ dernier ? 'Supprimer l\'équipe ?' : 'Quitter l\'équipe ?' }}
+                    </h2>
+                </div>
+
+                <p id="quitter-confirmation-texte" class="mt-5 text-pretty">
+                    {% if not dernier %}
+                        Tu vas quitter <strong>{{ equipe.nom }}</strong>. Pour revenir, un membre devra t'inviter à nouveau.
+                    {% else %}
+                        Tu es le dernier membre de <strong>{{ equipe.nom }}</strong> : l'équipe, sa discussion et ses documents seront supprimés définitivement.
+                    {% endif %}
+                </p>
+
+                <form method="post" action="{{ path('app_equipe_quitter') }}" class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap-reverse sm:justify-end">
+                    <input type="hidden" name="_token" value="{{ csrf_token('quitter-equipe') }}">
+                    <twig:ui:bouton variante="secondaire" class="w-full sm:w-auto" data-action="modale#fermer" autofocus>Annuler</twig:ui:bouton>
+                    <twig:ui:bouton type="submit" icone="lucide:log-out" class="w-full bg-rose hover:bg-(--rose-sombre) sm:w-auto">
+                        {{ dernier ? 'Supprimer l\'équipe' : 'Quitter' }}
+                    </twig:ui:bouton>
+                </form>
+            </div>
+        </dialog>
+    </div>
+    {% endblock %}
+{% endembed %}

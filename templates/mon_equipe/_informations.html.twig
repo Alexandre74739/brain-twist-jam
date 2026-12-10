@@ -1,0 +1,47 @@
+{% embed 'parametres/sections/section.html.twig' with {id: 'informations', titre: 'Infos de l\'équipe', icone: 'lucide:pencil', description: 'Tous les membres peuvent les modifier.'} %}
+    {% block contenu %}
+    <div class="grid gap-5">
+        {% for type, formulaire in {banniere: formulaires.banniere, logo: formulaires.logo} %}
+            {% set date = type == 'logo' ? equipe.logoModifieLe : equipe.banniereModifieeLe %}
+            <div class="flex items-center gap-4">
+                {% if type == 'logo' %}
+                    <twig:equipe:logo :equipe="equipe"/>
+                {% else %}
+                    <span class="inline-flex h-12 w-24 shrink-0 overflow-hidden rounded-charte bg-violet" aria-hidden="true">
+                        {% if date %}
+                            <img src="{{ path('app_equipe_image_afficher', {id: equipe.id, type: 'banniere', v: date.timestamp}) }}" alt="" width="96" height="48" class="size-full object-cover">
+                        {% endif %}
+                    </span>
+                {% endif %}
+                <div class="min-w-0 grow">
+                    <p class="font-semibold">{{ type == 'logo' ? 'Logo' : 'Bannière' }}</p>
+                    <p class="text-sm text-encre/75">{{ type == 'logo' ? 'Carré, 256 × 256 px' : 'Format 4:1, 1600 × 400 px' }}. JPEG, PNG ou WebP, 2 Mo max.</p>
+                </div>
+                {{ form_start(formulaire, {attr: {class: 'shrink-0', 'data-controller': 'fichier-auto'}}) }}
+                    {{ form_widget(formulaire.image, {attr: {class: 'peer sr-only', 'data-action': 'change->fichier-auto#envoyer'}}) }}
+                    <label for="{{ formulaire.image.vars.id }}" class="btn btn-secondaire btn-sm cursor-pointer px-3 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-encre" title="{{ formulaire.image.vars.label }}">
+                        {{ ux_icon('lucide:image-up', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                        <span class="sr-only">{{ formulaire.image.vars.label }}</span>
+                    </label>
+                    <noscript>
+                        <twig:ui:bouton type="submit" taille="sm" class="mt-2">Envoyer</twig:ui:bouton>
+                    </noscript>
+                {{ form_end(formulaire) }}
+                {% if date %}
+                    <form method="post" action="{{ path('app_equipe_image_supprimer', {type: type}) }}" class="shrink-0">
+                        <input type="hidden" name="_token" value="{{ csrf_token('supprimer-image-equipe') }}">
+                        <button type="submit" class="inline-flex size-11 items-center justify-center rounded-charte transition-colors hover:bg-rose/10" title="Supprimer {{ type == 'logo' ? 'le logo' : 'la bannière' }}">
+                            {{ ux_icon('lucide:trash-2', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                            <span class="sr-only">Supprimer {{ type == 'logo' ? 'le logo' : 'la bannière' }}</span>
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="mt-6 border-t border-encre/15 pt-6">
+        {{ include('mon_equipe/_formulaire_equipe.html.twig', {formulaire: formulaires.informations, bouton: 'Enregistrer', icone: 'lucide:check'}) }}
+    </div>
+    {% endblock %}
+{% endembed %}

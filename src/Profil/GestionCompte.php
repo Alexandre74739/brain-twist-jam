@@ -3,6 +3,7 @@
 namespace App\Profil;
 
 use App\Entity\Utilisateur;
+use App\Repository\EquipeRepository;
 use App\Repository\StatistiqueSuppressionRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -13,6 +14,7 @@ final readonly class GestionCompte
         private EntityManagerInterface $entityManager,
         private UserPasswordHasherInterface $passwordHasher,
         private StatistiqueSuppressionRepository $statistiques,
+        private EquipeRepository $equipes,
     ) {}
 
     public function enregistrer(): void
@@ -34,6 +36,11 @@ final readonly class GestionCompte
     public function supprimer(Utilisateur $utilisateur, MotifSuppression $motif): void
     {
         $this->entityManager->wrapInTransaction(function () use ($utilisateur, $motif): void {
+            $equipe = $utilisateur->getEquipe();
+            if (null !== $equipe && 1 === $this->equipes->compterMembres($equipe)) {
+                $this->entityManager->remove($equipe);
+            }
+
             $this->entityManager->remove($utilisateur);
             $this->entityManager->flush();
             $this->statistiques->compter($motif);

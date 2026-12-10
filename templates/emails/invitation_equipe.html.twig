@@ -1,0 +1,7 @@
+{% extends 'emails/base.html.twig' %}
+
+{% block titre %}On t'invite dans une équipe{% endblock %}
+{% block intro %}{{ invite_par }} t'invite à rejoindre l'équipe <strong>{{ equipe }}</strong> pour la Brain Twist Jam. Connecte-toi pour accepter ou refuser l'invitation.{% endblock %}
+{% block bouton %}Voir l'invitation{% endblock %}
+{% block validite %}{% endblock %}
+{% block pied %}Tu ne connais pas cette équipe&nbsp;? Ignore ce message ou refuse l'invitation depuis ton compte.{% endblock %}

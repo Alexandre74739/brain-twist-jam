@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon équipe · Brain Twist Jam{% endblock %}
+
+{% block body %}
+    <section aria-labelledby="equipe-titre" class="px-5 pt-10 pb-20 sm:px-8 sm:pt-14 sm:pb-28 lg:px-12">
+        <div class="mx-auto max-w-5xl">
+            <h1 id="equipe-titre" class="text-[1.75rem] leading-[1.05] text-balance sm:text-4xl">Mon équipe</h1>
+            <p class="mt-3 max-w-2xl text-lg text-pretty">
+                Tu n'as pas encore d'équipe. Crée la tienne et invite jusqu'à {{ constant('App\\Entity\\Equipe::TAILLE_MAX') - 1 }} coéquipiers, ou accepte une invitation reçue.
+            </p>
+
+            {% if invitations is not empty %}
+                <section aria-labelledby="invitations-titre" class="mt-10">
+                    <h2 id="invitations-titre" class="text-2xl leading-tight">Invitations reçues</h2>
+                    <ul class="mt-6 grid gap-4 md:grid-cols-2">
+                        {% for invitation in invitations %}
+                            {% set equipe = invitation.equipe %}
+                            <li class="flex flex-col gap-5 rounded-charte border border-encre/15 bg-white p-6">
+                                <div class="flex items-center gap-4">
+                                    <twig:equipe:logo :equipe="equipe"/>
+                                    <div class="min-w-0">
+                                        <p class="truncate font-titre text-xl uppercase">{{ equipe.nom }}</p>
+                                        <p class="text-encre/80">
+                                            {{ equipe.nombreMembres }} membre{{ equipe.nombreMembres > 1 ? 's' }} sur {{ constant('App\\Entity\\Equipe::TAILLE_MAX') }}
+                                            {%- if invitation.invitePar %} · invité par {{ invitation.invitePar.pseudo }}{% endif %}
+                                        </p>
+                                    </div>
+                                </div>
+                                {% if equipe.specialitesRecherchees is not empty %}
+                                    <ul class="flex flex-wrap gap-2" aria-label="Profils recherchés">
+                                        {% for specialite in equipe.specialitesRecherchees %}
+                                            <li class="rounded-badge px-2.5 py-1 font-titre text-sm uppercase {{ specialite.classesBadge }}">{{ specialite.libelle }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                                <div class="mt-auto flex flex-col gap-3 sm:flex-row">
+                                    <form method="post" action="{{ path('app_equipe_invitation_accepter', {id: invitation.id}) }}" class="sm:flex-1">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('repondre-invitation') }}">
+                                        <twig:ui:bouton type="submit" taille="sm" icone="lucide:check" class="w-full" :disabled="equipe.estComplete">Rejoindre</twig:ui:bouton>
+                                    </form>
+                                    <form method="post" action="{{ path('app_equipe_invitation_refuser', {id: invitation.id}) }}" class="sm:flex-1">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('repondre-invitation') }}">
+                                        <twig:ui:bouton type="submit" taille="sm" variante="secondaire" icone="lucide:x" class="w-full">Refuser</twig:ui:bouton>
+                                    </form>
+                                </div>
+                                {% if equipe.estComplete %}
+                                    <p class="text-base text-encre/80">Cette équipe est complète pour le moment.</p>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
+
+            <div class="mt-10 grid gap-6 lg:grid-cols-5 lg:gap-8">
+                <section aria-labelledby="creer-titre" class="rounded-charte border border-encre/15 bg-white p-6 sm:p-8 lg:col-span-3">
+                    <div class="flex items-start gap-4">
+                        <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-charte bg-bleu-twist text-encre">
+                            {{ ux_icon('lucide:users-round', {class: 'size-6', 'aria-hidden': 'true'}) }}
+                        </span>
+                        <div class="min-w-0">
+                            <h2 id="creer-titre" class="text-2xl leading-tight">Créer mon équipe</h2>
+                            <p class="mt-1 text-pretty text-encre/80">Tu pourras tout modifier plus tard, ajouter un logo et une bannière.</p>
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        {{ include('mon_equipe/_formulaire_equipe.html.twig', {formulaire: formulaire_creation, bouton: 'Créer l\'équipe', icone: 'lucide:plus'}) }}
+                    </div>
+                </section>
+
+                <aside aria-labelledby="rejoindre-titre" class="content-start rounded-charte border border-encre/15 bg-white p-6 sm:p-8 lg:col-span-2">
+                    <div class="flex items-start gap-4">
+                        <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-charte bg-bleu-twist text-encre">
+                            {{ ux_icon('lucide:user-plus', {class: 'size-6', 'aria-hidden': 'true'}) }}
+                        </span>
+                        <h2 id="rejoindre-titre" class="text-2xl leading-tight">Rejoindre une équipe</h2>
+                    </div>
+                    <p class="mt-4 text-pretty">
+                        Un membre de l'équipe doit t'inviter. Donne-lui ton pseudo&nbsp;:
+                    </p>
+                    <p class="mt-3 inline-flex rounded-badge bg-encre px-3 py-1.5 font-titre text-lg text-papier uppercase">{{ app.user.pseudo }}</p>
+                    <p class="mt-4 text-pretty text-encre/80">
+                        Tu recevras un e-mail, et l'invitation apparaîtra sur cette page.
+                    </p>
+                </aside>
+            </div>
+        </div>
+    </section>
+{% endblock %}

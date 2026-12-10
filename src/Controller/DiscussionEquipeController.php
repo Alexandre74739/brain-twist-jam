@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\Utilisateur;
+use App\Equipe\DiscussionEquipe;
+use App\Form\MessageEquipeType;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+#[IsGranted('ROLE_USER')]
+#[Route('/profil/equipe/messages')]
+final class DiscussionEquipeController extends AbstractController
+{
+    #[Route('', name: 'app_equipe_messages', methods: ['GET'])]
+    public function nouveaux(#[CurrentUser] Utilisateur $utilisateur, DiscussionEquipe $discussion, #[MapQueryParameter] int $apres = 0): Response
+    {
+        $equipe = $utilisateur->getEquipe() ?? throw $this->createAccessDeniedException();
+
+        $reponse = $this->render('mon_equipe/_messages.html.twig', [
+            'messages' => $discussion->nouveaux($equipe, $apres),
+        ]);
+        $reponse->headers->set('Cache-Control', 'no-store, private');
+
+        return $reponse;
+    }
+
+    #[Route('', name: 'app_equipe_message_envoyer', methods: ['POST'])]
+    public function envoyer(
+        Request $request,
+        #[CurrentUser] Utilisateur $utilisateur,
+        DiscussionEquipe $discussion,
+        RateLimiterFactoryInterface $messageEquipeLimiter,
+    ): Response {
+        $equipe = $utilisateur->getEquipe() ?? throw $this->createAccessDeniedException();
+        $formulaire = $this->createForm(MessageEquipeType::class);
+        $formulaire->handleRequest($request);
+
+        $erreur = null;
+        if (!$formulaire->isSubmitted() || !$formulaire->isValid()) {
+            $erreur = $formulaire->isSubmitted()
+                ? ($formulaire->getErrors(true)->current()?->getMessage() ?? 'Ton message n\'a pas pu être envoyé.')
+                : 'Ton message n\'a pas pu être envoyé.';
+        } elseif (!$messageEquipeLimiter->create((string) $utilisateur->getId())->consume()->isAccepted()) {
+            $erreur = 'Tu envoies beaucoup de messages. Patiente quelques secondes.';
+        } else {
+            $discussion->envoyer($equipe, $utilisateur, $formulaire->get('contenu')->getData());
+        }
+
+        if ($request->isXmlHttpRequest()) {
+            return null === $erreur
+                ? new Response(status: Response::HTTP_NO_CONTENT)
+                : new Response($erreur, Response::HTTP_UNPROCESSABLE_ENTITY, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
+        if (null !== $erreur) {
+            $this->addFlash('erreur', $erreur);
+        }
+
+        return $this->redirect($this->generateUrl('app_profil_equipe').'#discussion', Response::HTTP_SEE_OTHER);
+    }
+}

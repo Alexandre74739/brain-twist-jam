@@ -1,0 +1,42 @@
+{% embed 'parametres/sections/section.html.twig' with {id: 'discussion', titre: 'Discussion', icone: 'lucide:messages-square', description: 'Un fil rien que pour l\'équipe. Les nouveaux messages arrivent tout seuls.'} %}
+    {% block contenu %}
+    <div
+        data-controller="discussion"
+        data-discussion-url-value="{{ path('app_equipe_messages') }}"
+    >
+        <div class="h-96 overflow-y-auto rounded-charte border border-encre/15 bg-papier p-4" data-discussion-target="fil" tabindex="0" aria-label="Messages de l'équipe">
+            <p class="py-10 text-center text-encre/80" data-discussion-target="vide" {% if messages is not empty %}hidden{% endif %}>
+                Aucun message pour l'instant. Lance la conversation&nbsp;!
+            </p>
+            <ul class="grid gap-3" role="log" aria-live="polite" data-discussion-target="liste">
+                {{- include('mon_equipe/_messages.html.twig') -}}
+            </ul>
+        </div>
+
+        {{ form_start(formulaires.message, {attr: {class: 'mt-4', novalidate: 'novalidate', 'data-discussion-target': 'formulaire', 'data-action': 'submit->discussion#envoyer'}}) }}
+            <div class="flex items-end gap-2 rounded-charte border-2 border-encre bg-white p-1.5 transition-colors focus-within:border-bleu-twist">
+                {{ form_label(formulaires.message.contenu, null, {label_attr: {class: 'sr-only'}}) }}
+                {{ form_widget(formulaires.message.contenu, {attr: {
+                    rows: 1,
+                    class: 'block max-h-40 min-h-11 min-w-0 grow resize-none bg-transparent px-2.5 py-2 leading-normal placeholder:text-encre/50 focus-visible:outline-none',
+                    'data-discussion-target': 'champ',
+                    'data-action': 'input->discussion#ajuster keydown.enter->discussion#entree',
+                }}) }}
+                <button
+                    type="submit"
+                    class="inline-flex size-11 shrink-0 items-center justify-center rounded-charte bg-violet text-papier transition-colors hover:bg-(--violet-sombre) disabled:cursor-not-allowed disabled:bg-encre/25"
+                    title="Envoyer"
+                    data-discussion-target="bouton"
+                >
+                    {{ ux_icon('lucide:send-horizontal', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                    <span class="sr-only">Envoyer</span>
+                </button>
+            </div>
+        {{ form_end(formulaires.message) }}
+        <div class="mt-2 flex items-center justify-between gap-4 text-sm text-encre/75">
+            <p><kbd class="font-texte font-semibold">Entrée</kbd> pour envoyer, <kbd class="font-texte font-semibold">Maj + Entrée</kbd> pour aller à la ligne.</p>
+            <p class="shrink-0 tabular-nums" data-discussion-target="compteur" aria-live="polite">0/{{ constant('App\\Form\\MessageEquipeType::LONGUEUR_MAX') }}</p>
+        </div>
+    </div>
+    {% endblock %}
+{% endembed %}

@@ -126,6 +126,11 @@
         border-radius: var(--arrondi);
         font: inherit;
     }
+    select.champ {
+        appearance: none;
+        padding-right: 2.75rem;
+        cursor: pointer;
+    }
     .champ:focus-visible {
         outline: 3px solid var(--bleu-twist);
         outline-offset: 0;
@@ -189,6 +194,18 @@ html:has(.modale[open]) {
 .modale::backdrop {
     background: color-mix(in srgb, var(--encre) 55%, transparent);
     backdrop-filter: blur(4px);
+}
+
+.deroulant-chevron {
+    transition: rotate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.deroulant[open]:not([data-ouvert="false"]) .deroulant-chevron {
+    rotate: 180deg;
+}
+@media (prefers-reduced-motion: reduce) {
+    .deroulant-chevron {
+        transition: none;
+    }
 }
 
 @keyframes defilement {

@@ -1,0 +1,30 @@
+{% props titre, icone = null, description = null, compteur = null, accent = false, ouvert = false %}
+
+<details {{ attributes.defaults({class: 'deroulant rounded-charte border border-encre/15', 'data-controller': 'deroulant'}) }} {% if ouvert %}open{% endif %}>
+    <summary data-action="click->deroulant#basculer" class="flex cursor-pointer list-none items-start gap-3 rounded-charte p-5 transition-colors hover:bg-encre/5 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-encre motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
+        {% if icone %}
+            <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-charte {{ accent ? 'bg-violet text-papier' : 'bg-encre/10 text-encre' }}">
+                {{ ux_icon(icone, {class: 'size-5', 'aria-hidden': 'true'}) }}
+            </span>
+        {% endif %}
+        <div class="min-w-0 grow">
+            <h3 class="flex items-center gap-2 text-lg leading-tight">
+                {{ titre }}
+                {% if compteur is not null %}
+                    <span class="font-texte text-base font-semibold text-encre/75 normal-case">({{ compteur }})</span>
+                {% endif %}
+            </h3>
+            {% if description %}
+                <p class="text-base text-pretty text-encre/80">{{ description }}</p>
+            {% endif %}
+        </div>
+        <span class="inline-flex size-9 shrink-0 items-center justify-center" aria-hidden="true">
+            {{ ux_icon('lucide:chevron-down', {class: 'deroulant-chevron size-5'}) }}
+        </span>
+    </summary>
+    <div class="overflow-hidden" data-deroulant-panneau>
+        <div class="px-5 pb-5" data-deroulant-contenu>
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</details>

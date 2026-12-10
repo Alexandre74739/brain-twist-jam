@@ -1,0 +1,155 @@
+{% embed 'parametres/sections/section.html.twig' with {id: 'documents', titre: 'Documents', icone: 'lucide:folder-open', description: 'Tout ce qui compte pour l\'équipe au quotidien, et ce que vous montrerez au jury.'} %}
+    {% block contenu %}
+    {% set formats = 'App\\Equipe\\FormatsDocument' %}
+    <div
+        class="rounded-charte border border-encre/15 bg-papier p-5"
+        data-controller="depot-documents"
+        data-depot-documents-url-value="{{ path('app_equipe_document_preparer') }}"
+        data-depot-documents-jeton-value="{{ csrf_token(constant('App\\Controller\\DocumentEquipeController::JETON_DEPOT')) }}"
+        data-depot-documents-taille-max-value="{{ constant(formats ~ '::TAILLE_MAX') }}"
+        data-depot-documents-taille-originale-max-value="{{ constant(formats ~ '::TAILLE_ORIGINALE_MAX') }}"
+        data-depot-documents-taille-morceau-value="{{ constant(formats ~ '::TAILLE_MORCEAU') }}"
+        data-depot-documents-extensions-value="{{ extensions_documents|json_encode }}"
+        data-depot-documents-compressibles-value="{{ constant(formats ~ '::COMPRESSIBLES')|json_encode }}"
+        data-depot-documents-images-value="{{ constant(formats ~ '::IMAGES_CONVERTIBLES')|json_encode }}"
+    >
+        <h3 class="flex items-center gap-2 font-texte text-lg font-semibold normal-case">
+            {{ ux_icon('lucide:upload', {class: 'size-5 shrink-0 text-violet', 'aria-hidden': 'true'}) }}
+            Ajouter des documents
+        </h3>
+
+        <form class="mt-4 grid gap-4" novalidate data-action="submit->depot-documents#envoyer">
+            <div class="flex flex-col gap-1.5">
+                <label for="depot-categorie" class="font-semibold">Catégorie</label>
+                <div class="relative">
+                    <select id="depot-categorie" class="champ" required data-depot-documents-target="categorie">
+                        <option value="">Choisis une catégorie</option>
+                        {% for groupe in categories %}
+                            <option value="{{ groupe.categorie.value }}">{{ groupe.categorie.libelle }}</option>
+                        {% endfor %}
+                    </select>
+                    {{ ux_icon('lucide:chevron-down', {class: 'pointer-events-none absolute top-1/2 right-3.5 size-5 -translate-y-1/2', 'aria-hidden': 'true'}) }}
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+                <span class="font-semibold" id="depot-fichiers-libelle">Fichiers</span>
+                <input
+                    type="file"
+                    id="depot-fichiers"
+                    multiple
+                    class="peer sr-only"
+                    accept="{{ extensions_documents|map(e => '.' ~ e)|join(',') }}"
+                    aria-labelledby="depot-fichiers-libelle"
+                    aria-describedby="depot-fichiers-aide"
+                    data-depot-documents-target="champ"
+                    data-action="change->depot-documents#choisir"
+                >
+                <label
+                    for="depot-fichiers"
+                    class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-charte border-2 border-dashed border-encre/35 bg-white px-4 py-7 text-center transition-colors hover:border-violet hover:bg-violet/5 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-encre data-survol:border-violet data-survol:bg-violet/5"
+                    data-depot-documents-target="zone"
+                    data-action="dragover->depot-documents#survoler dragleave->depot-documents#quitter drop->depot-documents#deposer"
+                >
+                    {{ ux_icon('lucide:cloud-upload', {class: 'size-8 text-violet', 'aria-hidden': 'true'}) }}
+                    <span class="font-semibold">Glisse tes fichiers ici ou <span class="text-violet underline underline-offset-4">parcours ton ordinateur</span></span>
+                    <span id="depot-fichiers-aide" class="text-sm text-pretty text-encre/75">
+                        Plusieurs fichiers à la fois, 100 Mo maximum chacun. Les fichiers lourds sont compressés automatiquement avant l'envoi.
+                    </span>
+                </label>
+            </div>
+
+            <ul class="grid gap-2 empty:hidden" aria-live="polite" aria-label="Fichiers à déposer" data-depot-documents-target="liste"></ul>
+
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-sm text-encre/75" data-depot-documents-target="resume"></p>
+                <twig:ui:bouton type="submit" icone="lucide:upload" class="w-full disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto" disabled data-depot-documents-target="bouton">Déposer</twig:ui:bouton>
+            </div>
+        </form>
+
+        <template data-depot-documents-target="modele">
+            <li class="rounded-charte border border-encre/15 bg-white p-3 data-[statut=erreur]:border-rose/50">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex h-9 min-w-12 shrink-0 items-center justify-center rounded-badge bg-encre px-1.5 font-titre text-xs text-papier uppercase" aria-hidden="true" data-extension></span>
+                    <div class="min-w-0 grow">
+                        <p class="truncate font-semibold" data-nom></p>
+                        <p class="text-sm text-encre/75" data-etat></p>
+                    </div>
+                    <button type="button" class="inline-flex size-9 shrink-0 items-center justify-center rounded-charte transition-colors hover:bg-rose/10 disabled:invisible" title="Retirer ce fichier" data-retirer data-action="depot-documents#retirer">
+                        {{ ux_icon('lucide:x', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                        <span class="sr-only">Retirer ce fichier</span>
+                    </button>
+                </div>
+                <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-encre/10" hidden data-barre-conteneur>
+                    <div class="h-full w-0 rounded-full bg-violet transition-[width] duration-300 motion-reduce:transition-none" data-barre></div>
+                </div>
+            </li>
+        </template>
+    </div>
+
+    <ul class="mt-6 grid gap-4">
+        {% for groupe in categories %}
+            {% set categorie = groupe.categorie %}
+            <li>
+                <twig:ui:deroulant
+                    :titre="categorie.libelle"
+                    :icone="categorie.icone"
+                    :description="categorie.description"
+                    :compteur="groupe.documents|length"
+                    :accent="categorie.value == 'jury'"
+                >
+                    {% if groupe.documents is not empty %}
+                        <ul class="divide-y divide-encre/15 border-t border-encre/15">
+                            {% for document in groupe.documents %}
+                                {% set direct = document.telechargeableDirectement %}
+                                {% set lien = path('app_equipe_document_telecharger', {id: document.id}) %}
+                                <li
+                                    class="flex items-center gap-3 py-3 last:pb-0"
+                                    {% if not direct %}
+                                        data-controller="telechargement"
+                                        data-telechargement-modele-value="{{ path('app_equipe_document_morceau', {id: document.id, position: 999999}) }}"
+                                        data-telechargement-morceaux-value="{{ document.nombreMorceaux }}"
+                                        data-telechargement-nom-value="{{ document.nomFichier }}"
+                                        data-telechargement-type-value="{{ document.typeMime }}"
+                                        data-telechargement-compression-value="{{ document.compression }}"
+                                    {% endif %}
+                                >
+                                    <span class="inline-flex h-9 min-w-12 shrink-0 items-center justify-center rounded-badge bg-encre px-1.5 font-titre text-xs text-papier uppercase" aria-hidden="true">{{ document.extension|default('?')|slice(0, 4) }}</span>
+                                    <div class="min-w-0 grow">
+                                        <a href="{{ lien }}" class="block truncate font-semibold underline-offset-4 hover:text-violet hover:underline" {% if direct %}download{% else %}data-action="telechargement#telecharger"{% endif %}>
+                                            {{ document.nomFichier }}
+                                            <span class="sr-only">(télécharger, {{ document.tailleLisible }})</span>
+                                        </a>
+                                        <p class="truncate text-sm text-encre/75">
+                                            {{ document.tailleLisible }} · {{ document.deposePar ? document.deposePar.pseudo : 'Ancien membre' }}, le {{ document.deposeLe|format_date('medium', locale: 'fr', timezone: 'Europe/Paris') }}
+                                            {% if not direct %}<span class="font-semibold text-violet" data-telechargement-target="progression"></span>{% endif %}
+                                        </p>
+                                    </div>
+                                    <a href="{{ lien }}" class="inline-flex size-10 shrink-0 items-center justify-center rounded-charte transition-colors hover:bg-bleu-twist/10 aria-busy:animate-pulse" title="Télécharger" aria-hidden="true" tabindex="-1" {% if direct %}download{% else %}data-action="telechargement#telecharger"{% endif %}>
+                                        {{ ux_icon('lucide:download', {class: 'size-5'}) }}
+                                    </a>
+                                    <form
+                                        method="post"
+                                        action="{{ path('app_equipe_document_supprimer', {id: document.id}) }}"
+                                        data-controller="confirmation"
+                                        data-confirmation-message-value="Supprimer « {{ document.nomFichier }} » pour toute l'équipe ?"
+                                        data-action="submit->confirmation#confirmer"
+                                    >
+                                        <input type="hidden" name="_token" value="{{ csrf_token('supprimer-document') }}">
+                                        <button type="submit" class="inline-flex size-10 shrink-0 items-center justify-center rounded-charte transition-colors hover:bg-rose/10" title="Supprimer">
+                                            {{ ux_icon('lucide:trash-2', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                                            <span class="sr-only">Supprimer {{ document.nomFichier }}</span>
+                                        </button>
+                                    </form>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="border-t border-encre/15 pt-4 text-encre/75">Aucun document pour l'instant.</p>
+                    {% endif %}
+                </twig:ui:deroulant>
+            </li>
+        {% endfor %}
+    </ul>
+    {% endblock %}
+{% endembed %}

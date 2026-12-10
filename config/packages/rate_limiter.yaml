@@ -12,3 +12,15 @@ framework:
             policy: sliding_window
             limit: 10
             interval: '15 minutes'
+        invitation_equipe:
+            policy: sliding_window
+            limit: 30
+            interval: '1 hour'
+        document_equipe:
+            policy: sliding_window
+            limit: 30
+            interval: '1 hour'
+        message_equipe:
+            policy: sliding_window
+            limit: 20
+            interval: '1 minute'
