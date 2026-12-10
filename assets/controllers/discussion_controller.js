@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 
 const MARGE_BAS = 80;
+const VEILLE = 120000;
 
 export default class extends Controller {
     static targets = [
@@ -31,7 +32,23 @@ export default class extends Controller {
         this.planifier();
         this.demarrerDirect();
         this.surVisibilite = () => {
-            if (!document.hidden && !this.direct) {
+            clearTimeout(this.minuteurVeille);
+            if (document.hidden) {
+                this.minuteurVeille = setTimeout(
+                    () => this.ably?.connection.close(),
+                    VEILLE,
+                );
+                return;
+            }
+            if (
+                this.ably &&
+                !this.arrete &&
+                ["closed", "closing"].includes(this.ably.connection.state)
+            ) {
+                this.ably.connect();
+                return;
+            }
+            if (!this.direct) {
                 this.actualiser();
             }
         };
@@ -58,6 +75,7 @@ export default class extends Controller {
 
     disconnect() {
         this.suspendre();
+        clearTimeout(this.minuteurVeille);
         this.ably?.close();
         this.ably = null;
         document.removeEventListener("visibilitychange", this.surVisibilite);
