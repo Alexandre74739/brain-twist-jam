@@ -80,12 +80,12 @@
         </header>
 
         <div class="mt-12 lg:mt-16" data-controller="entree" data-entree-declencheur-value="scroll" data-entree-seuil-value="0.15" data-entree-ecart-value="0.08">
-            <div class="border-b border-encre/15" data-controller="faq">
+            <div class="border-b border-encre/15" data-controller="deroulant" data-deroulant-unique-value="true">
                 {% for item in questions %}
-                    <details class="faq-item group/faq border-t border-encre/15" data-faq-target="item" data-entree-target="element">
+                    <details class="faq-item group/faq border-t border-encre/15" data-deroulant-target="item" data-entree-target="element">
                         <summary
                             class="flex list-none items-center justify-between gap-6 py-6 sm:py-7 [&::-webkit-details-marker]:hidden"
-                            data-action="click->faq#basculer"
+                            data-action="click->deroulant#basculer"
                         >
                             <h3 class="text-xl leading-tight text-pretty transition-colors duration-200 group-hover/faq:text-violet sm:text-2xl motion-reduce:transition-none">
                                 {{ item.question }}
@@ -94,8 +94,8 @@
                                 {{ ux_icon('lucide:plus', {class: 'size-5'}) }}
                             </span>
                         </summary>
-                        <div class="faq-reponse overflow-hidden">
-                            <div class="pb-8 text-pretty" data-faq-target="contenu">
+                        <div class="overflow-hidden" data-deroulant-panneau>
+                            <div class="pb-8 text-pretty" data-deroulant-contenu>
                                 {% for paragraphe in item.reponse %}
                                     <p>{{ paragraphe|raw }}</p>
                                 {% endfor %}
