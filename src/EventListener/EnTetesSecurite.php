@@ -69,7 +69,7 @@ final class EnTetesSecurite
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data: https://lh3.googleusercontent.com",
             "font-src 'self'",
-            "connect-src 'self'",
+            "connect-src 'self' https://*.ably.io wss://*.ably.io https://*.ably.net wss://*.ably.net https://*.ably-realtime.com wss://*.ably-realtime.com",
             "form-action 'self'",
             "frame-ancestors 'none'",
             "base-uri 'self'",
