@@ -73,7 +73,7 @@ final class DocumentEquipeController extends AbstractController
             return $this->json(['message' => $erreur->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        return new Response(status: Response::HTTP_NO_CONTENT);
+        return $this->json(['position' => $position]);
     }
 
     #[Route('/{id}/finaliser', name: 'app_equipe_document_finaliser', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
@@ -89,7 +89,7 @@ final class DocumentEquipeController extends AbstractController
 
         $this->addFlash('succes', \sprintf('« %s » est ajouté aux documents de l\'équipe.', $document->getNomFichier()));
 
-        return new Response(status: Response::HTTP_NO_CONTENT);
+        return $this->json(['id' => $document->getId()]);
     }
 
     #[Route('/{id}', name: 'app_equipe_document_telecharger', requirements: ['id' => Requirement::DIGITS], methods: ['GET'])]
