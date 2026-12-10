@@ -10,49 +10,6 @@
                 Tu n'as pas encore d'équipe. Crée la tienne et invite jusqu'à {{ constant('App\\Entity\\Equipe::TAILLE_MAX') - 1 }} coéquipiers, ou accepte une invitation reçue.
             </p>
 
-            {% if invitations is not empty %}
-                <section aria-labelledby="invitations-titre" class="mt-10">
-                    <h2 id="invitations-titre" class="text-2xl leading-tight">Invitations reçues</h2>
-                    <ul class="mt-6 grid gap-4 md:grid-cols-2">
-                        {% for invitation in invitations %}
-                            {% set equipe = invitation.equipe %}
-                            <li class="flex flex-col gap-5 rounded-charte border border-encre/15 bg-white p-6">
-                                <div class="flex items-center gap-4">
-                                    <twig:equipe:logo :equipe="equipe"/>
-                                    <div class="min-w-0">
-                                        <p class="truncate font-titre text-xl uppercase">{{ equipe.nom }}</p>
-                                        <p class="text-encre/80">
-                                            {{ equipe.nombreMembres }} membre{{ equipe.nombreMembres > 1 ? 's' }} sur {{ constant('App\\Entity\\Equipe::TAILLE_MAX') }}
-                                            {%- if invitation.invitePar %} · invité par {{ invitation.invitePar.pseudo }}{% endif %}
-                                        </p>
-                                    </div>
-                                </div>
-                                {% if equipe.specialitesRecherchees is not empty %}
-                                    <ul class="flex flex-wrap gap-2" aria-label="Profils recherchés">
-                                        {% for specialite in equipe.specialitesRecherchees %}
-                                            <li class="rounded-badge px-2.5 py-1 font-titre text-sm uppercase {{ specialite.classesBadge }}">{{ specialite.libelle }}</li>
-                                        {% endfor %}
-                                    </ul>
-                                {% endif %}
-                                <div class="mt-auto flex flex-col gap-3 sm:flex-row">
-                                    <form method="post" action="{{ path('app_equipe_invitation_accepter', {id: invitation.id}) }}" class="sm:flex-1">
-                                        <input type="hidden" name="_token" value="{{ csrf_token('repondre-invitation') }}">
-                                        <twig:ui:bouton type="submit" taille="sm" icone="lucide:check" class="w-full" :disabled="equipe.estComplete">Rejoindre</twig:ui:bouton>
-                                    </form>
-                                    <form method="post" action="{{ path('app_equipe_invitation_refuser', {id: invitation.id}) }}" class="sm:flex-1">
-                                        <input type="hidden" name="_token" value="{{ csrf_token('repondre-invitation') }}">
-                                        <twig:ui:bouton type="submit" taille="sm" variante="secondaire" icone="lucide:x" class="w-full">Refuser</twig:ui:bouton>
-                                    </form>
-                                </div>
-                                {% if equipe.estComplete %}
-                                    <p class="text-base text-encre/80">Cette équipe est complète pour le moment.</p>
-                                {% endif %}
-                            </li>
-                        {% endfor %}
-                    </ul>
-                </section>
-            {% endif %}
-
             <div class="mt-10 grid gap-6 lg:grid-cols-5 lg:gap-8">
                 <section aria-labelledby="creer-titre" class="rounded-charte border border-encre/15 bg-white p-6 sm:p-8 lg:col-span-3">
                     <div class="flex items-start gap-4">
@@ -83,6 +40,49 @@
                     <p class="mt-4 text-pretty text-encre/80">
                         Tu recevras un e-mail, et l'invitation apparaîtra sur cette page.
                     </p>
+
+                    {% if invitations is not empty %}
+                        <section aria-labelledby="invitations-titre" class="mt-6 border-t border-encre/15 pt-6">
+                            <h3 id="invitations-titre" class="text-xl leading-tight">Invitations reçues</h3>
+                            <ul class="mt-4 grid min-w-0 grid-cols-1 gap-4">
+                                {% for invitation in invitations %}
+                                    {% set equipe = invitation.equipe %}
+                                    <li class="flex min-w-0 flex-col gap-4 rounded-charte border border-encre/15 bg-papier p-5">
+                                        <div class="flex items-center gap-4">
+                                            <twig:equipe:logo :equipe="equipe"/>
+                                            <div class="min-w-0">
+                                                <p class="truncate font-titre text-xl uppercase">{{ equipe.nom }}</p>
+                                                <p class="text-encre/80">
+                                                    {{ equipe.nombreMembres }} membre{{ equipe.nombreMembres > 1 ? 's' }} sur {{ constant('App\\Entity\\Equipe::TAILLE_MAX') }}
+                                                    {%- if invitation.invitePar %} · invité par {{ invitation.invitePar.pseudo }}{% endif %}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        {% if equipe.specialitesRecherchees is not empty %}
+                                            <ul class="flex flex-wrap gap-2" aria-label="Profils recherchés">
+                                                {% for specialite in equipe.specialitesRecherchees %}
+                                                    <li class="rounded-badge px-2.5 py-1 font-titre text-sm uppercase {{ specialite.classesBadge }}">{{ specialite.libelle }}</li>
+                                                {% endfor %}
+                                            </ul>
+                                        {% endif %}
+                                        <div class="flex flex-col gap-3">
+                                            <form method="post" action="{{ path('app_equipe_invitation_accepter', {id: invitation.id}) }}">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('repondre-invitation') }}">
+                                                <twig:ui:bouton type="submit" taille="sm" icone="lucide:check" class="w-full" :disabled="equipe.estComplete">Rejoindre</twig:ui:bouton>
+                                            </form>
+                                            <form method="post" action="{{ path('app_equipe_invitation_refuser', {id: invitation.id}) }}">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('repondre-invitation') }}">
+                                                <twig:ui:bouton type="submit" taille="sm" variante="secondaire" icone="lucide:x" class="w-full">Refuser</twig:ui:bouton>
+                                            </form>
+                                        </div>
+                                        {% if equipe.estComplete %}
+                                            <p class="text-base text-encre/80">Cette équipe est complète pour le moment.</p>
+                                        {% endif %}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </section>
+                    {% endif %}
                 </aside>
             </div>
         </div>
