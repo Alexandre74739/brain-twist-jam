@@ -143,8 +143,14 @@ final class DocumentEquipeController extends AbstractController
     #[Route('/{id}/supprimer', name: 'app_equipe_document_supprimer', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
     #[IsGranted(EquipeVoter::MEMBRE, subject: 'document')]
     #[IsCsrfTokenValid('supprimer-document', tokenKey: '_token')]
-    public function supprimer(DocumentEquipe $document): Response
+    public function supprimer(DocumentEquipe $document, #[CurrentUser] Utilisateur $utilisateur, RateLimiterFactoryInterface $modificationEquipeLimiter): Response
     {
+        if (!$modificationEquipeLimiter->create((string) $utilisateur->getId())->consume()->isAccepted()) {
+            $this->addFlash('erreur', MonEquipeController::MESSAGE_LIMITE);
+
+            return $this->redirect($this->generateUrl('app_profil_equipe').'#documents', Response::HTTP_SEE_OTHER);
+        }
+
         $nom = $document->getNomFichier();
         $this->documents->supprimer($document);
         $this->addFlash('succes', \sprintf('« %s » a été supprimé.', $nom));

@@ -35,12 +35,14 @@ final class MonEquipeController extends AbstractController
 {
     public const int RECHERCHE_MIN = 2;
     public const int RECHERCHE_PAGE = 5;
+    public const string MESSAGE_LIMITE = 'Tu modifies l\'équipe très souvent. Patiente quelques minutes.';
 
     public function __construct(
         private readonly FormFactoryInterface $formFactory,
         private readonly GestionEquipe $gestionEquipe,
         private readonly InvitationEquipeRepository $invitations,
         private readonly UtilisateurRepository $utilisateurs,
+        private readonly RateLimiterFactoryInterface $modificationEquipeLimiter,
     ) {}
 
     #[Route('', name: 'app_profil_equipe', methods: ['GET'])]
@@ -88,10 +90,15 @@ final class MonEquipeController extends AbstractController
     #[Route('/recherche', name: 'app_equipe_recherche', methods: ['GET'])]
     public function recherche(
         #[CurrentUser] Utilisateur $utilisateur,
+        RateLimiterFactoryInterface $rechercheMembreLimiter,
         #[MapQueryParameter] ?string $recherche = null,
         #[MapQueryParameter] int $decalage = 0,
     ): Response {
         $equipe = $this->equipeDe($utilisateur);
+
+        if (!$rechercheMembreLimiter->create((string) $utilisateur->getId())->consume()->isAccepted()) {
+            return new Response(null, Response::HTTP_TOO_MANY_REQUESTS);
+        }
         $recherche = trim((string) $recherche);
         $decalage = max(0, $decalage);
         $resultats = mb_strlen($recherche) < self::RECHERCHE_MIN || $equipe->estComplete()
@@ -145,6 +152,10 @@ final class MonEquipeController extends AbstractController
         DiscussionEquipe $discussion,
     ): Response {
         $equipe = $this->equipeDe($utilisateur);
+        if (!$this->modificationAutorisee($utilisateur)) {
+            return $this->retour('informations');
+        }
+
         $formulaire = $this->formulaireEquipe($equipe, 'app_equipe_informations');
         $formulaire->handleRequest($request);
 
@@ -168,6 +179,9 @@ final class MonEquipeController extends AbstractController
         if ($membre->getId() === $utilisateur->getId()) {
             return $this->retour('quitter');
         }
+        if (!$this->modificationAutorisee($utilisateur)) {
+            return $this->retour('membres');
+        }
 
         $this->gestionEquipe->retirer($membre);
         $this->addFlash('succes', \sprintf('%s ne fait plus partie de l\'équipe.', $membre->getPseudo()));
@@ -180,6 +194,10 @@ final class MonEquipeController extends AbstractController
     #[IsCsrfTokenValid('nommer-chef', tokenKey: '_token')]
     public function nommerChef(Utilisateur $membre, #[CurrentUser] Utilisateur $utilisateur): Response
     {
+        if (!$this->modificationAutorisee($utilisateur)) {
+            return $this->retour('membres');
+        }
+
         try {
             $this->gestionEquipe->nommerChef($this->equipeDe($utilisateur), $membre);
             $this->addFlash('succes', \sprintf('%s est maintenant chef de l\'équipe.', $membre->getPseudo()));
@@ -243,6 +261,17 @@ final class MonEquipeController extends AbstractController
             'canal_direct' => $discussion->canalDirect($equipe),
             'formulaires' => $this->vues($formulaires),
         ], $statut);
+    }
+
+    private function modificationAutorisee(Utilisateur $utilisateur): bool
+    {
+        if ($this->modificationEquipeLimiter->create((string) $utilisateur->getId())->consume()->isAccepted()) {
+            return true;
+        }
+
+        $this->addFlash('erreur', self::MESSAGE_LIMITE);
+
+        return false;
     }
 
     private function formulairesInformations(Equipe $equipe): array

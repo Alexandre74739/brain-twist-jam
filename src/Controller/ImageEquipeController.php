@@ -11,6 +11,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\EnumRequirement;
 use Symfony\Component\Routing\Requirement\Requirement;
@@ -28,8 +29,12 @@ final class ImageEquipeController extends AbstractController
         #[CurrentUser] Utilisateur $utilisateur,
         FormFactoryInterface $formFactory,
         ImagesEquipe $images,
+        RateLimiterFactoryInterface $modificationEquipeLimiter,
     ): Response {
         $equipe = $utilisateur->getEquipe() ?? throw $this->createNotFoundException();
+        if (!$modificationEquipeLimiter->create((string) $utilisateur->getId())->consume()->isAccepted()) {
+            return $this->limiteAtteinte();
+        }
         $formulaire = $formFactory->createNamed($type->value, ImageEquipeType::class, options: ['type_image' => $type]);
         $formulaire->handleRequest($request);
 
@@ -52,9 +57,12 @@ final class ImageEquipeController extends AbstractController
 
     #[Route('/profil/equipe/images/{type}/supprimer', name: 'app_equipe_image_supprimer', requirements: ['type' => new EnumRequirement(TypeImage::class)], methods: ['POST'])]
     #[IsCsrfTokenValid('supprimer-image-equipe', tokenKey: '_token')]
-    public function supprimer(TypeImage $type, #[CurrentUser] Utilisateur $utilisateur, ImagesEquipe $images): Response
+    public function supprimer(TypeImage $type, #[CurrentUser] Utilisateur $utilisateur, ImagesEquipe $images, RateLimiterFactoryInterface $modificationEquipeLimiter): Response
     {
         $equipe = $utilisateur->getEquipe() ?? throw $this->createNotFoundException();
+        if (!$modificationEquipeLimiter->create((string) $utilisateur->getId())->consume()->isAccepted()) {
+            return $this->limiteAtteinte();
+        }
         $images->supprimer($equipe, $type);
         $this->addFlash('succes', TypeImage::Logo === $type ? 'Le logo de l\'équipe a été supprimé.' : 'La bannière de l\'équipe a été supprimée.');
 
@@ -75,5 +83,12 @@ final class ImageEquipeController extends AbstractController
         $reponse->setImmutable();
 
         return $reponse;
+    }
+
+    private function limiteAtteinte(): Response
+    {
+        $this->addFlash('erreur', MonEquipeController::MESSAGE_LIMITE);
+
+        return $this->redirect($this->generateUrl('app_profil_equipe').'#informations', Response::HTTP_SEE_OTHER);
     }
 }

@@ -32,3 +32,11 @@ framework:
             policy: sliding_window
             limit: 30
             interval: '10 minutes'
+        modification_equipe:
+            policy: sliding_window
+            limit: 30
+            interval: '10 minutes'
+        recherche_membre:
+            policy: sliding_window
+            limit: 60
+            interval: '1 minute'
