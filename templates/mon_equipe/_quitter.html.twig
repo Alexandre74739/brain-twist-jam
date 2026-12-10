@@ -1,13 +1,22 @@
 {% embed 'parametres/sections/section.html.twig' with {id: 'quitter', titre: 'Quitter l\'équipe', icone: 'lucide:log-out', danger: true} %}
     {% block contenu %}
     {% set dernier = equipe.nombreMembres <= 1 %}
+    {% set chef_sans_successeur = equipe.estChef(app.user) and not dernier %}
     <p class="text-pretty">
-        {% if not dernier %}
+        {% if chef_sans_successeur %}
+            Tu es chef de l'équipe. Avant de partir, nomme un autre chef depuis la liste des membres.
+        {% elseif not dernier %}
             Tu ne verras plus la discussion ni les documents. Pour revenir, un membre devra t'inviter à nouveau.
         {% else %}
             Tu es le dernier membre : l'équipe, sa discussion et ses documents seront supprimés.
         {% endif %}
     </p>
+    {% if chef_sans_successeur %}
+    <a href="#membres" class="mt-5 inline-flex items-center gap-2 font-semibold text-violet underline underline-offset-4">
+        {{ ux_icon('lucide:crown', {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
+        Choisir un nouveau chef
+    </a>
+    {% else %}
     <div class="mt-5" data-controller="modale">
         <twig:ui:bouton icone="lucide:log-out" class="w-full bg-encre text-papier hover:bg-[color-mix(in_srgb,var(--encre),white_15%)] sm:w-auto" data-action="modale#ouvrir" data-modale-id-param="quitter-confirmation">
             Quitter l'équipe
@@ -49,5 +58,6 @@
             </div>
         </dialog>
     </div>
+    {% endif %}
     {% endblock %}
 {% endembed %}

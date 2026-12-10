@@ -13,12 +13,13 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 final class EquipeVoter extends Voter
 {
     public const string MEMBRE = 'EQUIPE_MEMBRE';
+    public const string CHEF = 'EQUIPE_CHEF';
     public const string DESTINATAIRE = 'INVITATION_DESTINATAIRE';
 
     protected function supports(string $attribute, mixed $subject): bool
     {
         return match ($attribute) {
-            self::MEMBRE => $subject instanceof Equipe || $subject instanceof AppartientAEquipe,
+            self::MEMBRE, self::CHEF => $subject instanceof Equipe || $subject instanceof AppartientAEquipe,
             self::DESTINATAIRE => $subject instanceof InvitationEquipe,
             default => false,
         };
@@ -37,8 +38,12 @@ final class EquipeVoter extends Voter
 
         $equipe = $subject instanceof Equipe ? $subject : $subject->getEquipe();
 
-        return null !== $equipe
+        $membre = null !== $equipe
             && null !== $utilisateur->getEquipe()
             && $utilisateur->getEquipe()->getId() === $equipe->getId();
+
+        return self::CHEF === $attribute
+            ? $membre && $equipe->estChef($utilisateur)
+            : $membre;
     }
 }

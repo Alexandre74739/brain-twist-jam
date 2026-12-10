@@ -33,6 +33,7 @@ final readonly class GestionEquipe
         $this->entityManager->wrapInTransaction(function () use ($fondateur, $equipe): void {
             $this->entityManager->persist($equipe);
             $fondateur->rejoindre($equipe);
+            $equipe->nommerChef($fondateur);
             $this->invitations->supprimerCellesDe($fondateur);
             $this->entityManager->flush();
         });
@@ -108,11 +109,25 @@ final readonly class GestionEquipe
         return $equipe;
     }
 
+    public function nommerChef(Equipe $equipe, Utilisateur $nouveauChef): void
+    {
+        if ($nouveauChef->getEquipe()?->getId() !== $equipe->getId()) {
+            throw new ActionEquipeImpossible(\sprintf('%s ne fait pas partie de l\'équipe.', $nouveauChef->getPseudo()));
+        }
+
+        $equipe->nommerChef($nouveauChef);
+        $this->entityManager->flush();
+    }
+
     public function retirer(Utilisateur $membre): void
     {
         $equipe = $membre->getEquipe();
         if (null === $equipe) {
             return;
+        }
+
+        if ($equipe->estChef($membre) && $equipe->nombreMembres() > 1) {
+            throw new ActionEquipeImpossible('Tu es chef de l\'équipe : nomme un autre chef avant de la quitter.');
         }
 
         $this->entityManager->wrapInTransaction(function () use ($membre, $equipe): void {

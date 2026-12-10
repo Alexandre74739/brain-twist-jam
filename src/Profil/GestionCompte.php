@@ -39,6 +39,11 @@ final readonly class GestionCompte
             $equipe = $utilisateur->getEquipe();
             if (null !== $equipe && 1 === $this->equipes->compterMembres($equipe)) {
                 $this->entityManager->remove($equipe);
+            } elseif (null !== $equipe && $equipe->estChef($utilisateur)) {
+                $successeur = $equipe->successeurDe($utilisateur);
+                if (null !== $successeur) {
+                    $equipe->nommerChef($successeur);
+                }
             }
 
             $this->entityManager->remove($utilisateur);

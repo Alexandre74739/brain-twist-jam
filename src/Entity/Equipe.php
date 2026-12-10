@@ -50,6 +50,10 @@ class Equipe
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $logoModifieLe = null;
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?Utilisateur $chef = null;
+
     #[ORM\OneToMany(targetEntity: Utilisateur::class, mappedBy: 'equipe')]
     #[ORM\OrderBy(['pseudo' => 'ASC'])]
     private Collection $membres;
@@ -194,7 +198,48 @@ class Equipe
     {
         $this->membres->removeElement($utilisateur);
 
+        if ($this->chef === $utilisateur) {
+            $this->chef = null;
+        }
+
         return $this;
+    }
+
+    public function getChef(): ?Utilisateur
+    {
+        return $this->chef;
+    }
+
+    public function estChef(Utilisateur $utilisateur): bool
+    {
+        if (null === $this->chef) {
+            return false;
+        }
+
+        return $this->chef === $utilisateur
+            || (null !== $utilisateur->getId() && $this->chef->getId() === $utilisateur->getId());
+    }
+
+    public function nommerChef(Utilisateur $utilisateur): static
+    {
+        if (!$this->membres->contains($utilisateur)) {
+            throw new \InvalidArgumentException('Le chef doit faire partie de l\'équipe.');
+        }
+
+        $this->chef = $utilisateur;
+
+        return $this;
+    }
+
+    public function successeurDe(Utilisateur $partant): ?Utilisateur
+    {
+        foreach ($this->membres as $membre) {
+            if ($membre !== $partant) {
+                return $membre;
+            }
+        }
+
+        return null;
     }
 
     private function changerDateImage(TypeImage $type, ?\DateTimeImmutable $date): static

@@ -1,5 +1,6 @@
 {% embed 'parametres/sections/section.html.twig' with {id: 'membres', titre: 'Membres', icone: 'lucide:users', description: 'Les coordonnées de tes coéquipiers ne sont visibles que par l\'équipe.'} %}
     {% block contenu %}
+    {% set je_suis_chef = equipe.estChef(app.user) %}
     <ul class="grid gap-4 sm:grid-cols-2">
         {% for membre in equipe.membres %}
             {% set moi = membre.id == app.user.id %}
@@ -9,6 +10,12 @@
                     <div class="min-w-0 grow">
                         <p class="flex items-center gap-2 font-semibold">
                             <span class="truncate">{{ membre.pseudo }}</span>
+                            {% if equipe.estChef(membre) %}
+                                <span class="shrink-0 text-violet" title="Chef de l'équipe">
+                                    {{ ux_icon('lucide:crown', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                                    <span class="sr-only">Chef de l'équipe</span>
+                                </span>
+                            {% endif %}
                             {% if moi %}<span class="shrink-0 rounded-badge bg-bleu-twist px-2 py-0.5 text-sm text-encre">Toi</span>{% endif %}
                         </p>
                         <p class="truncate text-encre/80">{{ membre.prenom }} {{ membre.nom }}</p>
@@ -26,21 +33,35 @@
                         {{ membre.ville }}
                     </li>
                 </ul>
-                {% if not moi %}
-                    <form
-                        method="post"
-                        action="{{ path('app_equipe_retirer', {id: membre.id}) }}"
-                        class="mt-auto"
-                        data-controller="confirmation"
-                        data-confirmation-message-value="Retirer {{ membre.pseudo }} de l'équipe ?"
-                        data-action="submit->confirmation#confirmer"
-                    >
-                        <input type="hidden" name="_token" value="{{ csrf_token('retirer-membre') }}">
-                        <button type="submit" class="inline-flex items-center gap-2 rounded-charte px-2 py-1 -mx-2 text-base font-semibold text-encre/80 transition-colors hover:bg-rose/10 hover:text-encre">
-                            {{ ux_icon('lucide:user-minus', {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
-                            Retirer de l'équipe
-                        </button>
-                    </form>
+                {% if je_suis_chef and not moi %}
+                    <div class="mt-auto flex flex-wrap gap-x-4 gap-y-1">
+                        <form
+                            method="post"
+                            action="{{ path('app_equipe_nommer_chef', {id: membre.id}) }}"
+                            data-controller="confirmation"
+                            data-confirmation-message-value="Nommer {{ membre.pseudo }} chef de l'équipe ? Tu ne pourras plus retirer de membres."
+                            data-action="submit->confirmation#confirmer"
+                        >
+                            <input type="hidden" name="_token" value="{{ csrf_token('nommer-chef') }}">
+                            <button type="submit" class="inline-flex items-center gap-2 rounded-charte px-2 py-1 -mx-2 text-base font-semibold text-encre/80 transition-colors hover:bg-violet/10 hover:text-encre">
+                                {{ ux_icon('lucide:crown', {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
+                                Nommer chef
+                            </button>
+                        </form>
+                        <form
+                            method="post"
+                            action="{{ path('app_equipe_retirer', {id: membre.id}) }}"
+                            data-controller="confirmation"
+                            data-confirmation-message-value="Retirer {{ membre.pseudo }} de l'équipe ?"
+                            data-action="submit->confirmation#confirmer"
+                        >
+                            <input type="hidden" name="_token" value="{{ csrf_token('retirer-membre') }}">
+                            <button type="submit" class="inline-flex items-center gap-2 rounded-charte px-2 py-1 -mx-2 text-base font-semibold text-encre/80 transition-colors hover:bg-rose/10 hover:text-encre">
+                                {{ ux_icon('lucide:user-minus', {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
+                                Retirer de l'équipe
+                            </button>
+                        </form>
+                    </div>
                 {% endif %}
             </li>
         {% endfor %}

@@ -126,19 +126,33 @@ final class MonEquipeController extends AbstractController
     }
 
     #[Route('/membres/{id}/retirer', name: 'app_equipe_retirer', methods: ['POST'])]
-    #[IsGranted(EquipeVoter::MEMBRE, subject: 'membre', message: 'Cette personne ne fait pas partie de ton équipe.')]
+    #[IsGranted(EquipeVoter::CHEF, subject: 'membre', message: 'Seul le chef de l\'équipe peut retirer un membre.')]
     #[IsCsrfTokenValid('retirer-membre', tokenKey: '_token')]
     public function retirer(Utilisateur $membre, #[CurrentUser] Utilisateur $utilisateur): Response
     {
-        $moiMeme = $membre->getId() === $utilisateur->getId();
-        $nomEquipe = $membre->getEquipe()?->getNom();
+        if ($membre->getId() === $utilisateur->getId()) {
+            return $this->retour('quitter');
+        }
+
         $this->gestionEquipe->retirer($membre);
+        $this->addFlash('succes', \sprintf('%s ne fait plus partie de l\'équipe.', $membre->getPseudo()));
 
-        $this->addFlash('succes', $moiMeme
-            ? \sprintf('Tu as quitté l\'équipe %s.', $nomEquipe)
-            : \sprintf('%s ne fait plus partie de l\'équipe.', $membre->getPseudo()));
+        return $this->retour('membres');
+    }
 
-        return $this->retour($moiMeme ? null : 'membres');
+    #[Route('/membres/{id}/chef', name: 'app_equipe_nommer_chef', methods: ['POST'])]
+    #[IsGranted(EquipeVoter::CHEF, subject: 'membre', message: 'Seul le chef de l\'équipe peut transmettre son rôle.')]
+    #[IsCsrfTokenValid('nommer-chef', tokenKey: '_token')]
+    public function nommerChef(Utilisateur $membre, #[CurrentUser] Utilisateur $utilisateur): Response
+    {
+        try {
+            $this->gestionEquipe->nommerChef($this->equipeDe($utilisateur), $membre);
+            $this->addFlash('succes', \sprintf('%s est maintenant chef de l\'équipe.', $membre->getPseudo()));
+        } catch (ActionEquipeImpossible $erreur) {
+            $this->addFlash('erreur', $erreur->getMessage());
+        }
+
+        return $this->retour('membres');
     }
 
     #[Route('/quitter', name: 'app_equipe_quitter', methods: ['POST'])]
@@ -147,7 +161,15 @@ final class MonEquipeController extends AbstractController
     {
         $equipe = $this->equipeDe($utilisateur);
         $nomEquipe = $equipe->getNom();
-        $this->gestionEquipe->retirer($utilisateur);
+
+        try {
+            $this->gestionEquipe->retirer($utilisateur);
+        } catch (ActionEquipeImpossible $erreur) {
+            $this->addFlash('erreur', $erreur->getMessage());
+
+            return $this->retour('membres');
+        }
+
         $this->addFlash('succes', \sprintf('Tu as quitté l\'équipe %s.', $nomEquipe));
 
         return $this->retour();
