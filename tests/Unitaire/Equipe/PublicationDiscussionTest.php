@@ -8,6 +8,7 @@ use App\Entity\Utilisateur;
 use App\Equipe\PublicationDiscussion;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -29,7 +30,7 @@ final class PublicationDiscussionTest extends TestCase
         self::assertSame(0, $client->getRequestsCount());
     }
 
-    public function testPublieSurLeCanalDeLEquipeAvecUnJetonRestreint(): void
+    public function testPublieSurLeCanalDeLEquipeAvecUnJetonServeur(): void
     {
         $requetes = [];
         $client = new MockHttpClient(static function (string $methode, string $url, array $options) use (&$requetes) {
@@ -49,7 +50,7 @@ final class PublicationDiscussionTest extends TestCase
         self::assertSame('https://rest.ably.io/keys/appli.cle/requestToken', $url);
         $demande = json_decode($options['body'], true);
         self::assertSame('serveur', $demande['clientId']);
-        self::assertSame(['equipe:7' => ['publish']], json_decode($demande['capability'], true));
+        self::assertSame(['equipe:*' => ['publish']], json_decode($demande['capability'], true));
 
         [$methode, $url, $options] = $requetes[1];
         self::assertSame('https://rest.ably.io/channels/equipe%3A7/messages', $url);
@@ -59,6 +60,69 @@ final class PublicationDiscussionTest extends TestCase
         self::assertSame(3, $publication['data']['auteur']);
         self::assertSame('moi:3', $publication['data']['moi']);
         self::assertSame('moi:0', $publication['data']['autre']);
+    }
+
+    public function testLeJetonServeurEstReutiliseEntreDeuxPublications(): void
+    {
+        $demandesDeJeton = 0;
+        $client = new MockHttpClient(static function (string $methode, string $url) use (&$demandesDeJeton) {
+            if (str_ends_with($url, '/requestToken')) {
+                ++$demandesDeJeton;
+
+                return new JsonMockResponse(['token' => 'jeton-serveur']);
+            }
+
+            return new MockResponse('{}', ['http_code' => 201]);
+        });
+
+        $publication = $this->publication($client);
+        $publication->diffuser('equipe:1', 'actualisation', ['zones' => ['membres']]);
+        $publication->diffuser('equipe:2', 'actualisation', ['zones' => ['documents']]);
+
+        self::assertSame(1, $demandesDeJeton);
+        self::assertSame(3, $client->getRequestsCount());
+    }
+
+    public function testUnJetonServeurRefuseEstOublie(): void
+    {
+        $demandesDeJeton = 0;
+        $client = new MockHttpClient(static function (string $methode, string $url) use (&$demandesDeJeton) {
+            if (str_ends_with($url, '/requestToken')) {
+                ++$demandesDeJeton;
+
+                return new JsonMockResponse(['token' => 'jeton-'.$demandesDeJeton]);
+            }
+
+            return new MockResponse('{}', ['http_code' => 1 === $demandesDeJeton ? 401 : 201]);
+        });
+
+        $publication = $this->publication($client);
+        $publication->diffuser('equipe:1', 'actualisation', []);
+        $publication->diffuser('equipe:1', 'actualisation', []);
+
+        self::assertSame(2, $demandesDeJeton);
+    }
+
+    public function testLeJetonDAbonnementEstRestreintEtMisEnCache(): void
+    {
+        $demandes = [];
+        $client = new MockHttpClient(static function (string $methode, string $url, array $options) use (&$demandes) {
+            $demandes[] = json_decode($options['body'], true);
+
+            return new JsonMockResponse(['token' => 'jeton-'.\count($demandes)]);
+        });
+
+        $publication = $this->publication($client);
+        $premier = $publication->jetonAbonnement('utilisateur-4', 'equipe:9');
+        $second = $publication->jetonAbonnement('utilisateur-4', 'equipe:9');
+        $autreEquipe = $publication->jetonAbonnement('utilisateur-4', 'equipe:10');
+
+        self::assertSame('jeton-1', $premier['token']);
+        self::assertSame($premier, $second);
+        self::assertSame('jeton-2', $autreEquipe['token']);
+        self::assertCount(2, $demandes);
+        self::assertSame('utilisateur-4', $demandes[0]['clientId']);
+        self::assertSame(['equipe:9' => ['subscribe']], json_decode($demandes[0]['capability'], true));
     }
 
     public function testUneErreurAblyNeBloquePasLEnvoi(): void
@@ -85,7 +149,7 @@ final class PublicationDiscussionTest extends TestCase
             'mon_equipe/_messages.html.twig' => 'moi:{{ lecteur_id }}',
         ]));
 
-        return new PublicationDiscussion($client, $twig, new NullLogger(), $cle);
+        return new PublicationDiscussion($client, $twig, new NullLogger(), new ArrayAdapter(), $cle);
     }
 
     private function message(int $equipeId = 1, int $auteurId = 1): MessageEquipe

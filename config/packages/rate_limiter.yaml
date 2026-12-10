@@ -24,3 +24,7 @@ framework:
             policy: sliding_window
             limit: 20
             interval: '1 minute'
+        jeton_discussion:
+            policy: sliding_window
+            limit: 30
+            interval: '10 minutes'

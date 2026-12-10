@@ -37,16 +37,24 @@ final class DiscussionEquipeController extends AbstractController
     }
 
     #[Route('/jeton', name: 'app_equipe_messages_jeton', methods: ['GET'])]
-    public function jeton(#[CurrentUser] Utilisateur $utilisateur, PublicationDiscussion $publication): JsonResponse
-    {
+    public function jeton(
+        #[CurrentUser] Utilisateur $utilisateur,
+        PublicationDiscussion $publication,
+        RateLimiterFactoryInterface $jetonDiscussionLimiter,
+    ): JsonResponse {
         $equipe = $utilisateur->getEquipe() ?? throw $this->createAccessDeniedException();
 
         if (!$publication->estActive()) {
             throw $this->createNotFoundException();
         }
 
+        $limite = $jetonDiscussionLimiter->create((string) $utilisateur->getId())->consume();
+        if (!$limite->isAccepted()) {
+            return new JsonResponse(null, Response::HTTP_TOO_MANY_REQUESTS, ['Retry-After' => (string) max(1, $limite->getRetryAfter()->getTimestamp() - time())]);
+        }
+
         try {
-            $jeton = $publication->jeton('utilisateur-'.$utilisateur->getId(), [PublicationDiscussion::canal($equipe) => ['subscribe']]);
+            $jeton = $publication->jetonAbonnement('utilisateur-'.$utilisateur->getId(), PublicationDiscussion::canal($equipe));
         } catch (ExceptionInterface|\UnexpectedValueException) {
             return new JsonResponse(null, Response::HTTP_SERVICE_UNAVAILABLE);
         }
