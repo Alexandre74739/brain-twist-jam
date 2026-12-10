@@ -186,6 +186,7 @@ final class MonEquipeController extends AbstractController
             'categories' => $documents->parCategorie($equipe),
             'extensions_documents' => FormatsDocument::extensions(),
             'messages' => $discussion->historique($equipe),
+            'canal_direct' => $discussion->canalDirect($equipe),
             'formulaires' => array_map(static fn (FormInterface $formulaire) => $formulaire->createView(), $formulaires),
         ], $statut);
     }

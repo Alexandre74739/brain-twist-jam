@@ -3,6 +3,11 @@
     <div
         data-controller="discussion"
         data-discussion-url-value="{{ path('app_equipe_messages') }}"
+        {% if canal_direct %}
+        data-discussion-jeton-url-value="{{ path('app_equipe_messages_jeton') }}"
+        data-discussion-canal-value="{{ canal_direct }}"
+        data-discussion-utilisateur-value="{{ app.user.id }}"
+        {% endif %}
     >
         <div class="h-96 overflow-y-auto rounded-charte border border-encre/15 bg-papier p-4" data-discussion-target="fil" tabindex="0" aria-label="Messages de l'équipe">
             <p class="py-10 text-center text-encre/80" data-discussion-target="vide" {% if messages is not empty %}hidden{% endif %}>

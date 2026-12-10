@@ -23,6 +23,11 @@ final readonly class DiscussionEquipe
         return $this->messages->derniers($equipe, self::HISTORIQUE);
     }
 
+    public function canalDirect(Equipe $equipe): ?string
+    {
+        return $this->publication->estActive() ? PublicationDiscussion::canal($equipe) : null;
+    }
+
     public function nouveaux(Equipe $equipe, int $dernierId): array
     {
         return $this->messages->apres($equipe, $dernierId, self::HISTORIQUE);
