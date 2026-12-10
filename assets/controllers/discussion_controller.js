@@ -14,6 +14,9 @@ export default class extends Controller {
     ];
     static values = {
         url: String,
+        jetonUrl: String,
+        canal: String,
+        utilisateur: Number,
         intervalle: { type: Number, default: 10000 },
     };
 
@@ -21,12 +24,14 @@ export default class extends Controller {
         this.enCours = false;
         this.arrete = false;
         this.enPause = false;
+        this.direct = false;
         this.envoiEnCours = false;
         this.descendre();
         this.ajuster();
         this.planifier();
+        this.demarrerDirect();
         this.surVisibilite = () => {
-            if (!document.hidden) {
+            if (!document.hidden && !this.direct) {
                 this.actualiser();
             }
         };
@@ -53,6 +58,8 @@ export default class extends Controller {
 
     disconnect() {
         this.suspendre();
+        this.ably?.close();
+        this.ably = null;
         document.removeEventListener("visibilitychange", this.surVisibilite);
         document.removeEventListener("submit", this.surSoumission);
         window.removeEventListener("beforeunload", this.surDepart);
@@ -65,9 +72,71 @@ export default class extends Controller {
         this.requete?.abort();
     }
 
+    async demarrerDirect() {
+        if (!this.hasJetonUrlValue || !this.hasCanalValue) {
+            return;
+        }
+
+        try {
+            const { default: Ably } = await import("ably");
+            if (!this.element.isConnected || this.arrete) {
+                return;
+            }
+
+            this.ably = new Ably.Realtime({
+                authCallback: (_, rappel) => this.obtenirJeton(rappel),
+            });
+            this.ably.connection.on((changement) => {
+                const etaitDirect = this.direct;
+                this.direct = changement.current === "connected";
+                if (this.direct && !etaitDirect) {
+                    clearTimeout(this.minuteur);
+                    this.actualiser();
+                } else if (!this.direct && etaitDirect) {
+                    this.planifier();
+                }
+            });
+            this.ably.channels
+                .get(this.canalValue)
+                .subscribe("message", (message) => this.recevoir(message.data));
+        } catch {
+            this.direct = false;
+            this.planifier();
+        }
+    }
+
+    async obtenirJeton(rappel) {
+        try {
+            const reponse = await fetch(this.jetonUrlValue, {
+                headers: { "X-Requested-With": "XMLHttpRequest" },
+            });
+            if (reponse.status === 403 || reponse.status === 401) {
+                this.arrete = true;
+                this.ably?.close();
+            }
+            if (!reponse.ok) {
+                throw new Error(`Jeton refusé (${reponse.status})`);
+            }
+            rappel(null, await reponse.json());
+        } catch (erreur) {
+            rappel(erreur.message, null);
+        }
+    }
+
+    recevoir(donnees) {
+        if (!donnees) {
+            return;
+        }
+        this.ajouter(
+            donnees.auteur === this.utilisateurValue
+                ? donnees.moi
+                : donnees.autre,
+        );
+    }
+
     planifier() {
         clearTimeout(this.minuteur);
-        if (!this.arrete && !this.enPause) {
+        if (!this.arrete && !this.enPause && !this.direct) {
             this.minuteur = setTimeout(
                 () => this.actualiser(),
                 this.intervalleValue,
@@ -169,7 +238,9 @@ export default class extends Controller {
             });
             if (reponse.ok) {
                 this.champTarget.value = "";
-                await this.actualiser();
+                if (!this.direct) {
+                    await this.actualiser();
+                }
                 this.descendre();
             } else {
                 this.afficherErreur(
