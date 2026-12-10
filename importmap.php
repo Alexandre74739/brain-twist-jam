@@ -30,5 +30,6 @@ return [
     'framer-motion/dom' => ['version' => '15.0.1'],
     'motion-dom' => ['version' => '15.0.1'],
     'motion-utils' => ['version' => '15.0.0'],
-    'ably' => ['version' => '2.30.0'],
+    '@ably/pubsub-device' => ['version' => '3.4.0'],
+    '@ably/pubsub-core' => ['version' => '3.4.0'],
 ];

@@ -78,12 +78,12 @@ export default class extends Controller {
         }
 
         try {
-            const { default: Ably } = await import("ably");
+            const { createClient } = await import("@ably/pubsub-device");
             if (!this.element.isConnected || this.arrete) {
                 return;
             }
 
-            this.ably = new Ably.Realtime({
+            this.ably = createClient({
                 authCallback: (_, rappel) => this.obtenirJeton(rappel),
             });
             this.ably.connection.on((changement) => {
