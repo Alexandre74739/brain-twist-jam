@@ -25,6 +25,11 @@ security:
                 password_parameter: mot_de_passe
                 enable_csrf: true
                 default_target_path: app_actus
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 1296000
+                always_remember_me: true
+                samesite: lax
             logout:
                 path: /deconnexion
                 target: app_home
