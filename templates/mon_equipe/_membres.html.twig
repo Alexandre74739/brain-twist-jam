@@ -38,9 +38,6 @@
                         <form
                             method="post"
                             action="{{ path('app_equipe_nommer_chef', {id: membre.id}) }}"
-                            data-controller="confirmation"
-                            data-confirmation-message-value="Nommer {{ membre.pseudo }} chef de l'équipe ? Tu ne pourras plus retirer de membres."
-                            data-action="submit->confirmation#confirmer"
                         >
                             <input type="hidden" name="_token" value="{{ csrf_token('nommer-chef') }}">
                             <button type="submit" class="inline-flex items-center gap-2 rounded-charte px-2 py-1 -mx-2 text-base font-semibold text-encre/80 transition-colors hover:bg-violet/10 hover:text-encre">
