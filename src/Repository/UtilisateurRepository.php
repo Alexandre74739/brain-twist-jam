@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Equipe;
+use App\Entity\DemandeEquipe;
 use App\Entity\InvitationEquipe;
 use App\Entity\Utilisateur;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -48,6 +49,7 @@ class UtilisateurRepository extends ServiceEntityRepository implements PasswordU
             ->andWhere('u.equipe IS NULL')
             ->andWhere('u.estVerifie = true')
             ->andWhere(\sprintf('NOT EXISTS (SELECT i.id FROM %s i WHERE i.invite = u AND i.equipe = :equipe)', InvitationEquipe::class))
+            ->andWhere(\sprintf('NOT EXISTS (SELECT d.id FROM %s d WHERE d.demandeur = u AND d.equipe = :equipe)', DemandeEquipe::class))
             ->setParameter('motif', $motif)
             ->setParameter('equipe', $equipe)
             ->orderBy('u.pseudo')
