@@ -1,0 +1,19 @@
+<article aria-labelledby="synthese-{{ module.name|lower }}" class="flex h-full flex-col overflow-hidden rounded-charte border border-encre/15 bg-white">
+    <header>
+        <a href="{{ module.route ? path(module.route) : '#' }}" class="group/entete flex items-center gap-3 border-b border-encre/15 py-3 pr-4 pl-5 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none">
+            <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-charte bg-bleu-twist text-encre">
+                {{ ux_icon(module.icone, {class: 'size-5', 'aria-hidden': 'true'}) }}
+            </span>
+            <h3 id="synthese-{{ module.name|lower }}" class="min-w-0 grow text-xl leading-tight">{{ module.libelle }}</h3>
+            {{ ux_icon('lucide:arrow-right', {class: 'size-5 shrink-0 transition-transform group-hover/entete:translate-x-1 motion-reduce:transition-none', 'aria-hidden': 'true'}) }}
+        </a>
+    </header>
+
+    <div class="grow px-5 py-4">
+        <p class="font-semibold">{{ titre_liste }}</p>
+        <p class="text-sm text-encre/80">{{ resume }}</p>
+        <div class="mt-4">
+            {% block contenu %}{% endblock %}
+        </div>
+    </div>
+</article>

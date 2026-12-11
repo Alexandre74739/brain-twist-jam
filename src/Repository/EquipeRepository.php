@@ -54,6 +54,18 @@ class EquipeRepository extends ServiceEntityRepository
         return ['equipes' => $this->chargerAvecMembres(array_map('intval', $ids)), 'total' => $total];
     }
 
+    public function listerDernieres(int $nombre): array
+    {
+        $ids = $this->createQueryBuilder('e')
+            ->select('e.id')
+            ->orderBy('e.creeLe', 'DESC')
+            ->setMaxResults($nombre)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return $this->chargerAvecMembres(array_map('intval', $ids));
+    }
+
     public function trouverParSlugAvecMembres(string $slug): ?Equipe
     {
         return $this->createQueryBuilder('e')

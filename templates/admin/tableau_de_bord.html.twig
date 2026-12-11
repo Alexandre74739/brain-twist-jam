@@ -2,22 +2,218 @@
 
 {% block titre_page %}Tableau de bord{% endblock %}
 
+{% block description %}L'état de la jam en un coup d'œil, menu par menu.{% endblock %}
+
 {% block contenu %}
-    <ul class="grid gap-4 sm:grid-cols-3">
-        {% for chiffre in [
-            {valeur: comptes, libelle: 'Comptes', icone: 'lucide:user-round'},
-            {valeur: comptes_non_confirmes, libelle: 'Comptes non confirmés', icone: 'lucide:mail-warning'},
-            {valeur: equipes, libelle: 'Équipes', icone: 'lucide:users'},
-        ] %}
-            <li class="flex items-center gap-4 rounded-charte border border-encre/15 bg-white p-6">
-                <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-charte bg-bleu-twist text-encre">
-                    {{ ux_icon(chiffre.icone, {class: 'size-6', 'aria-hidden': 'true'}) }}
-                </span>
-                <span class="min-w-0">
-                    <span class="block font-titre text-3xl uppercase">{{ chiffre.valeur|format_number(locale: 'fr') }}</span>
-                    <span class="block text-encre/80">{{ chiffre.libelle }}</span>
-                </span>
-            </li>
-        {% endfor %}
-    </ul>
+    {% set a_faire = [] %}
+    {% if edition is null %}
+        {% set a_faire = a_faire|merge([{texte: 'Aucune édition n\'est en cours : les participants n\'ont pas de planning.', lien: null, action: null}]) %}
+    {% else %}
+        {% if edition.theme is null %}
+            {% set a_faire = a_faire|merge([{texte: 'Le thème de ' ~ edition.annee ~ ' n\'est pas encore choisi.', lien: path('app_admin_edition', {annee: edition.annee}), action: 'Choisir le thème'}]) %}
+        {% elseif edition.themeReveleLe is null %}
+            {% set a_faire = a_faire|merge([{texte: 'Le thème n\'a pas de date de révélation : il restera caché.', lien: path('app_admin_edition', {annee: edition.annee}), action: 'Programmer'}]) %}
+        {% endif %}
+        {% if nombre_evenements == 0 %}
+            {% set a_faire = a_faire|merge([{texte: 'Le planning est vide : le calendrier des participants le sera aussi.', lien: path('app_admin_evenement_nouveau', {annee: edition.annee}), action: 'Ajouter un événement'}]) %}
+        {% endif %}
+    {% endif %}
+    {% if comptes_non_confirmes > 0 %}
+        {% set a_faire = a_faire|merge([{texte: comptes_non_confirmes ~ ' compte' ~ (comptes_non_confirmes > 1 ? 's attendent' : ' attend') ~ ' la confirmation de leur e-mail.', lien: null, action: null}]) %}
+    {% endif %}
+
+    <section aria-labelledby="tdb-ensemble">
+        <h2 id="tdb-ensemble" class="text-2xl leading-tight">Vue d'ensemble</h2>
+        <p class="mt-1 text-encre/80">L'édition que voient les participants, et ce qui manque encore.</p>
+
+        <div class="mt-5 grid gap-5 xl:grid-cols-2">
+            {% if edition %}
+                {{ include('admin/edition/_carte.html.twig', {nombre: nombre_evenements}) }}
+            {% else %}
+                <div class="relative flex h-full flex-col items-start justify-center overflow-hidden rounded-charte bg-encre p-6 text-papier sm:p-8">
+                    <twig:logo:spirale class="pointer-events-none absolute -top-14 -right-14 size-44"/>
+                    <p class="relative font-titre text-sm uppercase">Édition en cours</p>
+                    <p class="relative mt-1 font-titre text-3xl uppercase">Aucune</p>
+                    <p class="relative mt-3 max-w-sm text-pretty">Crée une édition ou choisis-en une : c'est elle qui alimentera le planning des participants.</p>
+                    <twig:ui:bouton :href="path('app_admin_editions')" class="relative mt-6 bg-bleu-twist text-encre hover:bg-[color-mix(in_srgb,var(--bleu-twist),black_15%)] hover:text-encre">Voir les éditions</twig:ui:bouton>
+                </div>
+            {% endif %}
+
+            <article aria-labelledby="tdb-a-faire" class="rounded-charte border border-encre/15 bg-white p-6">
+                <h3 id="tdb-a-faire" class="text-xl leading-tight">À faire</h3>
+                {% if a_faire is empty %}
+                    <p class="mt-4 flex items-center gap-3">
+                        <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-charte bg-vert">
+                            {{ ux_icon('lucide:check', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                        </span>
+                        Tout est prêt pour l'édition en cours.
+                    </p>
+                {% else %}
+                    <ul class="mt-4 divide-y divide-encre/15">
+                        {% for tache in a_faire %}
+                            <li class="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
+                                {{ ux_icon('lucide:circle-alert', {class: 'size-5 shrink-0 text-rose', 'aria-hidden': 'true'}) }}
+                                <span class="min-w-0 grow basis-48 text-pretty">{{ tache.texte }}</span>
+                                {% if tache.lien %}
+                                    <a href="{{ tache.lien }}" class="inline-flex items-center gap-1 font-semibold whitespace-nowrap underline-offset-4 hover:text-violet hover:underline">
+                                        {{ tache.action }}
+                                        {{ ux_icon('lucide:arrow-right', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                                    </a>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </article>
+        </div>
+    </section>
+
+    <section aria-labelledby="tdb-synthese">
+        <h2 id="tdb-synthese" class="text-2xl leading-tight">Synthèse par menu</h2>
+        <p class="mt-1 text-encre/80">L'essentiel de chaque partie de l'administration.</p>
+
+        <div class="mt-5 grid gap-5 xl:grid-cols-2">
+            {% embed 'admin/_synthese.html.twig' with {
+                module: constant('App\\Admin\\ModuleAdmin::Editions'),
+                titre_liste: edition ? 'Édition ' ~ edition.annee : 'Aucune édition en cours',
+                resume: editions ~ ' édition' ~ (editions > 1 ? 's' : '') ~ ' au total · ' ~ nombre_evenements ~ ' événement' ~ (nombre_evenements > 1 ? 's' : '') ~ ' au planning',
+            } %}
+                {% block contenu %}
+                    {% if edition is null %}
+                        <p class="text-encre/80">Définis une édition en cours pour voir son thème et son planning ici.</p>
+                    {% else %}
+                        <ul class="grid gap-1">
+                            <li><a href="{{ path('app_admin_edition', {annee: edition.annee}) }}" class="-mx-2 flex items-center gap-3 rounded-charte px-2 py-1.5 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none">
+                                <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-charte bg-encre/5">
+                                    {{ ux_icon(edition.themeVisibleA(maintenant) ? 'lucide:eye' : 'lucide:eye-off', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                                </span>
+                                <span class="min-w-0 grow">
+                                    <span class="block truncate font-semibold">{{ edition.theme ?? 'Thème à choisir' }}</span>
+                                    <span class="block text-sm text-encre/80">Thème de l'édition</span>
+                                </span>
+                                {{ include('admin/edition/_statut_theme.html.twig') }}
+                            </a></li>
+                            {% for evenement in a_venir %}
+                                <li><a href="{{ path('app_admin_evenement', {annee: edition.annee, id: evenement.id}) }}" class="-mx-2 flex items-center gap-3 rounded-charte px-2 py-1.5 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none">
+                                    <span class="flex size-11 shrink-0 flex-col items-center justify-center rounded-charte bg-violet text-papier">
+                                        <span class="font-titre text-base leading-none">{{ evenement.debutLe|format_date(pattern: 'd', locale: 'fr') }}</span>
+                                        <span class="font-titre text-[0.625rem] uppercase">{{ evenement.debutLe|format_date(pattern: 'MMM', locale: 'fr')|trim('.') }}</span>
+                                    </span>
+                                    <span class="min-w-0 grow">
+                                        <span class="block truncate font-semibold">{{ evenement.titre }}</span>
+                                        <span class="block text-sm text-encre/80">{{ evenement.debutLe|format_datetime(pattern: "EEEE 'à' HH:mm", locale: 'fr')|capitalize }}</span>
+                                    </span>
+                                    <span class="shrink-0 rounded-badge border border-encre/15 px-2 py-1 text-sm font-semibold">À venir</span>
+                                </a></li>
+                            {% else %}
+                                <li class="text-encre/80">Aucun événement à venir au planning.</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                {% endblock %}
+            {% endembed %}
+
+            {% embed 'admin/_synthese.html.twig' with {
+                module: constant('App\\Admin\\ModuleAdmin::Utilisateurs'),
+                titre_liste: 'Derniers inscrits',
+                resume: comptes ~ ' comptes (+' ~ comptes_semaine ~ ' cette semaine) · ' ~ comptes_non_confirmes ~ ' non confirmé' ~ (comptes_non_confirmes > 1 ? 's' : '') ~ ' · ' ~ sans_equipe ~ ' sans équipe',
+            } %}
+                {% block contenu %}
+                    <ul class="grid gap-1">
+                        {% for utilisateur in derniers_inscrits %}
+                            <li><a href="#" class="-mx-2 flex items-center gap-3 rounded-charte px-2 py-1.5 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none">
+                                <twig:ui:avatar :utilisateur="utilisateur" taille="sm"/>
+                                <span class="min-w-0 grow">
+                                    <span class="block truncate font-semibold">{{ utilisateur.pseudo }}</span>
+                                    <span class="block text-sm text-encre/80">Inscrit le {{ utilisateur.creeLe|format_date(pattern: 'd MMMM', locale: 'fr') }}</span>
+                                </span>
+                                {% if not utilisateur.estVerifie %}
+                                    <span class="shrink-0 rounded-badge border border-rose px-2 py-1 text-sm font-semibold">Non confirmé</span>
+                                {% elseif utilisateur.equipe %}
+                                    <span class="max-w-40 shrink-0 truncate rounded-badge bg-encre/5 px-2 py-1 text-sm font-semibold">{{ utilisateur.equipe.nom }}</span>
+                                {% else %}
+                                    <span class="shrink-0 rounded-badge border border-encre/15 px-2 py-1 text-sm font-semibold">Sans équipe</span>
+                                {% endif %}
+                            </a></li>
+                        {% else %}
+                            <li class="text-encre/80">Personne ne s'est encore inscrit.</li>
+                        {% endfor %}
+                    </ul>
+                {% endblock %}
+            {% endembed %}
+
+            {% embed 'admin/_synthese.html.twig' with {
+                module: constant('App\\Admin\\ModuleAdmin::Partenaires'),
+                titre_liste: 'Comptes partenaires',
+                resume: partenaires ~ ' partenaire' ~ (partenaires > 1 ? 's' : '') ~ ' · aucun twist programmé pour l\'instant',
+            } %}
+                {% block contenu %}
+                    <ul class="grid gap-1">
+                        {% for utilisateur in liste_partenaires %}
+                            <li><a href="#" class="-mx-2 flex items-center gap-3 rounded-charte px-2 py-1.5 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none">
+                                <twig:ui:avatar :utilisateur="utilisateur" taille="sm"/>
+                                <span class="min-w-0 grow">
+                                    <span class="block truncate font-semibold">{{ utilisateur.pseudo }}</span>
+                                    <span class="block truncate text-sm text-encre/80">{{ utilisateur.prenom }} {{ utilisateur.nom }}</span>
+                                </span>
+                                <span class="shrink-0 rounded-badge bg-encre/5 px-2 py-1 text-sm font-semibold">Partenaire</span>
+                            </a></li>
+                        {% else %}
+                            <li class="text-encre/80">Aucun compte partenaire pour l'instant.</li>
+                        {% endfor %}
+                    </ul>
+                {% endblock %}
+            {% endembed %}
+
+            {% embed 'admin/_synthese.html.twig' with {
+                module: constant('App\\Admin\\ModuleAdmin::Actus'),
+                titre_liste: 'Rédacteurs',
+                resume: admins ~ ' admin' ~ (admins > 1 ? 's' : '') ~ ' · ' ~ jury ~ ' membre' ~ (jury > 1 ? 's' : '') ~ ' du jury · aucune actu publiée pour l\'instant',
+            } %}
+                {% block contenu %}
+                    <ul class="grid gap-1">
+                        {% for utilisateur in redacteurs %}
+                            <li><a href="#" class="-mx-2 flex items-center gap-3 rounded-charte px-2 py-1.5 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none">
+                                <twig:ui:avatar :utilisateur="utilisateur" taille="sm"/>
+                                <span class="min-w-0 grow">
+                                    <span class="block truncate font-semibold">{{ utilisateur.pseudo }}</span>
+                                    <span class="block truncate text-sm text-encre/80">{{ utilisateur.prenom }} {{ utilisateur.nom }}</span>
+                                </span>
+                                <span class="shrink-0 rounded-badge bg-encre/5 px-2 py-1 text-sm font-semibold">{{ 'ROLE_ADMIN' in utilisateur.roles ? 'Admin' : 'Jury' }}</span>
+                            </a></li>
+                        {% else %}
+                            <li class="text-encre/80">Aucun rédacteur pour l'instant.</li>
+                        {% endfor %}
+                    </ul>
+                {% endblock %}
+            {% endembed %}
+
+            {% embed 'admin/_synthese.html.twig' with {
+                module: constant('App\\Admin\\ModuleAdmin::Jeux'),
+                titre_liste: 'Dernières équipes',
+                resume: equipes ~ ' équipe' ~ (equipes > 1 ? 's' : '') ~ ' · ' ~ equipes_qui_recrutent ~ ' recrute' ~ (equipes_qui_recrutent > 1 ? 'nt' : '') ~ ' encore · ' ~ documents ~ ' document' ~ (documents > 1 ? 's' : '') ~ ' déposé' ~ (documents > 1 ? 's' : ''),
+            } %}
+                {% block contenu %}
+                    <ul class="grid gap-1">
+                        {% for equipe in dernieres_equipes %}
+                            <li><a href="{{ path('app_equipe_fiche', {slug: equipe.slug}) }}" class="-mx-2 flex items-center gap-3 rounded-charte px-2 py-1.5 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none">
+                                <twig:equipe:logo :equipe="equipe" class="size-10! text-base!"/>
+                                <span class="min-w-0 grow">
+                                    <span class="block truncate font-semibold">{{ equipe.nom }}</span>
+                                    <span class="block text-sm text-encre/80">{{ equipe.nombreMembres }}/{{ constant('App\\Entity\\Equipe::TAILLE_MAX') }} membres</span>
+                                </span>
+                                {% if equipe.estComplete %}
+                                    <span class="shrink-0 rounded-badge border border-encre/15 px-2 py-1 text-sm font-semibold">Complète</span>
+                                {% elseif equipe.recrute %}
+                                    <span class="shrink-0 rounded-badge bg-encre px-2 py-1 text-sm font-semibold text-papier">Recrute</span>
+                                {% endif %}
+                            </a></li>
+                        {% else %}
+                            <li class="text-encre/80">Aucune équipe pour l'instant.</li>
+                        {% endfor %}
+                    </ul>
+                {% endblock %}
+            {% endembed %}
+        </div>
+    </section>
 {% endblock %}

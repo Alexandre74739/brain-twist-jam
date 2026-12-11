@@ -6,6 +6,7 @@ use App\Entity\Equipe;
 use App\Entity\DemandeEquipe;
 use App\Entity\InvitationEquipe;
 use App\Entity\Utilisateur;
+use App\Security\Role;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
@@ -38,6 +39,57 @@ class UtilisateurRepository extends ServiceEntityRepository implements PasswordU
     public function trouverParEmail(string $email): ?Utilisateur
     {
         return $this->findOneBy(['email' => mb_strtolower(trim($email))]);
+    }
+
+    public function listerDerniersInscrits(int $nombre): array
+    {
+        return $this->createQueryBuilder('u')
+            ->leftJoin('u.equipe', 'e')
+            ->addSelect('e')
+            ->orderBy('u.creeLe', 'DESC')
+            ->setMaxResults($nombre)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function compterInscritsDepuis(\DateTimeImmutable $depuis): int
+    {
+        return (int) $this->createQueryBuilder('u')
+            ->select('COUNT(u.id)')
+            ->where('u.creeLe >= :depuis')
+            ->setParameter('depuis', $depuis)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    public function compterParRole(Role $role): int
+    {
+        return (int) $this->getEntityManager()->getConnection()->fetchOne(
+            \sprintf('SELECT COUNT(*) FROM %s WHERE roles::text LIKE :motif', $this->getClassMetadata()->getTableName()),
+            ['motif' => '%"'.$role->value.'"%'],
+        );
+    }
+
+    public function listerParRoles(array $roles, int $nombre): array
+    {
+        $conditions = [];
+        $parametres = [];
+
+        foreach (array_values($roles) as $index => $role) {
+            $conditions[] = 'roles::text LIKE :role'.$index;
+            $parametres['role'.$index] = '%"'.$role->value.'"%';
+        }
+
+        $ids = $this->getEntityManager()->getConnection()->fetchFirstColumn(
+            \sprintf('SELECT id FROM %s WHERE %s ORDER BY cree_le DESC LIMIT %d', $this->getClassMetadata()->getTableName(), implode(' OR ', $conditions), $nombre),
+            $parametres,
+        );
+
+        $positions = array_flip(array_map('intval', $ids));
+        $utilisateurs = $this->findBy(['id' => array_keys($positions)]);
+        usort($utilisateurs, static fn (Utilisateur $a, Utilisateur $b) => $positions[$a->getId()] <=> $positions[$b->getId()]);
+
+        return $utilisateurs;
     }
 
     public function rechercherInvitables(string $recherche, Equipe $equipe, int $nombre, int $decalage = 0): array
