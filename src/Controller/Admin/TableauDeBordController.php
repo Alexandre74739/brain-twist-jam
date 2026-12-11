@@ -2,7 +2,8 @@
 
 namespace App\Controller\Admin;
 
-use App\Repository\DocumentEquipeRepository;
+use App\Admin\Periode;
+use App\Admin\StatistiquesInscriptions;
 use App\Repository\EditionRepository;
 use App\Repository\EquipeRepository;
 use App\Repository\EvenementPlanningRepository;
@@ -22,7 +23,7 @@ final class TableauDeBordController extends AbstractController
         EquipeRepository $equipes,
         EditionRepository $editions,
         EvenementPlanningRepository $evenements,
-        DocumentEquipeRepository $documents,
+        StatistiquesInscriptions $statistiques,
     ): Response {
         $maintenant = new \DateTimeImmutable();
         $edition = $editions->trouverEnCours();
@@ -30,23 +31,14 @@ final class TableauDeBordController extends AbstractController
         return $this->render('admin/tableau_de_bord.html.twig', [
             'maintenant' => $maintenant,
             'edition' => $edition,
-            'editions' => $editions->count(),
             'nombre_evenements' => null === $edition ? 0 : $evenements->count(['edition' => $edition]),
             'a_venir' => null === $edition ? [] : $evenements->listerAVenir($edition, $maintenant, 3),
-            'comptes' => $utilisateurs->count(),
-            'comptes_semaine' => $utilisateurs->compterInscritsDepuis($maintenant->modify('-7 days')),
             'comptes_non_confirmes' => $utilisateurs->count(['estVerifie' => false]),
-            'sans_equipe' => $utilisateurs->count(['estVerifie' => true, 'equipe' => null]),
             'derniers_inscrits' => $utilisateurs->listerDerniersInscrits(3),
-            'admins' => $utilisateurs->compterParRole(Role::Admin),
-            'jury' => $utilisateurs->compterParRole(Role::Jury),
-            'partenaires' => $utilisateurs->compterParRole(Role::Partenaire),
             'liste_partenaires' => $utilisateurs->listerParRoles([Role::Partenaire], 3),
             'redacteurs' => $utilisateurs->listerParRoles([Role::Admin, Role::Jury], 3),
-            'equipes' => $equipes->count(),
-            'equipes_qui_recrutent' => $equipes->count(['recrute' => true]),
             'dernieres_equipes' => $equipes->listerDernieres(3),
-            'documents' => $documents->count(['complet' => true]),
+            'stats' => $statistiques->calculer(Periode::Mois, [], $maintenant),
         ]);
     }
 }

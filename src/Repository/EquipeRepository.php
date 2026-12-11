@@ -54,6 +54,14 @@ class EquipeRepository extends ServiceEntityRepository
         return ['equipes' => $this->chargerAvecMembres(array_map('intval', $ids)), 'total' => $total];
     }
 
+    public function creationsParJour(?\DateTimeImmutable $depuis): array
+    {
+        return array_map('intval', $this->getEntityManager()->getConnection()->fetchAllKeyValue(
+            "SELECT to_char(cree_le AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Paris', 'YYYY-MM-DD'), COUNT(*) FROM equipe WHERE cree_le >= :depuis GROUP BY 1 ORDER BY 1",
+            ['depuis' => null === $depuis ? '1970-01-01' : $depuis->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s')],
+        ));
+    }
+
     public function listerDernieres(int $nombre): array
     {
         $ids = $this->createQueryBuilder('e')

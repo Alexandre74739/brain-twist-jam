@@ -52,22 +52,71 @@ class UtilisateurRepository extends ServiceEntityRepository implements PasswordU
             ->getResult();
     }
 
-    public function compterInscritsDepuis(\DateTimeImmutable $depuis): int
+    public function compterInscriptions(?\DateTimeImmutable $depuis): array
+    {
+        [$filtre, $parametres] = $this->filtrerDepuis($depuis);
+
+        return array_map('intval', $this->getEntityManager()->getConnection()->fetchAssociative(
+            \sprintf(
+                'SELECT COUNT(*) AS inscrits, COUNT(*) FILTER (WHERE est_verifie) AS confirmes, COUNT(*) FILTER (WHERE google_id IS NOT NULL) AS google FROM %s WHERE %s',
+                $this->getClassMetadata()->getTableName(),
+                $filtre,
+            ),
+            $parametres,
+        ));
+    }
+
+    public function compterActifsDepuis(\DateTimeImmutable $depuis): int
     {
         return (int) $this->createQueryBuilder('u')
             ->select('COUNT(u.id)')
-            ->where('u.creeLe >= :depuis')
+            ->where('u.derniereActiviteLe >= :depuis')
             ->setParameter('depuis', $depuis)
             ->getQuery()
             ->getSingleScalarResult();
     }
 
-    public function compterParRole(Role $role): int
+    public function inscriptionsParJour(?\DateTimeImmutable $depuis): array
     {
-        return (int) $this->getEntityManager()->getConnection()->fetchOne(
-            \sprintf('SELECT COUNT(*) FROM %s WHERE roles::text LIKE :motif', $this->getClassMetadata()->getTableName()),
-            ['motif' => '%"'.$role->value.'"%'],
-        );
+        [$filtre, $parametres] = $this->filtrerDepuis($depuis);
+
+        return array_map('intval', $this->getEntityManager()->getConnection()->fetchAllKeyValue(
+            \sprintf(
+                "SELECT to_char(cree_le AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Paris', 'YYYY-MM-DD'), COUNT(*) FROM %s WHERE %s GROUP BY 1 ORDER BY 1",
+                $this->getClassMetadata()->getTableName(),
+                $filtre,
+            ),
+            $parametres,
+        ));
+    }
+
+    public function repartitionAges(?\DateTimeImmutable $depuis): array
+    {
+        [$filtre, $parametres] = $this->filtrerDepuis($depuis);
+
+        return array_map('intval', $this->getEntityManager()->getConnection()->fetchAllKeyValue(
+            \sprintf(
+                "SELECT CASE WHEN a < 18 THEN 'Moins de 18 ans' WHEN a < 21 THEN '18 à 20 ans' WHEN a < 25 THEN '21 à 24 ans' WHEN a < 30 THEN '25 à 29 ans' ELSE '30 ans et plus' END, COUNT(*) FROM (SELECT date_part('year', age(current_date, date_naissance)) AS a FROM %s WHERE date_naissance IS NOT NULL AND %s) ages GROUP BY 1",
+                $this->getClassMetadata()->getTableName(),
+                $filtre,
+            ),
+            $parametres,
+        ));
+    }
+
+    public function villesLesPlusRepresentees(?\DateTimeImmutable $depuis, int $nombre): array
+    {
+        [$filtre, $parametres] = $this->filtrerDepuis($depuis);
+
+        return array_map('intval', $this->getEntityManager()->getConnection()->fetchAllKeyValue(
+            \sprintf(
+                "SELECT mode() WITHIN GROUP (ORDER BY initcap(lower(trim(ville)))), COUNT(*) FROM %s WHERE trim(coalesce(ville, '')) <> '' AND %s GROUP BY regexp_replace(lower(ville), '[^[:alnum:]]+', '', 'g') ORDER BY 2 DESC, 1 LIMIT %d",
+                $this->getClassMetadata()->getTableName(),
+                $filtre,
+                $nombre,
+            ),
+            $parametres,
+        ));
     }
 
     public function listerParRoles(array $roles, int $nombre): array
@@ -172,5 +221,14 @@ class UtilisateurRepository extends ServiceEntityRepository implements PasswordU
             ->setParameter('id', $utilisateur->getId())
             ->getQuery()
             ->execute();
+    }
+
+    private function filtrerDepuis(?\DateTimeImmutable $depuis): array
+    {
+        if (null === $depuis) {
+            return ['TRUE', []];
+        }
+
+        return ['cree_le >= :depuis', ['depuis' => $depuis->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s')]];
     }
 }

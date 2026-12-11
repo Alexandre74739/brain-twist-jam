@@ -4,6 +4,7 @@ namespace App\Admin;
 
 enum ModuleAdmin
 {
+    case Statistiques;
     case Editions;
     case Utilisateurs;
     case Partenaires;
@@ -13,6 +14,7 @@ enum ModuleAdmin
     public function libelle(): string
     {
         return match ($this) {
+            self::Statistiques => 'Statistiques',
             self::Editions => 'Éditions et planning',
             self::Utilisateurs => 'Utilisateurs',
             self::Partenaires => 'Partenaires et twists',
@@ -24,6 +26,7 @@ enum ModuleAdmin
     public function icone(): string
     {
         return match ($this) {
+            self::Statistiques => 'lucide:chart-column',
             self::Editions => 'lucide:calendar-days',
             self::Utilisateurs => 'lucide:user-cog',
             self::Partenaires => 'lucide:handshake',
@@ -35,6 +38,7 @@ enum ModuleAdmin
     public function route(): ?string
     {
         return match ($this) {
+            self::Statistiques => 'app_admin_statistiques',
             self::Editions => 'app_admin_editions',
             default => null,
         };
@@ -43,6 +47,7 @@ enum ModuleAdmin
     public function estActif(?string $routeCourante): bool
     {
         return match ($this) {
+            self::Statistiques => 'app_admin_statistiques' === $routeCourante,
             self::Editions => null !== $routeCourante && (str_starts_with($routeCourante, 'app_admin_edition') || str_starts_with($routeCourante, 'app_admin_evenement')),
             default => false,
         };

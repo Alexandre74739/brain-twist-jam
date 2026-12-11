@@ -1,0 +1,156 @@
+{% extends 'admin/page.html.twig' %}
+
+{% block titre_page %}Statistiques{% endblock %}
+
+{% block description %}Qui s'inscrit, quand, et d'où.{% endblock %}
+
+{% block contenu %}
+    {% set courbe = stats.courbe %}
+    {% set unite = courbe.par_semaine ? 'semaine' : 'jour' %}
+    {% set nombre_points = courbe.dates|length %}
+    {% set demi_pas = nombre_points > 1 ? 50 / (nombre_points - 1) : 50 %}
+    {% set format_point = courbe.par_semaine ? 'd MMM yyyy' : 'EEE d MMM' %}
+    {% set parametre_periode = periode == constant('App\\Admin\\Periode::Mois') ? {} : {periode: periode.value} %}
+
+    <nav aria-label="Période des statistiques">
+        <ul class="flex flex-wrap gap-2">
+            {% for choix in enum_cases('App\\Admin\\Periode')|reverse %}
+                <li>
+                    <a
+                        href="{{ path('app_admin_statistiques', (choix == constant('App\\Admin\\Periode::Mois') ? {} : {periode: choix.value})|merge(courbes is null ? {} : {courbes: courbes})) }}"
+                        class="inline-flex items-center rounded-charte border border-encre/15 bg-white px-4 py-2 font-semibold transition-colors hover:bg-bleu-twist/10 aria-[current=page]:border-encre aria-[current=page]:bg-encre aria-[current=page]:text-papier motion-reduce:transition-none"
+                        {% if choix == periode %}aria-current="page"{% endif %}
+                    >{{ choix.libelle }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+    </nav>
+
+    <section id="inscriptions" aria-labelledby="stats-inscriptions" class="scroll-mt-32">
+        <h2 id="stats-inscriptions" class="text-2xl leading-tight">Activité</h2>
+        <p class="mt-1 text-encre/80">Inscriptions, connexions et départs {{ periode.enToutesLettres }}.</p>
+
+        <article aria-labelledby="stats-courbe" class="mt-5 rounded-charte border border-encre/15 bg-white">
+            <ul class="grid grid-cols-2 border-b border-encre/15 lg:grid-cols-4">
+                {% for chiffre in [
+                    {libelle: 'Nouveaux comptes', valeur: stats.inscrits, detail: null},
+                    {libelle: 'E-mail confirmé', valeur: stats.confirmes, detail: stats.inscrits > 0 ? (stats.confirmes / stats.inscrits * 100)|round ~ ' %' : null},
+                    {libelle: 'Via Google', valeur: stats.google, detail: stats.inscrits > 0 ? (stats.google / stats.inscrits * 100)|round ~ ' %' : null},
+                    {libelle: 'Actifs ces 30 jours', valeur: stats.actifs, detail: 'tous comptes'},
+                ] %}
+                    <li class="border-encre/15 px-6 py-5 max-lg:odd:border-r max-lg:[&:nth-child(-n+2)]:border-b lg:not-last:border-r">
+                        <p class="font-semibold">{{ chiffre.libelle }}</p>
+                        <p class="mt-2 flex items-baseline gap-2">
+                            <span class="font-titre text-3xl leading-none">{{ chiffre.valeur|format_number }}</span>
+                            {% if chiffre.detail %}<span class="text-encre/70">{{ chiffre.detail }}</span>{% endif %}
+                        </p>
+                    </li>
+                {% endfor %}
+            </ul>
+
+            <div class="p-6">
+                <h3 id="stats-courbe" class="text-xl leading-tight">Évolution par {{ unite }}</h3>
+                <p class="mt-1 text-encre/80">Choisis les courbes à afficher.</p>
+
+                <ul class="mt-4 flex flex-wrap gap-2" aria-label="Courbes affichées">
+                    {% for choix in courbe.choix %}
+                        <li>
+                            <a
+                                href="{{ path('app_admin_statistiques', parametre_periode|merge(choix.parametre is null ? {} : {courbes: choix.parametre})) }}#inscriptions"
+                                class="inline-flex items-center gap-2.5 rounded-charte border px-3 py-2 font-semibold transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none {{ choix.active ? 'border-encre bg-white' : 'border-encre/15 bg-white text-encre/60' }}"
+                            >
+                                <svg class="h-3 w-6 shrink-0" viewBox="0 0 24 12" aria-hidden="true">
+                                    <line x1="1" y1="6" x2="23" y2="6" stroke="{{ choix.active ? choix.courbe.couleur : 'currentColor' }}" stroke-width="{{ choix.active ? 3 : 2 }}" stroke-linecap="round"{% if choix.courbe.pointille %} stroke-dasharray="4 4"{% endif %}/>
+                                </svg>
+                                {{ choix.courbe.libelle }}
+                                <span class="font-titre leading-none">{{ choix.total|format_number }}</span>
+                                <span class="sr-only">{{ choix.active ? '(affichée, cliquer pour masquer)' : '(masquée, cliquer pour afficher)' }}</span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                {% if courbe.series is empty %}
+                    <p class="mt-6 rounded-charte bg-encre/5 px-4 py-8 text-center text-encre/80">Aucune courbe choisie : active-en au moins une ci-dessus.</p>
+                {% else %}
+                    <div class="mt-8 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
+                        <div class="relative w-10 text-right text-sm text-encre/70" aria-hidden="true">
+                            <span class="absolute right-0 top-0 -translate-y-1/2">{{ courbe.maximum|format_number }}</span>
+                            <span class="absolute right-0 top-1/2 -translate-y-1/2">{{ (courbe.maximum / 2)|format_number }}</span>
+                            <span class="absolute right-0 bottom-0 translate-y-1/2">0</span>
+                        </div>
+
+                        <div class="relative h-64">
+                            <span class="absolute inset-x-0 top-0 border-t border-encre/10" aria-hidden="true"></span>
+                            <span class="absolute inset-x-0 top-1/2 border-t border-encre/10" aria-hidden="true"></span>
+                            <span class="absolute inset-x-0 bottom-0 border-t border-encre/30" aria-hidden="true"></span>
+
+                            <svg class="absolute inset-0 size-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                                {% for serie in courbe.series %}
+                                    {% if serie.aire %}<path d="{{ serie.aire }}" fill="{{ serie.courbe.couleur }}" fill-opacity="0.1"/>{% endif %}
+                                    <path d="{{ serie.ligne }}" fill="none" stroke="{{ serie.courbe.couleur }}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"{% if serie.courbe.pointille %} stroke-dasharray="6 5"{% endif %}/>
+                                {% endfor %}
+                            </svg>
+
+                            {% for serie in courbe.series %}
+                                <span class="pointer-events-none absolute size-2.5 -translate-1/2 rounded-full ring-2 ring-white" style="left: {{ courbe.abscisses|last }}%; top: {{ serie.ordonnees|last }}%; background: {{ serie.courbe.couleur }}" aria-hidden="true"></span>
+                            {% endfor %}
+
+                            <ul class="absolute inset-0">
+                                {% for date in courbe.dates %}
+                                    {% set index = loop.index0 %}
+                                    {% set x = courbe.abscisses[index] %}
+                                    {% set gauche = max(0, x - demi_pas) %}
+                                    {% set largeur = min(100, x + demi_pas) - gauche %}
+                                    {% set position = largeur > 0 ? (x - gauche) / largeur * 100 : 50 %}
+                                    {% set libelle_date = (courbe.par_semaine ? 'Semaine du ' : '') ~ date|format_date(pattern: format_point, locale: 'fr') %}
+                                    <li
+                                        class="group absolute inset-y-0 outline-none"
+                                        style="left: {{ gauche }}%; width: {{ largeur }}%"
+                                        tabindex="0"
+                                        aria-label="{{ libelle_date }} : {% for serie in courbe.series %}{{ serie.courbe.libelle }} {{ serie.valeurs[index] }}{{ not loop.last ? ', ' }}{% endfor %}"
+                                    >
+                                        <span class="absolute inset-y-0 hidden w-px bg-encre/40 group-hover:block group-focus-visible:block" style="left: {{ position }}%" aria-hidden="true"></span>
+                                        {% for serie in courbe.series %}
+                                            <span class="absolute hidden size-2.5 -translate-1/2 rounded-full ring-2 ring-white group-hover:block group-focus-visible:block" style="left: {{ position }}%; top: {{ serie.ordonnees[index] }}%; background: {{ serie.courbe.couleur }}" aria-hidden="true"></span>
+                                        {% endfor %}
+                                        <span
+                                            class="absolute top-2 z-10 hidden min-w-48 rounded-charte bg-encre px-4 py-3 whitespace-nowrap text-papier group-hover:block group-focus-visible:block {{ index < nombre_points / 3 ? 'ml-3' : (index >= nombre_points * 2 / 3 ? '-ml-3 -translate-x-full' : '-translate-x-1/2') }}"
+                                            style="left: {{ position }}%"
+                                            aria-hidden="true"
+                                        >
+                                            <span class="block font-semibold">{{ libelle_date }}</span>
+                                            {% for serie in courbe.series %}
+                                                <span class="mt-1.5 flex items-center gap-2">
+                                                    <span class="size-2.5 shrink-0 rounded-full ring-1 ring-papier/60" style="background: {{ serie.courbe.couleur }}"></span>
+                                                    <span class="grow text-papier/80">{{ serie.courbe.libelle }}</span>
+                                                    <span class="pl-4 font-titre">{{ serie.valeurs[index]|format_number }}</span>
+                                                </span>
+                                            {% endfor %}
+                                        </span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        <div class="col-start-2 mt-2 flex justify-between gap-4 text-sm text-encre/70" aria-hidden="true">
+                            <span>{{ (courbe.dates|first)|format_date(pattern: 'd MMM', locale: 'fr') }}</span>
+                            <span>{{ (courbe.dates|last)|format_date(pattern: 'd MMM', locale: 'fr') }}</span>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </article>
+    </section>
+
+    <section id="profil" aria-labelledby="stats-profil" class="scroll-mt-32">
+        <h2 id="stats-profil" class="text-2xl leading-tight">Profil des inscrits</h2>
+        <p class="mt-1 text-encre/80">Âge, ville et connexion des comptes créés sur la période.</p>
+
+        <div class="mt-5 grid gap-5 xl:grid-cols-2">
+            {{ include('admin/statistiques/_barres.html.twig', {id: 'stats-ages', titre: 'Âge', sous_titre: 'Âge actuel, par tranche.', barres: stats.ages}) }}
+            {{ include('admin/statistiques/_barres.html.twig', {id: 'stats-connexions', titre: 'Connexion', sous_titre: 'Mode d\'inscription choisi.', barres: stats.connexions}) }}
+            {{ include('admin/statistiques/_barres.html.twig', {id: 'stats-villes', titre: 'Villes', sous_titre: 'Les 8 villes les plus représentées.', barres: stats.villes, classe: 'xl:col-span-2'}) }}
+        </div>
+    </section>
+{% endblock %}

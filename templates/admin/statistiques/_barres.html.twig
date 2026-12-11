@@ -1,0 +1,25 @@
+<article aria-labelledby="{{ id }}" class="{{ classe ?? '' }} rounded-charte border border-encre/15 bg-white p-6">
+    <h3 id="{{ id }}" class="text-xl leading-tight">{{ titre }}</h3>
+    <p class="mt-1 text-encre/80">{{ sous_titre }}</p>
+
+    {% if barres|reduce((somme, barre) => somme + barre.valeur, 0) == 0 %}
+        <p class="mt-5 text-encre/80">Aucune donnée sur cette période.</p>
+    {% else %}
+        <ul class="mt-5 grid gap-1">
+            {% for barre in barres %}
+                <li class="-mx-2 grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] items-center gap-3 rounded-charte px-2 py-1.5 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none">
+                    <span class="truncate font-semibold" title="{{ barre.libelle }}">{{ barre.libelle }}</span>
+                    <span class="flex min-w-0 items-center gap-3">
+                        {% if barre.valeur > 0 %}
+                            <span class="block h-6 shrink-0 rounded-r-[4px] bg-violet" style="width: calc((100% - 7.5rem) * {{ barre.largeur / 100 }})" aria-hidden="true"></span>
+                        {% endif %}
+                        <span class="flex shrink-0 items-baseline gap-2 whitespace-nowrap">
+                            <span class="font-titre text-lg leading-none">{{ barre.valeur|format_number }}</span>
+                            <span class="text-encre/70">{{ barre.part }} %</span>
+                        </span>
+                    </span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</article>

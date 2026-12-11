@@ -24,7 +24,7 @@
 
     <section aria-labelledby="tdb-ensemble">
         <h2 id="tdb-ensemble" class="text-2xl leading-tight">Vue d'ensemble</h2>
-        <p class="mt-1 text-encre/80">L'édition que voient les participants, et ce qui manque encore.</p>
+        <p class="mt-1 text-encre/80">L'édition en cours, ce qui manque encore et le rythme des inscriptions.</p>
 
         <div class="mt-5 grid gap-5 xl:grid-cols-2">
             {% if edition %}
@@ -66,6 +66,38 @@
                 {% endif %}
             </article>
         </div>
+
+        <div class="mt-5">
+            {% set age_principal = stats.ages|filter(barre => barre.valeur > 0)|sort((a, b) => b.valeur <=> a.valeur)|first %}
+            {% set ville_principale = stats.villes|first %}
+            {% embed 'admin/_synthese.html.twig' with {
+                module: constant('App\\Admin\\ModuleAdmin::Statistiques'),
+                titre_liste: 'Les 30 derniers jours',
+            } %}
+                {% block contenu %}
+                    <ul class="grid gap-1 sm:grid-cols-2 xl:grid-cols-4">
+                        {% for ligne in [
+                            {icone: 'lucide:user-plus', libelle: 'Nouveaux comptes', valeur: stats.inscrits|format_number, ancre: 'inscriptions'},
+                            {icone: 'lucide:mail-check', libelle: 'E-mail confirmé', valeur: stats.inscrits > 0 ? (stats.confirmes / stats.inscrits * 100)|round ~ ' %' : '—', ancre: 'inscriptions'},
+                            {icone: 'lucide:cake', libelle: 'Âge le plus courant', valeur: age_principal ? age_principal.libelle : '—', ancre: 'profil'},
+                            {icone: 'lucide:map-pin', libelle: 'Ville principale', valeur: ville_principale ? ville_principale.libelle : '—', ancre: 'profil'},
+                        ] %}
+                            <li>
+                                <a href="{{ path('app_admin_statistiques') }}#{{ ligne.ancre }}" class="-mx-2 flex items-center gap-3 rounded-charte px-2 py-1.5 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none">
+                                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-charte bg-encre/5">
+                                        {{ ux_icon(ligne.icone, {class: 'size-5', 'aria-hidden': 'true'}) }}
+                                    </span>
+                                    <span class="min-w-0">
+                                        <span class="block text-sm text-encre/80">{{ ligne.libelle }}</span>
+                                        <span class="block truncate font-semibold">{{ ligne.valeur }}</span>
+                                    </span>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endblock %}
+            {% endembed %}
+        </div>
     </section>
 
     <section aria-labelledby="tdb-synthese">
@@ -76,7 +108,6 @@
             {% embed 'admin/_synthese.html.twig' with {
                 module: constant('App\\Admin\\ModuleAdmin::Editions'),
                 titre_liste: edition ? 'Édition ' ~ edition.annee : 'Aucune édition en cours',
-                resume: editions ~ ' édition' ~ (editions > 1 ? 's' : '') ~ ' au total · ' ~ nombre_evenements ~ ' événement' ~ (nombre_evenements > 1 ? 's' : '') ~ ' au planning',
             } %}
                 {% block contenu %}
                     {% if edition is null %}
@@ -116,7 +147,6 @@
             {% embed 'admin/_synthese.html.twig' with {
                 module: constant('App\\Admin\\ModuleAdmin::Utilisateurs'),
                 titre_liste: 'Derniers inscrits',
-                resume: comptes ~ ' comptes (+' ~ comptes_semaine ~ ' cette semaine) · ' ~ comptes_non_confirmes ~ ' non confirmé' ~ (comptes_non_confirmes > 1 ? 's' : '') ~ ' · ' ~ sans_equipe ~ ' sans équipe',
             } %}
                 {% block contenu %}
                     <ul class="grid gap-1">
@@ -145,7 +175,6 @@
             {% embed 'admin/_synthese.html.twig' with {
                 module: constant('App\\Admin\\ModuleAdmin::Partenaires'),
                 titre_liste: 'Comptes partenaires',
-                resume: partenaires ~ ' partenaire' ~ (partenaires > 1 ? 's' : '') ~ ' · aucun twist programmé pour l\'instant',
             } %}
                 {% block contenu %}
                     <ul class="grid gap-1">
@@ -168,7 +197,6 @@
             {% embed 'admin/_synthese.html.twig' with {
                 module: constant('App\\Admin\\ModuleAdmin::Actus'),
                 titre_liste: 'Rédacteurs',
-                resume: admins ~ ' admin' ~ (admins > 1 ? 's' : '') ~ ' · ' ~ jury ~ ' membre' ~ (jury > 1 ? 's' : '') ~ ' du jury · aucune actu publiée pour l\'instant',
             } %}
                 {% block contenu %}
                     <ul class="grid gap-1">
@@ -190,8 +218,7 @@
 
             {% embed 'admin/_synthese.html.twig' with {
                 module: constant('App\\Admin\\ModuleAdmin::Jeux'),
-                titre_liste: 'Dernières équipes',
-                resume: equipes ~ ' équipe' ~ (equipes > 1 ? 's' : '') ~ ' · ' ~ equipes_qui_recrutent ~ ' recrute' ~ (equipes_qui_recrutent > 1 ? 'nt' : '') ~ ' encore · ' ~ documents ~ ' document' ~ (documents > 1 ? 's' : '') ~ ' déposé' ~ (documents > 1 ? 's' : ''),
+                titre_liste: 'Dernières équipes'
             } %}
                 {% block contenu %}
                     <ul class="grid gap-1">
