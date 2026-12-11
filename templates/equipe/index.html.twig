@@ -3,11 +3,6 @@
 {% block title %}Équipes de la game jam · Brain Twist Jam{% endblock %}
 {% block description %}Les équipes de la Brain Twist Jam, la game jam de Grenoble : trouve une équipe qui recrute ton profil dev, design ou marketing et envoie-lui une demande.{% endblock %}
 
-{% set chiffres = [
-    {valeur: statistiques.equipes, libelle: statistiques.equipes > 1 ? 'équipes' : 'équipe'},
-    {valeur: statistiques.recrutent, libelle: statistiques.recrutent > 1 ? 'recrutent' : 'recrute'},
-    {valeur: statistiques.places, libelle: statistiques.places > 1 ? 'places libres' : 'place libre'},
-] %}
 {% set profils = [{valeur: '', libelle: 'Tous', actif: 'has-checked:border-encre has-checked:bg-encre has-checked:text-papier'}]|merge(specialites|map(s => {
     valeur: s.value,
     libelle: s.libelle,
@@ -19,7 +14,7 @@
 {% block body %}
     <section aria-labelledby="equipes-titre" class="px-5 pt-10 pb-20 sm:px-8 sm:pt-14 sm:pb-28 lg:px-12" data-controller="filtres-equipes">
         <div class="mx-auto max-w-6xl">
-            <header class="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+            <header>
                 <div>
                     <h1 id="equipes-titre" class="text-[1.75rem] leading-[1.05] text-balance sm:text-4xl lg:text-5xl">Les équipes de la jam</h1>
                     <p class="mt-3 max-w-[54ch] text-lg text-pretty">
@@ -37,15 +32,6 @@
                         </a>
                     {% endif %}
                 </div>
-
-                <dl class="grid grid-cols-3 gap-px overflow-hidden rounded-charte border border-encre/15 bg-encre/15">
-                    {% for chiffre in chiffres %}
-                        <div class="flex flex-col-reverse bg-papier px-4 py-3 sm:px-6 sm:py-4">
-                            <dt class="text-sm font-semibold sm:text-base">{{ chiffre.libelle }}</dt>
-                            <dd class="font-titre text-3xl leading-none sm:text-4xl {{ loop.index == 2 ? 'text-violet' }}">{{ chiffre.valeur }}</dd>
-                        </div>
-                    {% endfor %}
-                </dl>
             </header>
 
             <form
@@ -125,7 +111,7 @@
                             {% endif %}
                         </p>
                         {% if filtre.estActif %}
-                            <twig:ui:bouton :href="path('app_equipes')" variante="secondaire" icone="lucide:x" class="mt-6" data-action="filtres-equipes#effacer">Effacer les filtres</twig:ui:bouton>
+                            <twig:ui:bouton :href="path('app_equipes')" variante="secondaire" class="mt-6" data-action="filtres-equipes#effacer">Effacer les filtres</twig:ui:bouton>
                         {% elseif not app.user.equipe %}
                             <twig:ui:bouton :href="path('app_profil_equipe')" icone="lucide:plus" class="mt-6">Créer mon équipe</twig:ui:bouton>
                         {% endif %}

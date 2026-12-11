@@ -54,23 +54,15 @@ class EquipeRepository extends ServiceEntityRepository
         return ['equipes' => $this->chargerAvecMembres(array_map('intval', $ids)), 'total' => $total];
     }
 
-    public function statistiques(?Equipe $exclue): array
+    public function trouverParSlugAvecMembres(string $slug): ?Equipe
     {
-        $requete = $this->requeteRecherche(new FiltreEquipes(), $exclue)
-            ->select('e.recrute', 'COUNT(u.id) AS membres');
-
-        $ligne = $this->getEntityManager()->getConnection()->executeQuery(
-            \sprintf('SELECT COUNT(*) AS equipes, COUNT(*) FILTER (WHERE recrute AND membres < :taille) AS recrutent, COALESCE(SUM(:taille - membres) FILTER (WHERE recrute AND membres < :taille), 0) AS places FROM (%s) resultats', $requete->getSQL()),
-            $requete->getParameters() + ['taille' => Equipe::TAILLE_MAX],
-            $requete->getParameterTypes(),
-        )->fetchAssociative();
-
-        return array_map('intval', $ligne ?: ['equipes' => 0, 'recrutent' => 0, 'places' => 0]);
-    }
-
-    public function trouverAvecMembres(int $id): ?Equipe
-    {
-        return $this->chargerAvecMembres([$id])[0] ?? null;
+        return $this->createQueryBuilder('e')
+            ->addSelect('m')
+            ->leftJoin('e.membres', 'm')
+            ->where('e.slug = :slug')
+            ->setParameter('slug', $slug)
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 
     private function requeteRecherche(FiltreEquipes $filtre, ?Equipe $exclue): QueryBuilder

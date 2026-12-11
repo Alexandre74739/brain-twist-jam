@@ -50,27 +50,26 @@ final class EquipeController extends AbstractController
             'total' => $resultat['total'],
             'pages' => max(1, (int) ceil($resultat['total'] / self::PAR_PAGE)),
             'specialites' => Specialite::cases(),
-            'statistiques' => $this->equipes->statistiques($utilisateur->getEquipe()),
             'demandees' => $this->idsEquipes($this->demandes->envoyeesPar($utilisateur)),
             'invitantes' => $this->idsEquipes($this->invitations->recuesPar($utilisateur)),
         ]);
     }
 
-    #[Route('/{id}', name: 'app_equipe_fiche', requirements: ['id' => Requirement::DIGITS], methods: ['GET'])]
-    public function fiche(int $id, #[CurrentUser] Utilisateur $utilisateur): Response
+    #[Route('/{slug}', name: 'app_equipe_fiche', requirements: ['slug' => Requirement::ASCII_SLUG], methods: ['GET'])]
+    public function fiche(string $slug, #[CurrentUser] Utilisateur $utilisateur): Response
     {
-        return $this->afficherFiche($this->equipe($id), $utilisateur);
+        return $this->afficherFiche($this->equipe($slug), $utilisateur);
     }
 
-    #[Route('/{id}/demande', name: 'app_equipe_demander', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
+    #[Route('/{slug}/demande', name: 'app_equipe_demander', requirements: ['slug' => Requirement::ASCII_SLUG], methods: ['POST'])]
     public function demander(
-        int $id,
+        string $slug,
         Request $request,
         #[CurrentUser] Utilisateur $utilisateur,
         GestionEquipe $gestionEquipe,
         RateLimiterFactoryInterface $demandeEquipeLimiter,
     ): Response {
-        $equipe = $this->equipe($id);
+        $equipe = $this->equipe($slug);
         $formulaire = $this->formulaireDemande($equipe);
         $formulaire->handleRequest($request);
 
@@ -122,13 +121,13 @@ final class EquipeController extends AbstractController
     private function formulaireDemande(Equipe $equipe): FormInterface
     {
         return $this->createForm(DemandeEquipeType::class, options: [
-            'action' => $this->generateUrl('app_equipe_demander', ['id' => $equipe->getId()]),
+            'action' => $this->generateUrl('app_equipe_demander', ['slug' => $equipe->getSlug()]),
         ]);
     }
 
-    private function equipe(int $id): Equipe
+    private function equipe(string $slug): Equipe
     {
-        return $this->equipes->trouverAvecMembres($id) ?? throw $this->createNotFoundException('Cette équipe n\'existe pas ou plus.');
+        return $this->equipes->trouverParSlugAvecMembres($slug) ?? throw $this->createNotFoundException('Cette équipe n\'existe pas ou plus.');
     }
 
     private function idsEquipes(array $sollicitations): array
@@ -138,6 +137,6 @@ final class EquipeController extends AbstractController
 
     private function retourFiche(Equipe $equipe): Response
     {
-        return $this->redirect($this->generateUrl('app_equipe_fiche', ['id' => $equipe->getId()]).'#rejoindre', Response::HTTP_SEE_OTHER);
+        return $this->redirect($this->generateUrl('app_equipe_fiche', ['slug' => $equipe->getSlug()]).'#rejoindre', Response::HTTP_SEE_OTHER);
     }
 }

@@ -72,7 +72,7 @@
                         </div>
                     </div>
                     {% if demande.message %}
-                        <p class="border-l-2 border-bleu-twist pl-3 text-pretty wrap-break-word whitespace-pre-line">{{ demande.message }}</p>
+                        <p class="rounded-charte border border-encre/15 bg-white px-3 py-2 text-pretty wrap-break-word whitespace-pre-line">{{ demande.message }}</p>
                     {% endif %}
                     <div class="grid grid-cols-2 gap-3">
                         <form method="post" action="{{ path('app_equipe_demande_accepter', {id: demande.id}) }}">

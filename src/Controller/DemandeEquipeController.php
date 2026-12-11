@@ -30,7 +30,7 @@ final class DemandeEquipeController extends AbstractController
         $this->addFlash('succes', \sprintf('Ta demande à l\'équipe %s est annulée.', $equipe->getNom()));
 
         if ('fiche' === $request->request->get('depuis')) {
-            return $this->redirect($this->generateUrl('app_equipe_fiche', ['id' => $equipe->getId()]).'#rejoindre', Response::HTTP_SEE_OTHER);
+            return $this->redirect($this->generateUrl('app_equipe_fiche', ['slug' => $equipe->getSlug()]).'#rejoindre', Response::HTTP_SEE_OTHER);
         }
 
         return $this->redirect($this->generateUrl('app_profil_equipe').'#demandes-envoyees', Response::HTTP_SEE_OTHER);

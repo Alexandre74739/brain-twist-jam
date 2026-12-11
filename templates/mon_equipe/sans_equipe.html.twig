@@ -54,7 +54,7 @@
                                     <li class="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
                                         <twig:equipe:logo :equipe="demande.equipe"/>
                                         <div class="min-w-0 grow">
-                                            <a href="{{ path('app_equipe_fiche', {id: demande.equipe.id}) }}" class="block truncate font-semibold hover:text-violet">{{ demande.equipe.nom }}</a>
+                                            <a href="{{ path('app_equipe_fiche', {slug: demande.equipe.slug}) }}" class="block truncate font-semibold hover:text-violet">{{ demande.equipe.nom }}</a>
                                             <p class="truncate text-sm text-encre/75">Envoyée le {{ demande.creeLe|format_date('medium', locale: 'fr', timezone: 'Europe/Paris') }}</p>
                                         </div>
                                         <form method="post" action="{{ path('app_equipe_demande_annuler', {id: demande.id}) }}">

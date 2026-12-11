@@ -41,13 +41,10 @@
             <p class="text-pretty">
                 Envoyée le {{ demande.creeLe|format_date('long', locale: 'fr', timezone: 'Europe/Paris') }}. Les membres de l'équipe vont l'accepter ou la refuser&nbsp;: tu le verras dans Mon équipe.
             </p>
-            {% if demande.message %}
-                <p class="mt-4 border-l-2 border-bleu-twist pl-3 text-pretty wrap-break-word whitespace-pre-line text-encre/80">{{ demande.message }}</p>
-            {% endif %}
             <form method="post" action="{{ path('app_equipe_demande_annuler', {id: demande.id}) }}" class="mt-5" data-controller="envoi" data-action="submit->envoi#patienter pageshow@window->envoi#reactiver">
                 <input type="hidden" name="_token" value="{{ csrf_token('annuler-demande') }}">
                 <input type="hidden" name="depuis" value="fiche">
-                <twig:ui:bouton type="submit" variante="secondaire" icone="lucide:x" class="w-full">Annuler ma demande</twig:ui:bouton>
+                <twig:ui:bouton type="submit" variante="secondaire" class="w-full">Annuler ma demande</twig:ui:bouton>
             </form>
 
         {% elseif etat == 'ne_recrute_pas' %}
