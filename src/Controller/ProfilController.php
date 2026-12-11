@@ -58,12 +58,6 @@ final class ProfilController extends AbstractController
         return $this->redirectToRoute('app_profil', status: Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/profil/jeu', name: 'app_profil_jeu', methods: ['GET'])]
-    public function jeu(): Response
-    {
-        throw $this->createNotFoundException();
-    }
-
     private function createFormulairePhoto(): FormInterface
     {
         return $this->createForm(PhotoProfilType::class, options: [
