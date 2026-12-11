@@ -2,6 +2,11 @@ security:
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
 
+    role_hierarchy:
+        ROLE_ADMIN: [ROLE_PARTENAIRE, ROLE_JURY]
+        ROLE_PARTENAIRE: [ROLE_USER]
+        ROLE_JURY: [ROLE_USER]
+
     providers:
         utilisateurs:
             entity:

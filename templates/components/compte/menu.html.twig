@@ -40,6 +40,9 @@
 
         <ul class="border-t border-encre/15 p-2">
             <li><twig:compte:lien_menu route="app_parametres" icone="lucide:settings">Paramètres</twig:compte:lien_menu></li>
+            {% if is_granted('ROLE_ADMIN') %}
+                <li><twig:compte:lien_menu route="app_admin" icone="lucide:shield">Administration</twig:compte:lien_menu></li>
+            {% endif %}
         </ul>
 
         <form method="post" action="{{ path('_logout_main') }}" class="border-t border-encre/15 p-2">

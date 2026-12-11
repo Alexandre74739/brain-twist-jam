@@ -1,0 +1,18 @@
+<nav aria-label="Sections de l'administration" class="lg:sticky lg:top-32 lg:self-start">
+    <ul class="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
+        {% for lien in [
+            {route: 'app_admin', libelle: 'Tableau de bord', icone: 'lucide:layout-dashboard'},
+        ] %}
+            <li>
+                <a
+                    href="{{ path(lien.route) }}"
+                    class="flex items-center gap-3 rounded-charte px-3 py-3 font-semibold whitespace-nowrap transition-colors hover:bg-bleu-twist/10 aria-[current=page]:bg-bleu-twist/10 lg:py-2.5"
+                    {% if app.current_route == lien.route %}aria-current="page"{% endif %}
+                >
+                    {{ ux_icon(lien.icone, {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
+                    {{ lien.libelle }}
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+</nav>

@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Equipe\AppartientAEquipe;
 use App\Repository\UtilisateurRepository;
+use App\Security\Role;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -130,6 +131,27 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
         return $this;
     }
 
+    public function aLeRole(Role $role): bool
+    {
+        return \in_array($role->value, $this->roles, true);
+    }
+
+    public function ajouterRole(Role $role): static
+    {
+        if (!$this->aLeRole($role)) {
+            $this->roles[] = $role->value;
+        }
+
+        return $this;
+    }
+
+    public function retirerRole(Role $role): static
+    {
+        $this->roles = array_values(array_diff($this->roles, [$role->value]));
+
+        return $this;
+    }
+
     public function getPassword(): ?string
     {
         return $this->password;
@@ -222,7 +244,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
 
     public function getInitiales(): string
     {
-        return mb_strtoupper(mb_substr((string) $this->prenom, 0, 1).mb_substr((string) $this->nom, 0, 1));
+        return mb_strtoupper(mb_substr((string) $this->prenom, 0, 1) . mb_substr((string) $this->nom, 0, 1));
     }
 
     public function getDateNaissance(): ?\DateTimeImmutable
@@ -308,8 +330,8 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
     public function __serialize(): array
     {
         $donnees = (array) $this;
-        $donnees["\0".self::class."\0password"] = hash('crc32c', (string) $this->password);
-        unset($donnees["\0".self::class."\0equipe"]);
+        $donnees["\0" . self::class . "\0password"] = hash('crc32c', (string) $this->password);
+        unset($donnees["\0" . self::class . "\0equipe"]);
 
         return $donnees;
     }

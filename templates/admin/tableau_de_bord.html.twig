@@ -1,0 +1,23 @@
+{% extends 'admin/page.html.twig' %}
+
+{% block titre_page %}Tableau de bord{% endblock %}
+
+{% block contenu %}
+    <ul class="grid gap-4 sm:grid-cols-3">
+        {% for chiffre in [
+            {valeur: comptes, libelle: 'Comptes', icone: 'lucide:user-round'},
+            {valeur: comptes_non_confirmes, libelle: 'Comptes non confirmés', icone: 'lucide:mail-warning'},
+            {valeur: equipes, libelle: 'Équipes', icone: 'lucide:users'},
+        ] %}
+            <li class="flex items-center gap-4 rounded-charte border border-encre/15 bg-white p-6">
+                <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-charte bg-bleu-twist text-encre">
+                    {{ ux_icon(chiffre.icone, {class: 'size-6', 'aria-hidden': 'true'}) }}
+                </span>
+                <span class="min-w-0">
+                    <span class="block font-titre text-3xl uppercase">{{ chiffre.valeur|format_number(locale: 'fr') }}</span>
+                    <span class="block text-encre/80">{{ chiffre.libelle }}</span>
+                </span>
+            </li>
+        {% endfor %}
+    </ul>
+{% endblock %}
