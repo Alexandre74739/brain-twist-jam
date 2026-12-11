@@ -3,15 +3,22 @@
 {% block title %}{% block titre_page %}{% endblock %} · Admin · Brain Twist Jam{% endblock %}
 
 {% block body %}
-    <section aria-labelledby="admin-titre" class="px-5 pt-10 pb-20 sm:px-8 sm:pt-14 sm:pb-28 lg:px-12">
+    <section aria-labelledby="admin-titre" class="px-5 pt-6 pb-20 sm:px-8 sm:pt-10 sm:pb-28 lg:px-12">
         <div class="mx-auto max-w-6xl">
-            <p class="font-titre text-sm text-violet uppercase">Administration</p>
-            <h1 id="admin-titre" class="mt-1 text-[1.75rem] leading-[1.05] text-balance sm:text-4xl">{{ block('titre_page') }}</h1>
+            {% block retour %}{% endblock %}
+
+            <header class="relative overflow-hidden rounded-charte bg-violet px-6 py-10 text-papier sm:px-12 sm:py-14">
+                <twig:logo:spirale class="pointer-events-none absolute -top-16 -right-16 hidden size-96 lg:block"/>
+                <div class="relative max-w-[65ch]">
+                    <h1 id="admin-titre" class="font-titre text-2xl leading-tight text-balance uppercase sm:text-4xl">{{ block('titre_page') }}</h1>
+                    <p class="mt-4 text-lg text-pretty">{% block description %}{% endblock %}</p>
+                </div>
+            </header>
 
             <div class="mt-10 grid gap-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-12">
                 {{ include('admin/_navigation.html.twig') }}
 
-                <div class="grid content-start gap-8">
+                <div class="grid min-w-0 content-start gap-8">
                     {% block contenu %}{% endblock %}
                 </div>
             </div>

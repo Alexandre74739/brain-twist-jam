@@ -1,18 +1,67 @@
-<nav aria-label="Sections de l'administration" class="lg:sticky lg:top-32 lg:self-start">
-    <ul class="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
-        {% for lien in [
-            {route: 'app_admin', libelle: 'Tableau de bord', icone: 'lucide:layout-dashboard'},
-        ] %}
+<div data-controller="tiroir" data-action="keydown@window->tiroir#fermerAvecEchap" class="lg:sticky lg:top-32 lg:self-start">
+    <twig:ui:bouton
+        variante="secondaire"
+        icone="lucide:panel-left-open"
+        class="w-full sm:w-auto lg:hidden"
+        aria-controls="admin-menu"
+        aria-expanded="false"
+        data-tiroir-target="bouton"
+        data-action="tiroir#ouvrir"
+    >
+        Sections de l'administration
+    </twig:ui:bouton>
+
+    <div
+        class="fixed inset-0 z-[65] bg-encre/50 opacity-0 transition-opacity duration-300 pointer-events-none data-[ouvert=true]:pointer-events-auto data-[ouvert=true]:opacity-100 motion-reduce:transition-none lg:hidden"
+        data-tiroir-target="voile"
+        data-action="click->tiroir#fermer"
+        aria-hidden="true"
+    ></div>
+
+    <nav
+        id="admin-menu"
+        aria-label="Sections de l'administration"
+        class="fixed inset-y-0 left-0 z-[70] flex w-[min(20rem,85vw)] -translate-x-full flex-col overflow-y-auto border-r border-encre/15 bg-papier transition-transform duration-300 ease-out data-[ouvert=true]:translate-x-0 motion-reduce:transition-none lg:static lg:z-auto lg:w-auto lg:translate-x-0 lg:overflow-visible lg:border-0 lg:bg-transparent lg:transition-none"
+        data-tiroir-target="panneau"
+    >
+        <div class="flex h-18 shrink-0 items-center justify-between gap-3 border-b border-encre/15 px-5 sm:h-24 lg:hidden">
+            <p class="font-titre text-xl uppercase">Administration</p>
+            <button
+                type="button"
+                class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-charte transition-colors hover:text-violet"
+                data-tiroir-target="croix"
+                data-action="tiroir#fermer"
+            >
+                <span class="sr-only">Fermer le menu</span>
+                {{ ux_icon('lucide:x', {class: 'size-6', 'aria-hidden': 'true'}) }}
+            </button>
+        </div>
+
+        <ul class="flex flex-col gap-1 p-3 lg:p-0">
             <li>
                 <a
-                    href="{{ path(lien.route) }}"
+                    href="{{ path('app_admin') }}"
                     class="flex items-center gap-3 rounded-charte px-3 py-3 font-semibold whitespace-nowrap transition-colors hover:bg-bleu-twist/10 aria-[current=page]:bg-bleu-twist/10 lg:py-2.5"
-                    {% if app.current_route == lien.route %}aria-current="page"{% endif %}
+                    {% if app.current_route == 'app_admin' %}aria-current="page"{% endif %}
+                    data-action="tiroir#fermer"
                 >
-                    {{ ux_icon(lien.icone, {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
-                    {{ lien.libelle }}
+                    {{ ux_icon('lucide:layout-dashboard', {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
+                    Tableau de bord
                 </a>
             </li>
-        {% endfor %}
-    </ul>
-</nav>
+            {% for module in enum_cases('App\\Admin\\ModuleAdmin') %}
+                <li>
+                    <a
+                        href="{{ module.route ? path(module.route) : '#' }}"
+                        class="flex items-center gap-3 rounded-charte px-3 py-3 font-semibold whitespace-nowrap transition-colors hover:bg-bleu-twist/10 aria-[current=page]:bg-bleu-twist/10 lg:py-2.5"
+                        {% if module.estActif(app.current_route) %}aria-current="page"{% endif %}
+                        data-action="tiroir#fermer"
+                    >
+                        {{ ux_icon(module.icone, {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
+                        {{ module.libelle }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </nav>
+</div>
