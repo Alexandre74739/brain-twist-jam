@@ -1,0 +1,6 @@
+{% props badge %}
+
+<span {{ attributes.defaults({class: 'inline-flex items-center gap-2 rounded-badge bg-violet px-3 py-1 text-sm font-semibold text-papier'}) }}>
+    {{ ux_icon(badge.icone, {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
+    {{ badge.libelle }}
+</span>

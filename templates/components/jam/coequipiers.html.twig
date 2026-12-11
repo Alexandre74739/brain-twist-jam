@@ -1,0 +1,11 @@
+{% props utilisateurs %}
+
+{% if utilisateurs is not empty %}
+    <ul {{ attributes.defaults({class: 'flex -space-x-2'}) }} aria-label="Coéquipiers : {{ utilisateurs|map(u => u.pseudo)|join(', ') }}">
+        {% for utilisateur in utilisateurs %}
+            <li title="{{ utilisateur.pseudo }}">
+                <twig:ui:avatar :utilisateur="utilisateur" taille="sm" class="ring-2 ring-white"/>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}

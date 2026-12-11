@@ -1,0 +1,44 @@
+{% props participation %}
+
+{% set equipe = participation.equipeEdition %}
+{% set edition = equipe.edition %}
+
+<article aria-labelledby="jam-{{ edition.annee }}" {{ attributes.defaults({class: 'rounded-charte border border-encre/15 p-5 sm:p-6'}) }}>
+    <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0">
+            <h3 id="jam-{{ edition.annee }}" class="text-xl leading-tight">Édition {{ edition.annee }}</h3>
+            {% if edition.theme %}
+                <p class="mt-1 text-encre/80">Thème : {{ edition.theme }}</p>
+            {% endif %}
+        </div>
+        {% if equipe.classement %}
+            <p class="inline-flex items-center gap-2 rounded-badge bg-bleu-twist px-3 py-1 font-titre uppercase text-encre">
+                {{ ux_icon('lucide:trophy', {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
+                {{ equipe.classement }}{{ equipe.classement == 1 ? 're' : 'e' }} place
+            </p>
+        {% endif %}
+    </div>
+
+    <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <p>
+            <span class="font-semibold">{{ equipe.nom }}</span>
+            <span class="text-encre/80"> · {{ participation.estChef ? 'Chef d\'équipe' : 'Membre' }}</span>
+        </p>
+        <twig:jam:coequipiers :utilisateurs="participation.coequipiers"/>
+    </div>
+
+    {% if equipe.badges is not empty %}
+        <ul class="mt-4 flex flex-wrap gap-2" aria-label="Badges obtenus">
+            {% for badge in equipe.badges %}
+                <li><twig:jam:badge :badge="badge"/></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if equipe.lienItch %}
+        <a href="{{ equipe.lienItch }}" class="mt-4 inline-flex items-center gap-2 font-semibold text-violet underline-offset-4 hover:underline" target="_blank" rel="noopener">
+            {{ ux_icon('lucide:gamepad-2', {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
+            Jouer au jeu sur itch.io
+        </a>
+    {% endif %}
+</article>
