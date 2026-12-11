@@ -1,0 +1,40 @@
+{% set equipe = app.user.equipe %}
+{% set lancee = date() >= lancement %}
+{% set jour = lancement|date('j') == 1 ? '1er' : lancement|date('j') %}
+
+{% embed 'parametres/sections/section.html.twig' with {
+    id: 'edition-en-cours',
+    titre: 'Brain Twist Jam ' ~ lancement|date('Y'),
+    icone: lancee ? 'lucide:rocket' : 'lucide:hourglass',
+    description: lancee
+        ? 'La jam a démarré le ' ~ jour ~ ' ' ~ lancement|format_date(pattern: 'MMMM y', locale: 'fr') ~ '. Elle rejoindra ton historique à la fin.'
+        : 'Lancement le ' ~ jour ~ ' ' ~ lancement|format_datetime(pattern: "MMMM y 'à' H'h'mm", locale: 'fr') ~ '.',
+} %}
+    {% block contenu %}
+        {% if equipe %}
+            <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-center gap-4">
+                    <twig:equipe:logo :equipe="equipe"/>
+                    <div class="min-w-0">
+                        <p class="truncate font-titre text-xl uppercase">{{ equipe.nom }}</p>
+                        <p class="text-encre/80">{{ equipe.chef is same as(app.user) ? 'Chef d\'équipe' : 'Membre' }} · {{ equipe.membres|length }}/{{ constant('App\\Entity\\Equipe::TAILLE_MAX') }}</p>
+                    </div>
+                </div>
+                <twig:jam:coequipiers :utilisateurs="equipe.membres|filter(m => m is not same as(app.user))"/>
+            </div>
+            <p class="mt-5 border-t border-encre/15 pt-5">
+                {% if equipe.lienItch %}
+                    <a href="{{ equipe.lienItch }}" class="inline-flex items-center gap-2 font-semibold text-violet underline-offset-4 hover:underline" target="_blank" rel="noopener">
+                        {{ ux_icon('lucide:gamepad-2', {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
+                        Voir notre page itch.io
+                    </a>
+                {% else %}
+                    <span class="text-encre/80">Pas encore de page itch.io pour votre jeu.</span>
+                {% endif %}
+            </p>
+        {% else %}
+            <p class="text-pretty">Tu n'as pas encore d'équipe pour cette édition. Seul ou à quatre, c'est le moment de t'organiser.</p>
+            <twig:ui:bouton :href="path('app_profil_equipe')" icone="lucide:users" class="mt-5">Mon équipe</twig:ui:bouton>
+        {% endif %}
+    {% endblock %}
+{% endembed %}

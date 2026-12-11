@@ -1,0 +1,18 @@
+{% embed 'parametres/sections/section.html.twig' with {
+    id: 'historique',
+    titre: 'Éditions passées',
+    icone: 'lucide:history',
+    description: historique is empty ? null : historique|length ~ ' participation' ~ (historique|length > 1 ? 's' : ''),
+} %}
+    {% block contenu %}
+        {% if historique is empty %}
+            <p class="text-pretty text-encre/80">Rien pour l'instant. Ta première jam apparaîtra ici une fois terminée.</p>
+        {% else %}
+            <ol class="grid gap-5">
+                {% for participation in historique %}
+                    <li><twig:jam:participation :participation="participation"/></li>
+                {% endfor %}
+            </ol>
+        {% endif %}
+    {% endblock %}
+{% endembed %}
