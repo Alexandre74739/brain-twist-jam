@@ -4,7 +4,9 @@ namespace App\Profil;
 
 use App\Entity\Utilisateur;
 use App\Repository\EquipeRepository;
+use App\Repository\StatistiqueQuotidienneRepository;
 use App\Repository\StatistiqueSuppressionRepository;
+use App\Statistiques\Indicateur;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
@@ -15,6 +17,7 @@ final readonly class GestionCompte
         private UserPasswordHasherInterface $passwordHasher,
         private StatistiqueSuppressionRepository $statistiques,
         private EquipeRepository $equipes,
+        private StatistiqueQuotidienneRepository $statistiquesQuotidiennes,
     ) {}
 
     public function enregistrer(): void
@@ -49,6 +52,10 @@ final readonly class GestionCompte
             $this->entityManager->remove($utilisateur);
             $this->entityManager->flush();
             $this->statistiques->compter($motif);
+
+            if (MotifSuppression::Demande === $motif) {
+                $this->statistiquesQuotidiennes->compter(Indicateur::Desinscriptions);
+            }
         });
     }
 }
