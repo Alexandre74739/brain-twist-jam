@@ -15,8 +15,6 @@ use Twig\Environment;
 final readonly class PublicationDiscussion
 {
     private const string API = 'https://rest.ably.io';
-    private const string CLIENT_SERVEUR = 'serveur';
-    private const string CACHE_JETON = 'ably_jeton_serveur';
     private const int DUREE_JETON = 3_600_000;
     private const int MARGE_JETON = 600;
 
@@ -45,13 +43,13 @@ final readonly class PublicationDiscussion
             return;
         }
 
-        $auteurId = $message->getAuteur()?->getId();
-
         $this->diffuser(self::canal($message->getEquipe()), 'message', [
             'id' => $message->getId(),
-            'auteur' => $auteurId,
-            'moi' => $this->rendre($message, $auteurId),
-            'autre' => $this->rendre($message, 0),
+            'auteur' => $message->getAuteur()?->getId(),
+            'html' => trim($this->twig->render('mon_equipe/_messages.html.twig', [
+                'messages' => [$message],
+                'lecteur_id' => 0,
+            ])),
         ]);
     }
 
@@ -63,15 +61,13 @@ final readonly class PublicationDiscussion
 
         try {
             $statut = $this->httpClient->request('POST', self::API.'/channels/'.rawurlencode($canal).'/messages', [
-                'auth_bearer' => base64_encode($this->jetonServeur()),
-                'timeout' => 3,
+                'auth_basic' => $this->cleApi,
+                'timeout' => 2,
+                'max_duration' => 2,
                 'json' => ['name' => $nom, 'data' => $donnees],
             ])->getStatusCode();
 
             if ($statut >= 300) {
-                if (401 === $statut) {
-                    $this->cache->delete(self::CACHE_JETON);
-                }
                 $this->logger->warning('Publication Ably refusée : statut {statut}', ['statut' => $statut]);
             }
         } catch (ExceptionInterface|\UnexpectedValueException $erreur) {
@@ -109,22 +105,5 @@ final readonly class PublicationDiscussion
         }
 
         return $donnees;
-    }
-
-    private function jetonServeur(): string
-    {
-        return $this->cache->get(self::CACHE_JETON, function (ItemInterface $item): string {
-            $item->expiresAfter(intdiv(self::DUREE_JETON, 1000) - self::MARGE_JETON);
-
-            return $this->jeton(self::CLIENT_SERVEUR, ['equipe:*' => ['publish']], self::DUREE_JETON)['token'];
-        });
-    }
-
-    private function rendre(MessageEquipe $message, ?int $lecteurId): string
-    {
-        return trim($this->twig->render('mon_equipe/_messages.html.twig', [
-            'messages' => [$message],
-            'lecteur_id' => $lecteurId,
-        ]));
     }
 }

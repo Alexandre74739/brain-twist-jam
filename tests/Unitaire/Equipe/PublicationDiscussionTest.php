@@ -30,77 +30,49 @@ final class PublicationDiscussionTest extends TestCase
         self::assertSame(0, $client->getRequestsCount());
     }
 
-    public function testPublieSurLeCanalDeLEquipeAvecUnJetonServeur(): void
+    public function testPublieUneSeuleFoisLeMessageSurLeCanalDeLEquipe(): void
     {
         $requetes = [];
         $client = new MockHttpClient(static function (string $methode, string $url, array $options) use (&$requetes) {
             $requetes[] = [$methode, $url, $options];
 
-            return 1 === \count($requetes)
-                ? new JsonMockResponse(['token' => 'jeton-serveur', 'capability' => '{}'])
-                : new MockResponse('{}', ['http_code' => 201]);
+            return new MockResponse('{}', ['http_code' => 201]);
         });
 
         $this->publication($client)->publier($this->message(equipeId: 7, auteurId: 3));
 
-        self::assertCount(2, $requetes);
+        self::assertCount(1, $requetes);
 
         [$methode, $url, $options] = $requetes[0];
         self::assertSame('POST', $methode);
-        self::assertSame('https://rest.ably.io/keys/appli.cle/requestToken', $url);
-        $demande = json_decode($options['body'], true);
-        self::assertSame('serveur', $demande['clientId']);
-        self::assertSame(['equipe:*' => ['publish']], json_decode($demande['capability'], true));
-
-        [$methode, $url, $options] = $requetes[1];
         self::assertSame('https://rest.ably.io/channels/equipe%3A7/messages', $url);
-        self::assertContains('Authorization: Bearer '.base64_encode('jeton-serveur'), $options['headers']);
+        self::assertContains('Authorization: Basic '.base64_encode(self::CLE), $options['headers']);
         $publication = json_decode($options['body'], true);
         self::assertSame('message', $publication['name']);
         self::assertSame(3, $publication['data']['auteur']);
-        self::assertSame('moi:3', $publication['data']['moi']);
-        self::assertSame('moi:0', $publication['data']['autre']);
+        self::assertSame('moi:0', $publication['data']['html']);
+        self::assertArrayNotHasKey('moi', $publication['data']);
+        self::assertArrayNotHasKey('autre', $publication['data']);
     }
 
-    public function testLeJetonServeurEstReutiliseEntreDeuxPublications(): void
+    public function testChaqueDiffusionNeFaitQuUneRequete(): void
     {
-        $demandesDeJeton = 0;
-        $client = new MockHttpClient(static function (string $methode, string $url) use (&$demandesDeJeton) {
-            if (str_ends_with($url, '/requestToken')) {
-                ++$demandesDeJeton;
-
-                return new JsonMockResponse(['token' => 'jeton-serveur']);
-            }
-
-            return new MockResponse('{}', ['http_code' => 201]);
-        });
+        $client = new MockHttpClient(static fn () => new MockResponse('{}', ['http_code' => 201]));
 
         $publication = $this->publication($client);
         $publication->diffuser('equipe:1', 'actualisation', ['zones' => ['membres']]);
         $publication->diffuser('equipe:2', 'actualisation', ['zones' => ['documents']]);
 
-        self::assertSame(1, $demandesDeJeton);
-        self::assertSame(3, $client->getRequestsCount());
+        self::assertSame(2, $client->getRequestsCount());
     }
 
-    public function testUnJetonServeurRefuseEstOublie(): void
+    public function testUnRefusDAblyNeBloquePasLEnvoi(): void
     {
-        $demandesDeJeton = 0;
-        $client = new MockHttpClient(static function (string $methode, string $url) use (&$demandesDeJeton) {
-            if (str_ends_with($url, '/requestToken')) {
-                ++$demandesDeJeton;
+        $client = new MockHttpClient(new MockResponse('{}', ['http_code' => 401]));
 
-                return new JsonMockResponse(['token' => 'jeton-'.$demandesDeJeton]);
-            }
+        $this->publication($client)->diffuser('equipe:1', 'actualisation', []);
 
-            return new MockResponse('{}', ['http_code' => 1 === $demandesDeJeton ? 401 : 201]);
-        });
-
-        $publication = $this->publication($client);
-        $publication->diffuser('equipe:1', 'actualisation', []);
-        $publication->diffuser('equipe:1', 'actualisation', []);
-
-        self::assertSame(2, $demandesDeJeton);
+        self::assertSame(1, $client->getRequestsCount());
     }
 
     public function testLeJetonDAbonnementEstRestreintEtMisEnCache(): void
