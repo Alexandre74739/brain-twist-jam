@@ -1,0 +1,60 @@
+{% extends 'admin/page.html.twig' %}
+
+{% block titre_page %}Édition {{ edition.annee }}{% endblock %}
+
+{% block retour %}
+    <a href="{{ path('app_admin_editions') }}" class="mb-4 inline-flex items-center gap-2 py-1 font-semibold underline-offset-4 hover:text-violet hover:underline">
+        {{ ux_icon('lucide:arrow-left', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+        Toutes les éditions
+    </a>
+{% endblock %}
+
+{% block description %}{{ edition.enCours ? 'Édition en cours : son planning est visible des participants.' : 'Édition en préparation : invisible des participants pour l\'instant.' }}{% endblock %}
+
+{% block contenu %}
+    <div class="grid gap-8 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
+        <section aria-labelledby="edition-planning" class="min-w-0">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h2 id="edition-planning" class="text-2xl leading-tight">Planning</h2>
+                    <p class="mt-1 text-encre/80">{{ evenements|length }} événement{{ evenements|length > 1 ? 's' : '' }}, du plus proche au plus lointain.</p>
+                </div>
+                <twig:ui:bouton :href="path('app_admin_evenement_nouveau', {annee: edition.annee})" icone="lucide:plus" taille="sm">Ajouter un événement</twig:ui:bouton>
+            </div>
+
+            {% if evenements is empty %}
+                <div class="mt-6 flex flex-col items-center rounded-charte border border-encre/15 bg-white px-6 py-12 text-center">
+                    <span class="inline-flex size-14 items-center justify-center rounded-charte bg-bleu-twist">
+                        {{ ux_icon('lucide:calendar-plus', {class: 'size-7', 'aria-hidden': 'true'}) }}
+                    </span>
+                    <p class="mt-4 font-titre text-xl uppercase">Planning vide</p>
+                    <p class="mt-1 max-w-sm text-pretty text-encre/80">Ajoute le lancement, les ateliers, la date limite de rendu… Ils apparaîtront dans le calendrier des participants.</p>
+                </div>
+            {% else %}
+                <ul class="mt-6 grid gap-3">
+                    {% for evenement in evenements %}
+                        <li>{{ include('admin/edition/_evenement.html.twig') }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+
+        <section aria-labelledby="edition-theme" class="overflow-hidden rounded-charte border border-encre/15 bg-white xl:sticky xl:top-32">
+            <div class="relative overflow-hidden px-6 py-5 {{ edition.enCours ? 'bg-violet text-papier' : 'bg-encre text-papier' }}">
+                <twig:logo:spirale class="pointer-events-none absolute -top-12 -right-12 size-36"/>
+                <h2 id="edition-theme" class="relative font-titre text-xl uppercase">Thème</h2>
+                <p class="relative mt-1 truncate text-lg font-semibold">{{ edition.theme ?? 'À choisir' }}</p>
+            </div>
+            <div class="p-6">
+                {{ include('admin/edition/_statut_theme.html.twig') }}
+
+                {{ form_start(formulaire, {attr: {novalidate: 'novalidate', class: 'mt-6 grid gap-5'}}) }}
+                    {{ form_errors(formulaire) }}
+                    {{ form_row(formulaire.theme) }}
+                    {{ form_row(formulaire.themeReveleLe) }}
+                    <twig:ui:bouton type="submit" icone="lucide:check" class="w-full">Enregistrer</twig:ui:bouton>
+                {{ form_end(formulaire) }}
+            </div>
+        </section>
+    </div>
+{% endblock %}

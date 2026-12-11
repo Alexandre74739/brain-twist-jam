@@ -1,0 +1,47 @@
+{% set actions = actions ?? true %}
+{% set meme_jour = evenement.finLe and evenement.finLe|format_date(pattern: 'yyyy-MM-dd') == evenement.debutLe|format_date(pattern: 'yyyy-MM-dd') %}
+
+<article class="flex gap-4 rounded-charte border border-encre/15 bg-white p-4 sm:gap-5 sm:p-5">
+    <div class="flex w-16 shrink-0 flex-col items-center justify-center self-start rounded-charte bg-violet px-2 py-3 text-papier sm:w-18">
+        <span class="font-titre text-xs uppercase">{{ evenement.debutLe|format_date(pattern: 'EEE', locale: 'fr')|trim('.') }}</span>
+        <span class="font-titre text-3xl leading-none">{{ evenement.debutLe|format_date(pattern: 'd', locale: 'fr') }}</span>
+        <span class="font-titre text-xs uppercase">{{ evenement.debutLe|format_date(pattern: 'MMM', locale: 'fr')|trim('.') }}</span>
+    </div>
+
+    <div class="min-w-0 grow">
+        <h3 class="font-titre text-lg leading-tight uppercase wrap-break-word">{{ evenement.titre }}</h3>
+        <p class="mt-1.5 inline-flex flex-wrap items-center gap-x-1.5 font-semibold">
+            {{ ux_icon('lucide:clock', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+            {{ evenement.debutLe|format_time(pattern: 'HH:mm', locale: 'fr') }}
+            {% if evenement.finLe %}
+                <span aria-hidden="true">→</span><span class="sr-only">jusqu'à</span>
+                {{ meme_jour ? evenement.finLe|format_time(pattern: 'HH:mm', locale: 'fr') : evenement.finLe|format_datetime(pattern: "EEE d MMM, HH:mm", locale: 'fr') }}
+            {% endif %}
+        </p>
+        {% if evenement.description %}
+            <p class="mt-2 line-clamp-3 text-pretty text-encre/80">{{ evenement.description }}</p>
+        {% endif %}
+    </div>
+
+    {% if actions %}
+    <div class="flex shrink-0 flex-col gap-1 sm:flex-row">
+        <a href="{{ path('app_admin_evenement', {annee: evenement.edition.annee, id: evenement.id}) }}" class="inline-flex size-10 items-center justify-center rounded-charte transition-colors hover:bg-bleu-twist/10" title="Modifier">
+            {{ ux_icon('lucide:pencil', {class: 'size-5', 'aria-hidden': 'true'}) }}
+            <span class="sr-only">Modifier « {{ evenement.titre }} »</span>
+        </a>
+        <form
+            method="post"
+            action="{{ path('app_admin_evenement_supprimer', {annee: evenement.edition.annee, id: evenement.id}) }}"
+            data-controller="confirmation"
+            data-confirmation-message-value="Supprimer l'événement « {{ evenement.titre }} » ?"
+            data-action="submit->confirmation#confirmer"
+        >
+            <input type="hidden" name="_token" value="{{ csrf_token('supprimer-evenement') }}">
+            <button type="submit" class="inline-flex size-10 cursor-pointer items-center justify-center rounded-charte transition-colors hover:bg-rose/10 hover:text-rose" title="Supprimer">
+                {{ ux_icon('lucide:trash-2', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                <span class="sr-only">Supprimer « {{ evenement.titre }} »</span>
+            </button>
+        </form>
+    </div>
+    {% endif %}
+</article>

@@ -1,0 +1,88 @@
+{% extends 'admin/page.html.twig' %}
+
+{% block titre_page %}{{ evenement.id ? 'Modifier l\'événement' : 'Nouvel événement' }}{% endblock %}
+
+{% block retour %}
+    <a href="{{ path('app_admin_edition', {annee: edition.annee}) }}" class="mb-4 inline-flex items-center gap-2 py-1 font-semibold underline-offset-4 hover:text-violet hover:underline">
+        {{ ux_icon('lucide:arrow-left', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+        Édition {{ edition.annee }}
+    </a>
+{% endblock %}
+
+{% block description %}Une case du calendrier des participants. Heures de Paris.{% endblock %}
+
+{% block contenu %}
+    <div class="grid gap-8 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
+        <section aria-labelledby="evenement-formulaire" class="min-w-0 rounded-charte border border-encre/15 bg-white">
+            <div class="flex items-center justify-between gap-4 border-b border-encre/15 px-6 py-4 sm:px-8">
+                <h2 id="evenement-formulaire" class="text-xl leading-tight">Planning {{ edition.annee }}</h2>
+                {% if evenement.id %}
+                    <form
+                        method="post"
+                        action="{{ path('app_admin_evenement_supprimer', {annee: edition.annee, id: evenement.id}) }}"
+                        data-controller="confirmation"
+                        data-confirmation-message-value="Supprimer cet événement du planning ?"
+                        data-action="submit->confirmation#confirmer"
+                    >
+                        <input type="hidden" name="_token" value="{{ csrf_token('supprimer-evenement') }}">
+                        <button type="submit" class="inline-flex size-10 cursor-pointer items-center justify-center rounded-charte transition-colors hover:bg-rose/10 hover:text-rose" title="Supprimer l'événement">
+                            {{ ux_icon('lucide:trash-2', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                            <span class="sr-only">Supprimer l'événement</span>
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+
+            {{ form_start(formulaire, {attr: {novalidate: 'novalidate', class: 'grid gap-8 p-6 sm:p-8'}}) }}
+                {{ form_errors(formulaire) }}
+
+                {{ form_row(formulaire.titre) }}
+
+                <fieldset class="grid gap-5">
+                    <legend class="mb-4 inline-flex items-center gap-2 font-titre text-sm text-violet uppercase">
+                        {{ ux_icon('lucide:clock', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+                        Quand
+                    </legend>
+                    {{ form_row(formulaire.debutLe) }}
+                    {{ form_row(formulaire.finLe) }}
+                </fieldset>
+
+                {{ form_row(formulaire.description) }}
+
+                <div class="flex flex-col-reverse gap-3 border-t border-encre/15 pt-6 sm:flex-row sm:justify-end">
+                    <twig:ui:bouton :href="path('app_admin_edition', {annee: edition.annee})" variante="secondaire">Annuler</twig:ui:bouton>
+                    <twig:ui:bouton type="submit" icone="lucide:check">Enregistrer</twig:ui:bouton>
+                </div>
+            {{ form_end(formulaire) }}
+        </section>
+
+        <aside class="min-w-0 xl:sticky xl:top-32">
+            {% if evenement.id %}
+                {% if evenement.titre and evenement.debutLe %}
+                    <section aria-labelledby="evenement-apercu" class="grid gap-3">
+                        <h2 id="evenement-apercu" class="font-titre text-sm text-violet uppercase">Aperçu</h2>
+                        {{ include('admin/edition/_evenement.html.twig', {actions: false}) }}
+                    </section>
+                {% endif %}
+            {% else %}
+                <section aria-labelledby="evenement-conseils" class="rounded-charte border border-encre/15 bg-white p-6">
+                    <h2 id="evenement-conseils" class="text-xl leading-tight">Bon à savoir</h2>
+                    <ul class="mt-4 grid gap-3">
+                        {% for conseil in [
+                            {icone: 'lucide:type', texte: 'Un titre court : il doit tenir dans une case du calendrier.'},
+                            {icone: 'lucide:clock', texte: 'Sans fin, l\'événement est ponctuel : une échéance, une annonce.'},
+                            {icone: 'lucide:link', texte: 'Dans les infos : le lieu, le lien du stream ou les consignes.'},
+                        ] %}
+                            <li class="flex items-start gap-3">
+                                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-charte bg-encre/5">
+                                    {{ ux_icon(conseil.icone, {class: 'size-5', 'aria-hidden': 'true'}) }}
+                                </span>
+                                <span class="text-pretty">{{ conseil.texte }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
+        </aside>
+    </div>
+{% endblock %}

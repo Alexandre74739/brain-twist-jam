@@ -1,0 +1,21 @@
+{% if edition.theme is null %}
+    <span class="inline-flex items-center gap-1.5 rounded-badge bg-encre/5 px-2.5 py-1 text-sm font-semibold">
+        {{ ux_icon('lucide:circle-dashed', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+        Thème à définir
+    </span>
+{% elseif edition.themeVisibleA(maintenant) %}
+    <span class="inline-flex items-center gap-1.5 rounded-badge bg-vert px-2.5 py-1 text-sm font-semibold">
+        {{ ux_icon('lucide:eye', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+        Thème révélé
+    </span>
+{% elseif edition.themeReveleLe %}
+    <span class="inline-flex items-center gap-1.5 rounded-badge bg-bleu-twist px-2.5 py-1 text-sm font-semibold">
+        {{ ux_icon('lucide:clock', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+        Révélé le {{ edition.themeReveleLe|format_datetime('long', 'short', locale: 'fr') }}
+    </span>
+{% else %}
+    <span class="inline-flex items-center gap-1.5 rounded-badge bg-encre px-2.5 py-1 text-sm font-semibold text-papier">
+        {{ ux_icon('lucide:eye-off', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+        Thème caché, sans date
+    </span>
+{% endif %}
