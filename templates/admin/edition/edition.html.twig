@@ -9,7 +9,7 @@
     </a>
 {% endblock %}
 
-{% block description %}{{ edition.enCours ? 'Édition en cours : son planning est visible des participants.' : 'Édition en préparation : invisible des participants pour l\'instant.' }}{% endblock %}
+{% block description %}{{ edition.enCours ? 'Édition en cours : son thème et son planning sont ceux que voient les participants connectés, dès maintenant.' : 'Édition en préparation : elle reste invisible des participants tant que tu ne la passes pas en cours.' }}{% endblock %}
 
 {% block contenu %}
     <div class="grid gap-8 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
