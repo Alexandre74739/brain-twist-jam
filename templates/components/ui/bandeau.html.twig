@@ -1,18 +1,25 @@
-{% props titre, texte, href, libelle, niveau = 'h2', id = 'bandeau-' ~ random() %}
+{% props titre, texte, href = null, libelle = null, niveau = 'h2', balise = 'aside', id = 'bandeau-' ~ random() %}
 
-<aside
+<{{ balise }}
     {{ attributes.defaults({class: 'relative overflow-hidden rounded-charte bg-violet px-6 py-10 text-papier sm:px-12 sm:py-14'}) }}
     aria-labelledby="{{ id }}"
 >
     <twig:logo:spirale class="pointer-events-none absolute -top-16 -right-16 hidden size-96 lg:block"/>
-    <div class="relative flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
-        <div class="max-w-[65ch]">
+    <div class="relative flex {{ href ? 'flex-col items-start gap-8' : 'gap-4 sm:gap-8' }} lg:flex-row lg:items-center lg:justify-between lg:gap-16">
+        <div class="max-w-[65ch]{{ href ? '' : ' min-w-0 grow' }}">
             <{{ niveau }} id="{{ id }}" class="font-titre text-2xl leading-tight text-balance uppercase sm:text-4xl">{{ titre }}</{{ niveau }}>
-            <p class="mt-4 text-lg">{{ texte }}</p>
+            <p class="mt-4 text-lg text-pretty">{{ texte }}</p>
         </div>
-        <div class="relative self-stretch lg:shrink-0 lg:self-auto">
-            <twig:logo:spirale class="pointer-events-none absolute -top-12 left-1/2 aspect-square w-full max-w-96 sm:-top-16 sm:max-w-xl -translate-x-1/2 lg:hidden"/>
-            <twig:ui:bouton :href="href" class="relative bg-rose hover:bg-(--rose-sombre)">{{ libelle }}</twig:ui:bouton>
-        </div>
+        {% if not href %}
+            <div class="relative -my-10 -mr-6 w-24 shrink-0 sm:-my-14 sm:-mr-12 sm:w-40 lg:hidden">
+                <twig:logo:spirale class="pointer-events-none absolute inset-y-0 left-0 aspect-square h-full w-auto max-w-none"/>
+            </div>
+        {% endif %}
+        {% if href %}
+            <div class="relative self-stretch lg:shrink-0 lg:self-auto">
+                <twig:logo:spirale class="pointer-events-none absolute -top-12 left-1/2 aspect-square w-full max-w-96 -translate-x-1/2 sm:-top-16 sm:max-w-xl lg:hidden"/>
+                <twig:ui:bouton :href="href" class="relative bg-rose hover:bg-(--rose-sombre)">{{ libelle }}</twig:ui:bouton>
+            </div>
+        {% endif %}
     </div>
-</aside>
+</{{ balise }}>
