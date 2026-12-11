@@ -8,7 +8,6 @@
         data-depot-documents-jeton-value="{{ csrf_token(constant('App\\Controller\\DocumentEquipeController::JETON_DEPOT')) }}"
         data-depot-documents-taille-max-value="{{ constant(formats ~ '::TAILLE_MAX') }}"
         data-depot-documents-taille-originale-max-value="{{ constant(formats ~ '::TAILLE_ORIGINALE_MAX') }}"
-        data-depot-documents-taille-morceau-value="{{ constant(formats ~ '::TAILLE_MORCEAU') }}"
         data-depot-documents-extensions-value="{{ extensions_documents|json_encode }}"
         data-depot-documents-compressibles-value="{{ constant(formats ~ '::COMPRESSIBLES')|json_encode }}"
         data-depot-documents-images-value="{{ constant(formats ~ '::IMAGES_CONVERTIBLES')|json_encode }}"
@@ -54,7 +53,7 @@
                     {{ ux_icon('lucide:cloud-upload', {class: 'size-8 text-violet', 'aria-hidden': 'true'}) }}
                     <span class="font-semibold">Glisse tes fichiers ici ou <span class="text-violet underline underline-offset-4">parcours ton ordinateur</span></span>
                     <span id="depot-fichiers-aide" class="text-sm text-pretty text-encre/75">
-                        Plusieurs fichiers à la fois, 100 Mo maximum chacun. Les fichiers lourds sont compressés automatiquement avant l'envoi.
+                        Plusieurs fichiers à la fois, dans la limite de {{ constant(formats ~ '::QUOTA_EQUIPE') // 1048576 }} Mo pour toute l'équipe. Les fichiers lourds sont compressés automatiquement avant l'envoi.
                     </span>
                 </label>
             </div>

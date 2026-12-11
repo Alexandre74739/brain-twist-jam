@@ -4,9 +4,9 @@ namespace App\Equipe;
 
 final class FormatsDocument
 {
-    public const int TAILLE_MAX = 100 * 1024 * 1024;
-    public const int TAILLE_ORIGINALE_MAX = 1024 * 1024 * 1024;
-    public const int TAILLE_MORCEAU = 3 * 1024 * 1024;
+    public const int QUOTA_EQUIPE = 20 * 1024 * 1024;
+    public const int TAILLE_MAX = self::QUOTA_EQUIPE;
+    public const int TAILLE_ORIGINALE_MAX = 200 * 1024 * 1024;
 
     private const array TYPES = [
         'pdf' => 'application/pdf',

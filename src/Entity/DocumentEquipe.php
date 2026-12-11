@@ -40,8 +40,8 @@ class DocumentEquipe implements AppartientAEquipe
     #[ORM\Column(length: 10, nullable: true)]
     private ?string $compression;
 
-    #[ORM\Column]
-    private int $nombreMorceaux;
+    #[ORM\Column(length: 120, unique: true)]
+    private string $cle;
 
     #[ORM\Column]
     private bool $complet = false;
@@ -61,7 +61,7 @@ class DocumentEquipe implements AppartientAEquipe
         int $tailleOriginale,
         int $tailleStockee,
         ?string $compression,
-        int $nombreMorceaux,
+        string $cle,
         Utilisateur $deposePar,
     ) {
         $this->equipe = $equipe;
@@ -71,7 +71,7 @@ class DocumentEquipe implements AppartientAEquipe
         $this->tailleOriginale = $tailleOriginale;
         $this->tailleStockee = $tailleStockee;
         $this->compression = $compression;
-        $this->nombreMorceaux = $nombreMorceaux;
+        $this->cle = $cle;
         $this->deposePar = $deposePar;
         $this->deposeLe = new \DateTimeImmutable();
     }
@@ -131,14 +131,9 @@ class DocumentEquipe implements AppartientAEquipe
         return $this->compression;
     }
 
-    public function getNombreMorceaux(): int
+    public function getCle(): string
     {
-        return $this->nombreMorceaux;
-    }
-
-    public function telechargeableDirectement(): bool
-    {
-        return 1 === $this->nombreMorceaux && null === $this->compression;
+        return $this->cle;
     }
 
     public function estComplet(): bool

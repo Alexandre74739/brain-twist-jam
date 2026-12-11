@@ -41,16 +41,45 @@ class DocumentEquipeRepository extends ServiceEntityRepository
         return $categories;
     }
 
-    public function supprimerInachevesAvant(Equipe $equipe, \DateTimeImmutable $limite): void
+    public function espaceUtilise(Equipe $equipe, \DateTimeImmutable $debutReservations): int
     {
-        $this->createQueryBuilder('d')
-            ->delete()
+        return (int) $this->createQueryBuilder('d')
+            ->select('COALESCE(SUM(d.tailleStockee), 0)')
             ->where('d.equipe = :equipe')
-            ->andWhere('d.complet = false')
-            ->andWhere('d.deposeLe < :limite')
+            ->andWhere('d.complet = true OR d.deposeLe >= :debut')
             ->setParameter('equipe', $equipe)
-            ->setParameter('limite', $limite)
+            ->setParameter('debut', $debutReservations)
             ->getQuery()
-            ->execute();
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * @return list<DocumentEquipe>
+     */
+    public function inachevesAvant(\DateTimeImmutable $limite, ?Equipe $equipe = null): array
+    {
+        $requete = $this->createQueryBuilder('d')
+            ->where('d.complet = false')
+            ->andWhere('d.deposeLe < :limite')
+            ->setParameter('limite', $limite);
+
+        if (null !== $equipe) {
+            $requete->andWhere('d.equipe = :equipe')->setParameter('equipe', $equipe);
+        }
+
+        return $requete->getQuery()->getResult();
+    }
+
+    /**
+     * @return array<string, true>
+     */
+    public function cles(): array
+    {
+        $cles = $this->createQueryBuilder('d')
+            ->select('d.cle')
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return array_fill_keys($cles, true);
     }
 }

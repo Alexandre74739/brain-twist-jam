@@ -1,64 +1,69 @@
-<ul id="documents-liste" class="mt-6 grid gap-4">
-    {% for groupe in categories %}
-        {% set categorie = groupe.categorie %}
-        <li data-cle="{{ categorie.value }}">
-            <twig:ui:deroulant
-                :titre="categorie.libelle"
-                :icone="categorie.icone"
-                :description="categorie.description"
-                :compteur="groupe.documents|length"
-                :accent="categorie.value == 'jury'"
-            >
-                {% if groupe.documents is not empty %}
-                    <ul class="divide-y divide-encre/15 border-t border-encre/15">
-                        {% for document in groupe.documents %}
-                            {% set direct = document.telechargeableDirectement %}
-                            {% set lien = path('app_equipe_document_telecharger', {id: document.id}) %}
-                            <li
-                                class="flex items-center gap-3 py-3 last:pb-0"
-                                {% if not direct %}
-                                    data-controller="telechargement"
-                                    data-telechargement-modele-value="{{ path('app_equipe_document_morceau', {id: document.id, position: 999999}) }}"
-                                    data-telechargement-morceaux-value="{{ document.nombreMorceaux }}"
-                                    data-telechargement-nom-value="{{ document.nomFichier }}"
-                                    data-telechargement-type-value="{{ document.typeMime }}"
-                                    data-telechargement-compression-value="{{ document.compression }}"
-                                {% endif %}
-                            >
-                                <span class="inline-flex h-9 min-w-12 shrink-0 items-center justify-center rounded-badge bg-encre px-1.5 font-titre text-xs text-papier uppercase" aria-hidden="true">{{ document.extension|default('?')|slice(0, 4) }}</span>
-                                <div class="min-w-0 grow">
-                                    <a href="{{ lien }}" class="block truncate font-semibold underline-offset-4 hover:text-violet hover:underline" {% if direct %}download{% else %}data-action="telechargement#telecharger"{% endif %}>
-                                        {{ document.nomFichier }}
-                                        <span class="sr-only">(télécharger, {{ document.tailleLisible }})</span>
+{% set quota = constant('App\\Equipe\\FormatsDocument::QUOTA_EQUIPE') %}
+{% set utilise = categories|reduce((total, groupe) => total + groupe.documents|reduce((somme, document) => somme + document.tailleStockee, 0), 0) %}
+{% set ratio = min(100, (utilise / quota * 100)|round(0, 'ceil')) %}
+<div id="documents-liste" class="mt-6">
+    <div class="rounded-charte border border-encre/15 bg-white p-4">
+        <p class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <span class="inline-flex items-center gap-2 font-semibold">
+                {{ ux_icon('lucide:hard-drive', {class: 'size-5 shrink-0 text-violet', 'aria-hidden': 'true'}) }}
+                Espace de l'équipe
+            </span>
+            <span class="text-sm text-encre/75 tabular-nums">{{ (utilise / 1048576)|number_format(1, ',', ' ') }} Mo sur {{ quota // 1048576 }} Mo</span>
+        </p>
+        <div class="mt-3 h-2 overflow-hidden rounded-full bg-encre/10" role="progressbar" aria-label="Espace utilisé par l'équipe" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ ratio }}">
+            <div class="h-full rounded-full {{ ratio >= 90 ? 'bg-rose' : 'bg-violet' }}" style="width: {{ ratio }}%"></div>
+        </div>
+    </div>
+    <ul class="mt-4 grid gap-4">
+        {% for groupe in categories %}
+            {% set categorie = groupe.categorie %}
+            <li data-cle="{{ categorie.value }}">
+                <twig:ui:deroulant
+                    :titre="categorie.libelle"
+                    :icone="categorie.icone"
+                    :description="categorie.description"
+                    :compteur="groupe.documents|length"
+                    :accent="categorie.value == 'jury'"
+                >
+                    {% if groupe.documents is not empty %}
+                        <ul class="divide-y divide-encre/15 border-t border-encre/15">
+                            {% for document in groupe.documents %}
+                                {% set lien = path('app_equipe_document_telecharger', {id: document.id}) %}
+                                <li class="flex items-center gap-3 py-3 last:pb-0">
+                                    <span class="inline-flex h-9 min-w-12 shrink-0 items-center justify-center rounded-badge bg-encre px-1.5 font-titre text-xs text-papier uppercase" aria-hidden="true">{{ document.extension|default('?')|slice(0, 4) }}</span>
+                                    <div class="min-w-0 grow">
+                                        <a href="{{ lien }}" class="block truncate font-semibold underline-offset-4 hover:text-violet hover:underline" download>
+                                            {{ document.nomFichier }}
+                                            <span class="sr-only">(télécharger, {{ document.tailleLisible }})</span>
+                                        </a>
+                                        <p class="truncate text-sm text-encre/75">
+                                            {{ document.tailleLisible }} · {{ document.deposePar ? document.deposePar.pseudo : 'Ancien membre' }}, le {{ document.deposeLe|format_date('medium', locale: 'fr', timezone: 'Europe/Paris') }}
+                                        </p>
+                                    </div>
+                                    <a href="{{ lien }}" class="inline-flex size-10 shrink-0 items-center justify-center rounded-charte transition-colors hover:bg-bleu-twist/10" title="Télécharger" aria-hidden="true" tabindex="-1" download>
+                                        {{ ux_icon('lucide:download', {class: 'size-5'}) }}
                                     </a>
-                                    <p class="truncate text-sm text-encre/75">
-                                        {{ document.tailleLisible }} · {{ document.deposePar ? document.deposePar.pseudo : 'Ancien membre' }}, le {{ document.deposeLe|format_date('medium', locale: 'fr', timezone: 'Europe/Paris') }}
-                                        {% if not direct %}<span class="font-semibold text-violet" data-telechargement-target="progression"></span>{% endif %}
-                                    </p>
-                                </div>
-                                <a href="{{ lien }}" class="inline-flex size-10 shrink-0 items-center justify-center rounded-charte transition-colors hover:bg-bleu-twist/10 aria-busy:animate-pulse" title="Télécharger" aria-hidden="true" tabindex="-1" {% if direct %}download{% else %}data-action="telechargement#telecharger"{% endif %}>
-                                    {{ ux_icon('lucide:download', {class: 'size-5'}) }}
-                                </a>
-                                <form
-                                    method="post"
-                                    action="{{ path('app_equipe_document_supprimer', {id: document.id}) }}"
-                                    data-controller="confirmation"
-                                    data-confirmation-message-value="Supprimer « {{ document.nomFichier }} » pour toute l'équipe ?"
-                                    data-action="submit->confirmation#confirmer"
-                                >
-                                    <input type="hidden" name="_token" value="{{ csrf_token('supprimer-document') }}">
-                                    <button type="submit" class="inline-flex size-10 shrink-0 items-center justify-center rounded-charte transition-colors hover:bg-rose/10" title="Supprimer">
-                                        {{ ux_icon('lucide:trash-2', {class: 'size-5', 'aria-hidden': 'true'}) }}
-                                        <span class="sr-only">Supprimer {{ document.nomFichier }}</span>
-                                    </button>
-                                </form>
-                            </li>
-                        {% endfor %}
-                    </ul>
-                {% else %}
-                    <p class="border-t border-encre/15 pt-4 text-encre/75">Aucun document pour l'instant.</p>
-                {% endif %}
-            </twig:ui:deroulant>
-        </li>
-    {% endfor %}
-</ul>
+                                    <form
+                                        method="post"
+                                        action="{{ path('app_equipe_document_supprimer', {id: document.id}) }}"
+                                        data-controller="confirmation"
+                                        data-confirmation-message-value="Supprimer « {{ document.nomFichier }} » pour toute l'équipe ?"
+                                        data-action="submit->confirmation#confirmer"
+                                    >
+                                        <input type="hidden" name="_token" value="{{ csrf_token('supprimer-document') }}">
+                                        <button type="submit" class="inline-flex size-10 shrink-0 items-center justify-center rounded-charte transition-colors hover:bg-rose/10" title="Supprimer">
+                                            {{ ux_icon('lucide:trash-2', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                                            <span class="sr-only">Supprimer {{ document.nomFichier }}</span>
+                                        </button>
+                                    </form>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="border-t border-encre/15 pt-4 text-encre/75">Aucun document pour l'instant.</p>
+                    {% endif %}
+                </twig:ui:deroulant>
+            </li>
+        {% endfor %}
+    </ul>
+</div>

@@ -4,6 +4,7 @@ const SEUIL_IMAGE = 2 * 1024 * 1024;
 const COTE_IMAGE_MAX = 3840;
 const GAIN_MINIMUM = 0.9;
 const ESSAIS = 3;
+const SEUIL_COMPRESSION = 1024 * 1024;
 
 class ErreurDepot extends Error {}
 
@@ -27,7 +28,6 @@ export default class extends Controller {
         jeton: String,
         tailleMax: Number,
         tailleOriginaleMax: Number,
-        tailleMorceau: Number,
         extensions: Array,
         compressibles: Array,
         images: Array,
@@ -123,10 +123,13 @@ export default class extends Controller {
             return "Ce fichier est vide.";
         }
         if (fichier.size > this.tailleOriginaleMaxValue) {
-            return `Trop volumineux (${formater(fichier.size)}) : même compressé, il dépasserait 100 Mo.`;
+            return `Trop volumineux (${formater(fichier.size)}) : même compressé, il dépasserait ${formater(this.tailleMaxValue)}.`;
         }
-        if (fichier.size > this.tailleMaxValue && !this.convertible(extension)) {
-            return `Trop volumineux (${formater(fichier.size)}) : 100 Mo maximum, et ce format ne peut pas être compressé.`;
+        if (
+            fichier.size > this.tailleMaxValue &&
+            !this.convertible(extension)
+        ) {
+            return `Trop volumineux (${formater(fichier.size)}) : ${formater(this.tailleMaxValue)} maximum, et ce format ne peut pas être compressé.`;
         }
 
         return null;
@@ -245,7 +248,7 @@ export default class extends Controller {
 
         if (donnees.size > this.tailleMaxValue) {
             throw new ErreurDepot(
-                `Trop volumineux, même après compression (${formater(donnees.size)}) : 100 Mo maximum.`,
+                `Trop volumineux, même après compression (${formater(donnees.size)}) : ${formater(this.tailleMaxValue)} maximum.`,
             );
         }
 
@@ -263,23 +266,16 @@ export default class extends Controller {
                 compression,
             }),
         });
-        const { morceaux, finaliser } = await preparation.json();
+        const { depot, entetes, finaliser } = await preparation.json();
 
-        for (const [position, url] of morceaux.entries()) {
-            const debut = position * this.tailleMorceauValue;
-            await this.requete(
-                url,
-                {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/octet-stream" },
-                    body: donnees.slice(debut, debut + this.tailleMorceauValue),
-                },
-                ESSAIS,
-            );
-            const ratio = (position + 1) / morceaux.length;
+        await this.televerser(depot, entetes, donnees, (ratio) => {
             this.progresser(entree, ratio);
-            this.marquer(entree, "envoi", `Envoi… ${Math.round(ratio * 100)} %`);
-        }
+            this.marquer(
+                entree,
+                "envoi",
+                `Envoi… ${Math.round(ratio * 100)} %`,
+            );
+        });
 
         await this.requete(finaliser, { method: "POST" }, ESSAIS);
         this.marquer(
@@ -295,7 +291,10 @@ export default class extends Controller {
         const fichier = entree.fichier;
         const extension = this.extension(fichier.name);
 
-        if (this.imagesValue.includes(extension) && fichier.size > SEUIL_IMAGE) {
+        if (
+            this.imagesValue.includes(extension) &&
+            fichier.size > SEUIL_IMAGE
+        ) {
             this.marquer(entree, "envoi", "Conversion de l'image…");
             const image = await this.convertirImage(fichier);
             if (image && image.size < fichier.size * GAIN_MINIMUM) {
@@ -311,7 +310,7 @@ export default class extends Controller {
 
         if (
             this.compressiblesValue.includes(extension) &&
-            fichier.size > this.tailleMorceauValue &&
+            fichier.size > SEUIL_COMPRESSION &&
             "CompressionStream" in window
         ) {
             this.marquer(entree, "envoi", "Compression…");
@@ -365,6 +364,39 @@ export default class extends Controller {
         }
     }
 
+    async televerser(url, entetes, donnees, progression) {
+        for (let essai = 1; ; essai += 1) {
+            const statut = await new Promise((resoudre) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open("PUT", url);
+                Object.entries(entetes ?? {}).forEach(([nom, valeur]) =>
+                    xhr.setRequestHeader(nom, valeur),
+                );
+                xhr.upload.addEventListener("progress", (event) => {
+                    if (event.lengthComputable) {
+                        progression(event.loaded / event.total);
+                    }
+                });
+                xhr.addEventListener("load", () => resoudre(xhr.status));
+                xhr.addEventListener("error", () => resoudre(0));
+                xhr.addEventListener("abort", () => resoudre(0));
+                xhr.send(donnees);
+            });
+
+            if (statut >= 200 && statut < 300) {
+                return;
+            }
+            if ((statut === 0 || statut >= 500) && essai < ESSAIS) {
+                continue;
+            }
+            throw new ErreurDepot(
+                statut === 403
+                    ? "Le lien d'envoi a expiré. Réessaie."
+                    : "L'envoi a échoué. Vérifie ta connexion et réessaie.",
+            );
+        }
+    }
+
     async requete(url, options, essais = 1) {
         for (let essai = 1; ; essai += 1) {
             let reponse;
@@ -395,9 +427,6 @@ export default class extends Controller {
     }
 
     async messageErreur(reponse) {
-        if (reponse.status === 413) {
-            return "Le serveur a refusé un morceau trop lourd. Réessaie.";
-        }
         try {
             const donnees = await reponse.json();
 

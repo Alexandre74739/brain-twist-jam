@@ -16,11 +16,11 @@ final readonly class PreparationDocument
         public string $nomFichier = '',
 
         #[Assert\Positive(message: 'Ce fichier est vide.')]
-        #[Assert\LessThanOrEqual(value: FormatsDocument::TAILLE_ORIGINALE_MAX, message: 'Ce fichier dépasse 1 Go : il est trop volumineux.')]
+        #[Assert\LessThanOrEqual(value: FormatsDocument::TAILLE_ORIGINALE_MAX, message: 'Ce fichier dépasse 200 Mo : il est trop volumineux.')]
         public int $tailleOriginale = 0,
 
         #[Assert\Positive(message: 'Ce fichier est vide.')]
-        #[Assert\LessThanOrEqual(value: FormatsDocument::TAILLE_MAX, message: 'Ce fichier dépasse 100 Mo, même après conversion.')]
+        #[Assert\LessThanOrEqual(value: FormatsDocument::TAILLE_MAX, message: 'Ce fichier dépasse 20 Mo, même après conversion.')]
         public int $tailleStockee = 0,
 
         #[Assert\Choice(choices: [DocumentEquipe::COMPRESSION_GZIP], message: 'Cette compression n\'est pas prise en charge.')]

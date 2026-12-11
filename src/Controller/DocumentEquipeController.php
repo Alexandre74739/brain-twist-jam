@@ -7,12 +7,11 @@ use App\Entity\Utilisateur;
 use App\Equipe\ActionEquipeImpossible;
 use App\Equipe\DocumentsEquipe;
 use App\Equipe\PreparationDocument;
-use App\Repository\MorceauDocumentRepository;
+use App\Equipe\StockageDocuments;
 use App\Security\EquipeVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
@@ -54,26 +53,10 @@ final class DocumentEquipeController extends AbstractController
         }
 
         return $this->json([
-            'morceaux' => array_map(
-                fn (int $position) => $this->generateUrl('app_equipe_document_morceau_envoyer', ['id' => $document->getId(), 'position' => $position]),
-                range(0, $document->getNombreMorceaux() - 1),
-            ),
+            'depot' => $this->documents->urlDepot($document),
+            'entetes' => array_filter(['Content-Encoding' => $document->getCompression()]),
             'finaliser' => $this->generateUrl('app_equipe_document_finaliser', ['id' => $document->getId()]),
         ], Response::HTTP_CREATED);
-    }
-
-    #[Route('/{id}/morceaux/{position}', name: 'app_equipe_document_morceau_envoyer', requirements: ['id' => Requirement::DIGITS, 'position' => Requirement::DIGITS], methods: ['PUT'])]
-    #[IsGranted(EquipeVoter::MEMBRE, subject: 'document')]
-    #[IsCsrfTokenValid(self::JETON_DEPOT, tokenKey: self::ENTETE_JETON, tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
-    public function envoyerMorceau(DocumentEquipe $document, int $position, Request $request): Response
-    {
-        try {
-            $this->documents->recevoir($document, $position, $request->getContent());
-        } catch (ActionEquipeImpossible $erreur) {
-            return $this->json(['message' => $erreur->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
-        }
-
-        return $this->json(['position' => $position]);
     }
 
     #[Route('/{id}/finaliser', name: 'app_equipe_document_finaliser', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
@@ -94,47 +77,21 @@ final class DocumentEquipeController extends AbstractController
 
     #[Route('/{id}', name: 'app_equipe_document_telecharger', requirements: ['id' => Requirement::DIGITS], methods: ['GET'])]
     #[IsGranted(EquipeVoter::MEMBRE, subject: 'document')]
-    public function telecharger(DocumentEquipe $document, MorceauDocumentRepository $morceaux, SluggerInterface $slugger): Response
+    public function telecharger(DocumentEquipe $document, StockageDocuments $stockage, SluggerInterface $slugger): RedirectResponse
     {
         if (!$document->estComplet()) {
             throw $this->createNotFoundException();
         }
-        if (!$document->telechargeableDirectement()) {
-            return new Response('Ce fichier se télécharge en plusieurs parties : active JavaScript pour le récupérer.', Response::HTTP_CONFLICT, ['Content-Type' => 'text/plain; charset=UTF-8']);
-        }
 
-        $morceau = $morceaux->trouver($document, 0) ?? throw $this->createNotFoundException();
         $nomSecours = $slugger->slug($document->getTitre())->toString() ?: 'document';
         $extension = preg_replace('/[^A-Za-z0-9]/', '', mb_strtolower($document->getExtension()));
 
-        $reponse = new Response($morceau->getContenu(), Response::HTTP_OK, [
-            'Content-Type' => $document->getTypeMime(),
-            'Content-Disposition' => HeaderUtils::makeDisposition(
-                HeaderUtils::DISPOSITION_ATTACHMENT,
-                $document->getNomFichier(),
-                $nomSecours.('' === $extension ? '' : '.'.$extension),
-            ),
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
-        $reponse->headers->set('Cache-Control', 'no-store, private');
-
-        return $reponse;
-    }
-
-    #[Route('/{id}/morceaux/{position}', name: 'app_equipe_document_morceau', requirements: ['id' => Requirement::DIGITS, 'position' => Requirement::DIGITS], methods: ['GET'])]
-    #[IsGranted(EquipeVoter::MEMBRE, subject: 'document')]
-    public function morceau(DocumentEquipe $document, int $position, MorceauDocumentRepository $morceaux): Response
-    {
-        if (!$document->estComplet()) {
-            throw $this->createNotFoundException();
-        }
-
-        $morceau = $morceaux->trouver($document, $position) ?? throw $this->createNotFoundException();
-
-        $reponse = new Response($morceau->getContenu(), Response::HTTP_OK, [
-            'Content-Type' => 'application/octet-stream',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        $reponse = $this->redirect($stockage->urlTelechargement(
+            $document->getCle(),
+            $document->getNomFichier(),
+            $nomSecours.('' === $extension ? '' : '.'.$extension),
+            $document->getTypeMime(),
+        ));
         $reponse->headers->set('Cache-Control', 'no-store, private');
 
         return $reponse;
