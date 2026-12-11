@@ -1,7 +1,7 @@
 {% embed 'parametres/sections/section.html.twig' with {id: 'donnees', titre: 'Mes données', icone: 'lucide:shield-check', description: 'Conformément au RGPD, tu peux récupérer à tout moment une copie de tes données.'} %}
     {% block contenu %}
     <p class="max-w-2xl text-pretty">
-        Le PDF rassemble tout ce que la Brain Twist Jam garde sur toi : ton identité, les informations de ton compte, ta photo de profil et ton historique des jams.
+        Le PDF rassemble tout ce que la Brain Twist Jam garde sur toi : ton identité, les informations de ton compte, ta photo de profil, ton équipe, tes demandes et invitations en cours, et ton historique des jams.
     </p>
     <twig:ui:bouton :href="path('app_parametres_export')" variante="secondaire" icone="lucide:download" class="mt-6 w-full sm:w-auto" download="brain-twist-jam-mes-donnees.pdf">
         Télécharger mes données (PDF)

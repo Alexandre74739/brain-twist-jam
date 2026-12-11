@@ -136,6 +136,8 @@
                 <p class="vide">Aucune photo enregistrée sur le site.</p>
             {% endif %}
 
+            {{ include('parametres/rgpd/export/equipe.pdf.twig') }}
+
             {{ include('parametres/rgpd/export/historique.pdf.twig') }}
 
             <h2>Tes droits</h2>

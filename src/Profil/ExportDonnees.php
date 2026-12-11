@@ -3,6 +3,8 @@
 namespace App\Profil;
 
 use App\Entity\Utilisateur;
+use App\Repository\DemandeEquipeRepository;
+use App\Repository\InvitationEquipeRepository;
 use App\Repository\ParticipationRepository;
 use App\Repository\PhotoProfilRepository;
 use Dompdf\Dompdf;
@@ -16,6 +18,8 @@ final readonly class ExportDonnees
         private Environment $twig,
         private PhotoProfilRepository $photos,
         private ParticipationRepository $participations,
+        private DemandeEquipeRepository $demandes,
+        private InvitationEquipeRepository $invitations,
         #[Autowire('%kernel.project_dir%/assets/images/logo/BrainTwist_horizontal.png')]
         private string $cheminLogo,
     ) {}
@@ -30,6 +34,8 @@ final readonly class ExportDonnees
             'logo' => $this->enDataUri((string) file_get_contents($this->cheminLogo), 'image/png'),
             'photo' => null === $photo ? null : $this->enDataUri($photo->getContenu(), $photo->getTypeMime()),
             'historique' => $this->participations->historique($utilisateur),
+            'demandes' => $this->demandes->envoyeesPar($utilisateur),
+            'invitations' => $this->invitations->recuesPar($utilisateur),
         ]);
 
         $options = (new Options())
