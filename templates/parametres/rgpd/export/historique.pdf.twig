@@ -1,0 +1,16 @@
+<h2>Historique des jams</h2>
+{% if historique is empty %}
+    <p class="vide">Aucune édition terminée pour l'instant.</p>
+{% else %}
+    {% for participation in historique %}
+        {% set equipe = participation.equipeEdition %}
+        <table style="page-break-inside: avoid;">
+            <tr><th>Édition</th><td>{{ equipe.edition.annee }}{% if equipe.edition.theme %} · thème « {{ equipe.edition.theme }} »{% endif %}</td></tr>
+            <tr><th>Équipe</th><td>{{ equipe.nom }}</td></tr>
+            <tr><th>Rôle</th><td>{{ participation.estChef ? 'Chef d\'équipe' : 'Membre' }}</td></tr>
+            <tr><th>Classement</th><td>{{ equipe.classement ? equipe.classement ~ (equipe.classement == 1 ? 're' : 'e') ~ ' place' : '—' }}</td></tr>
+            <tr><th>Badges</th><td>{{ equipe.badges ? equipe.badges|map(b => b.libelle)|join(', ') : '—' }}</td></tr>
+            <tr><th>Page itch.io</th><td>{{ equipe.lienItch ?? '—' }}</td></tr>
+        </table>
+    {% endfor %}
+{% endif %}
