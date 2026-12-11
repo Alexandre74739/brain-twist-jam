@@ -13,6 +13,7 @@ use App\Equipe\ZoneEquipe;
 use App\Form\EquipeType;
 use App\Form\ImageEquipeType;
 use App\Form\MessageEquipeType;
+use App\Repository\DemandeEquipeRepository;
 use App\Repository\DocumentEquipeRepository;
 use App\Repository\InvitationEquipeRepository;
 use App\Repository\UtilisateurRepository;
@@ -41,6 +42,7 @@ final class MonEquipeController extends AbstractController
         private readonly FormFactoryInterface $formFactory,
         private readonly GestionEquipe $gestionEquipe,
         private readonly InvitationEquipeRepository $invitations,
+        private readonly DemandeEquipeRepository $demandes,
         private readonly UtilisateurRepository $utilisateurs,
         private readonly RateLimiterFactoryInterface $modificationEquipeLimiter,
     ) {}
@@ -73,6 +75,7 @@ final class MonEquipeController extends AbstractController
 
         if (\in_array(ZoneEquipe::Inviter, $zones, true)) {
             $contexte['invitations'] = $this->invitations->envoyeesPar($equipe);
+            $contexte['demandes'] = $this->demandes->recuesPar($equipe);
         }
         if (\in_array(ZoneEquipe::Documents, $zones, true)) {
             $contexte['categories'] = $documents->parCategorie($equipe);
@@ -242,6 +245,7 @@ final class MonEquipeController extends AbstractController
 
             return $this->render('mon_equipe/sans_equipe.html.twig', [
                 'invitations' => $this->invitations->recuesPar($utilisateur),
+                'demandes' => $this->demandes->envoyeesPar($utilisateur),
                 'formulaire_creation' => $creation->createView(),
             ], $statut);
         }
@@ -255,6 +259,7 @@ final class MonEquipeController extends AbstractController
         return $this->render('mon_equipe/index.html.twig', [
             'equipe' => $equipe,
             'invitations' => $this->invitations->envoyeesPar($equipe),
+            'demandes' => $this->demandes->recuesPar($equipe),
             'categories' => $documents->parCategorie($equipe),
             'extensions_documents' => FormatsDocument::extensions(),
             'messages' => $discussion->historique($equipe),
