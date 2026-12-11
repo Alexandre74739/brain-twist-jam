@@ -17,6 +17,10 @@
         {
             "path": "/taches/purger-comptes",
             "schedule": "0 4 * * *"
+        },
+        {
+            "path": "/taches/nettoyer-documents",
+            "schedule": "30 4 * * *"
         }
     ]
 }

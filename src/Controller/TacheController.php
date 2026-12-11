@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Equipe\NettoyageDocuments;
 use App\Profil\PurgeComptes;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -18,11 +19,29 @@ final class TacheController extends AbstractController
     #[Route('/taches/purger-comptes', name: 'app_tache_purger_comptes', methods: ['GET'])]
     public function purgerComptes(Request $request, PurgeComptes $purgeComptes): JsonResponse
     {
+        $this->verifierSecret($request);
+
+        return $this->repondre($purgeComptes->purger());
+    }
+
+    #[Route('/taches/nettoyer-documents', name: 'app_tache_nettoyer_documents', methods: ['GET'])]
+    public function nettoyerDocuments(Request $request, NettoyageDocuments $nettoyage): JsonResponse
+    {
+        $this->verifierSecret($request);
+
+        return $this->repondre($nettoyage->nettoyer());
+    }
+
+    private function verifierSecret(Request $request): void
+    {
         if ('' === $this->secret || !hash_equals('Bearer '.$this->secret, (string) $request->headers->get('Authorization'))) {
             throw $this->createNotFoundException();
         }
+    }
 
-        $reponse = $this->json($purgeComptes->purger());
+    private function repondre(mixed $donnees): JsonResponse
+    {
+        $reponse = $this->json($donnees);
         $reponse->headers->set('Cache-Control', 'no-store, private');
 
         return $reponse;
