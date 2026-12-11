@@ -3,6 +3,7 @@
 namespace App\Command;
 
 use App\Entity\Equipe;
+use App\Entity\DemandeEquipe;
 use App\Entity\InvitationEquipe;
 use App\Entity\MessageEquipe;
 use App\Entity\Utilisateur;
@@ -17,7 +18,7 @@ use Symfony\Component\DependencyInjection\Attribute\When;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 #[When(env: 'dev')]
-#[AsCommand(name: 'app:comptes-test', description: 'Crée 10 comptes de test confirmés, une équipe de démonstration et une invitation')]
+#[AsCommand(name: 'app:comptes-test', description: 'Crée 10 comptes de test confirmés, une équipe de démonstration, une invitation et une demande')]
 final readonly class ComptesTestCommand
 {
     private const array COMPTES = [
@@ -78,7 +79,7 @@ final readonly class ComptesTestCommand
             && null === $comptes[1]->getEquipe()
             && null === $comptes[2]->getEquipe()) {
             $this->creerEquipe($comptes);
-            $io->note(\sprintf('Équipe « %s » créée avec testeur01, testeur02 et testeur03. testeur04 a reçu une invitation.', self::NOM_EQUIPE));
+            $io->note(\sprintf('Équipe « %s » créée avec testeur01, testeur02 et testeur03. testeur04 a reçu une invitation, testeur05 a envoyé une demande.', self::NOM_EQUIPE));
         }
 
         $io->success(\sprintf('%d compte(s) créé(s), %d déjà présent(s).', $crees, \count($comptes) - $crees));
@@ -109,6 +110,7 @@ final readonly class ComptesTestCommand
         }
 
         $this->entityManager->persist(new InvitationEquipe($equipe, $comptes[3], $comptes[0]));
+        $this->entityManager->persist(new DemandeEquipe($equipe, $comptes[4], 'Salut ! Je fais du marketing et des visuels pour les réseaux, dispo tout le week-end.'));
         $this->entityManager->persist(new MessageEquipe($equipe, $comptes[0], 'Salut l\'équipe ! On se cale un appel ce soir pour choisir le concept ?'));
         $this->entityManager->persist(new MessageEquipe($equipe, $comptes[1], 'Carrément, 20 h ça vous va ? Je prépare un moodboard.'));
         $this->entityManager->persist(new MessageEquipe($equipe, $comptes[2], 'Parfait pour moi. Je regarde le moteur de notre côté.'));
