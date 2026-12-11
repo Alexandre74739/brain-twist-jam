@@ -14,7 +14,7 @@
 {% endblock %}
 
 {% block contenu %}
-    {{ form_start(formulaire, {attr: {class: 'mt-8 flex flex-col gap-10', novalidate: 'novalidate'}}) }}
+    {{ form_start(formulaire, {attr: {class: 'mt-8 flex flex-col gap-10', novalidate: 'novalidate', 'data-controller': 'envoi', 'data-action': 'submit->envoi#patienter pageshow@window->envoi#reactiver'}}) }}
         {{ form_errors(formulaire) }}
 
         <div class="grid gap-5 sm:grid-cols-2">
