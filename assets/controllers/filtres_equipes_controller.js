@@ -21,7 +21,10 @@ export default class extends Controller {
             return;
         }
         clearTimeout(this.minuteur);
-        this.minuteur = setTimeout(() => this.charger(this.urlFiltres()), DELAI);
+        this.minuteur = setTimeout(
+            () => this.charger(this.urlFiltres()),
+            DELAI,
+        );
     }
 
     envoyer(event) {
@@ -37,12 +40,9 @@ export default class extends Controller {
         this.formulaireTarget
             .querySelectorAll("input[type=checkbox]")
             .forEach((caseACocher) => (caseACocher.checked = false));
-        const tous = this.formulaireTarget.querySelector(
-            'input[name=specialite][value=""]',
-        );
-        if (tous) {
-            tous.checked = true;
-        }
+        this.formulaireTarget
+            .querySelectorAll('input[type=radio][value=""]')
+            .forEach((tous) => (tous.checked = true));
         this.charger(this.urlFiltres());
     }
 
@@ -59,7 +59,10 @@ export default class extends Controller {
     }
 
     urlFiltres() {
-        const url = new URL(this.formulaireTarget.action, window.location.origin);
+        const url = new URL(
+            this.formulaireTarget.action,
+            window.location.origin,
+        );
         for (const [nom, valeur] of new FormData(this.formulaireTarget)) {
             if (String(valeur).trim() !== "") {
                 url.searchParams.set(nom, String(valeur).trim());

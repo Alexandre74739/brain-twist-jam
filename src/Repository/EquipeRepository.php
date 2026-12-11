@@ -74,6 +74,25 @@ class EquipeRepository extends ServiceEntityRepository
         return $this->chargerAvecMembres(array_map('intval', $ids));
     }
 
+    public function rechercherPourChoix(string $recherche, int $decalage, int $nombre): array
+    {
+        $requete = $this->createQueryBuilder('e')
+            ->select('e', 'c')
+            ->addSelect(\sprintf('(SELECT COUNT(u.id) FROM %s u WHERE u.equipe = e) AS membres', Utilisateur::class))
+            ->leftJoin('e.chef', 'c')
+            ->orderBy('LOWER(e.nom)')
+            ->addOrderBy('e.id')
+            ->setFirstResult($decalage)
+            ->setMaxResults($nombre);
+
+        if ('' !== trim($recherche)) {
+            $requete->where('LOWER(e.nom) LIKE :motif')
+                ->setParameter('motif', '%'.addcslashes(mb_strtolower(trim($recherche)), '%_\\').'%');
+        }
+
+        return array_map(static fn (array $ligne) => ['equipe' => $ligne[0], 'membres' => (int) $ligne['membres']], $requete->getQuery()->getResult());
+    }
+
     public function trouverParSlugAvecMembres(string $slug): ?Equipe
     {
         return $this->createQueryBuilder('e')

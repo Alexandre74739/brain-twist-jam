@@ -151,7 +151,7 @@
                 {% block contenu %}
                     <ul class="grid gap-1">
                         {% for utilisateur in derniers_inscrits %}
-                            <li><a href="#" class="-mx-2 flex items-center gap-3 rounded-charte px-2 py-1.5 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none">
+                            <li><a href="{{ path('app_admin_utilisateur', {pseudo: utilisateur.pseudo}) }}" class="-mx-2 flex items-center gap-3 rounded-charte px-2 py-1.5 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none">
                                 <twig:ui:avatar :utilisateur="utilisateur" taille="sm"/>
                                 <span class="min-w-0 grow">
                                     <span class="block truncate font-semibold">{{ utilisateur.pseudo }}</span>
@@ -179,7 +179,7 @@
                 {% block contenu %}
                     <ul class="grid gap-1">
                         {% for utilisateur in liste_partenaires %}
-                            <li><a href="#" class="-mx-2 flex items-center gap-3 rounded-charte px-2 py-1.5 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none">
+                            <li><a href="{{ path('app_admin_utilisateur', {pseudo: utilisateur.pseudo}) }}" class="-mx-2 flex items-center gap-3 rounded-charte px-2 py-1.5 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none">
                                 <twig:ui:avatar :utilisateur="utilisateur" taille="sm"/>
                                 <span class="min-w-0 grow">
                                     <span class="block truncate font-semibold">{{ utilisateur.pseudo }}</span>
@@ -201,7 +201,7 @@
                 {% block contenu %}
                     <ul class="grid gap-1">
                         {% for utilisateur in redacteurs %}
-                            <li><a href="#" class="-mx-2 flex items-center gap-3 rounded-charte px-2 py-1.5 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none">
+                            <li><a href="{{ path('app_admin_utilisateur', {pseudo: utilisateur.pseudo}) }}" class="-mx-2 flex items-center gap-3 rounded-charte px-2 py-1.5 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none">
                                 <twig:ui:avatar :utilisateur="utilisateur" taille="sm"/>
                                 <span class="min-w-0 grow">
                                     <span class="block truncate font-semibold">{{ utilisateur.pseudo }}</span>

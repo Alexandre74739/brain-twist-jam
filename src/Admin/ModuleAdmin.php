@@ -40,6 +40,7 @@ enum ModuleAdmin
         return match ($this) {
             self::Statistiques => 'app_admin_statistiques',
             self::Editions => 'app_admin_editions',
+            self::Utilisateurs => 'app_admin_utilisateurs',
             default => null,
         };
     }
@@ -49,6 +50,7 @@ enum ModuleAdmin
         return match ($this) {
             self::Statistiques => 'app_admin_statistiques' === $routeCourante,
             self::Editions => null !== $routeCourante && (str_starts_with($routeCourante, 'app_admin_edition') || str_starts_with($routeCourante, 'app_admin_evenement')),
+            self::Utilisateurs => null !== $routeCourante && str_starts_with($routeCourante, 'app_admin_utilisateur'),
             default => false,
         };
     }

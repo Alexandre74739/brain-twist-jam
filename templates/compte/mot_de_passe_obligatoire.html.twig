@@ -1,0 +1,27 @@
+{% extends 'compte/page.html.twig' %}
+
+{% block title %}Choisis ton mot de passe · Brain Twist Jam{% endblock %}
+{% block description %}Choisis ton propre mot de passe pour sécuriser ton compte Brain Twist Jam.{% endblock %}
+
+{% block titre_page %}Choisis ton mot de passe{% endblock %}
+
+{% block chapo %}
+    <p class="mt-4 text-center text-pretty">
+        Salut {{ app.user.prenom }} ! Ton mot de passe a été défini par l'équipe Brain Twist Jam.
+        Pour ta sécurité, remplace-le par un mot de passe que toi seul connais.
+    </p>
+{% endblock %}
+
+{% block contenu %}
+    {{ form_start(formulaire, {attr: {class: 'mt-8 flex flex-col gap-6', novalidate: 'novalidate', 'data-controller': 'envoi', 'data-action': 'submit->envoi#patienter pageshow@window->envoi#reactiver'}}) }}
+        {{ form_errors(formulaire) }}
+        {{ form_row(formulaire.motDePasse.first) }}
+        {{ form_row(formulaire.motDePasse.second) }}
+        <twig:ui:bouton type="submit" icone="lucide:lock-keyhole" class="w-full">Enregistrer mon mot de passe</twig:ui:bouton>
+    {{ form_end(formulaire) }}
+
+    <form method="post" action="{{ path('_logout_main') }}" class="mt-10 border-t border-encre/15 pt-6 text-center text-base">
+        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
+        <button type="submit" class="cursor-pointer font-semibold text-violet underline underline-offset-4">Me déconnecter</button>
+    </form>
+{% endblock %}

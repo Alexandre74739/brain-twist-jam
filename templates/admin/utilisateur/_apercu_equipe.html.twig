@@ -1,0 +1,20 @@
+{% set taille_max = constant('App\\Entity\\Equipe::TAILLE_MAX') %}
+{% set liste = liste ?? false %}
+<twig:equipe:logo :equipe="equipe" class="size-9! text-sm!"/>
+<span class="min-w-0 grow">
+    <span class="block truncate font-semibold">{{ equipe.nom }}</span>
+    <span class="block truncate text-sm text-encre/80">
+        {{ membres }}/{{ taille_max }} membres{% if equipe.chef %} · Chef : {{ equipe.chef.pseudo }}{% endif %}
+    </span>
+</span>
+{% if actuelle and chef %}
+    <span class="inline-flex shrink-0 items-center gap-1 rounded-badge bg-encre px-2 py-1 text-sm font-semibold text-papier">
+        {{ ux_icon('lucide:crown', {class: 'size-4', 'aria-hidden': 'true'}) }}
+        Chef
+    </span>
+{% endif %}
+{% if liste and actuelle %}
+    <span class="shrink-0 rounded-badge border border-encre/15 px-2 py-1 text-sm font-semibold" data-liste-seulement>Actuelle</span>
+{% elseif liste and membres >= taille_max %}
+    <span class="shrink-0 rounded-badge border border-encre/15 px-2 py-1 text-sm font-semibold">Complète</span>
+{% endif %}

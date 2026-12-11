@@ -33,7 +33,20 @@ final readonly class GestionCompte
     public function changerMotDePasse(Utilisateur $utilisateur, string $motDePasse): void
     {
         $utilisateur->setPassword($this->passwordHasher->hashPassword($utilisateur, $motDePasse));
+        $utilisateur->confirmerChangementMotDePasse();
         $this->entityManager->flush();
+    }
+
+    public function imposerMotDePasse(Utilisateur $utilisateur, string $motDePasse): void
+    {
+        $utilisateur->setPassword($this->passwordHasher->hashPassword($utilisateur, $motDePasse));
+        $utilisateur->imposerChangementMotDePasse();
+        $this->entityManager->flush();
+    }
+
+    public function estLeMotDePasseActuel(Utilisateur $utilisateur, string $motDePasse): bool
+    {
+        return null !== $utilisateur->getPassword() && $this->passwordHasher->isPasswordValid($utilisateur, $motDePasse);
     }
 
     public function supprimer(Utilisateur $utilisateur, MotifSuppression $motif): void

@@ -1,0 +1,159 @@
+{% extends 'admin/page.html.twig' %}
+
+{% block titre_page %}Utilisateurs{% endblock %}
+
+{% block description %}Tous les comptes de la jam : retrouve quelqu'un par son pseudo, son nom ou son e-mail, et gère ses rôles depuis sa fiche.{% endblock %}
+
+{% set puce = 'relative inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-charte border border-encre/15 bg-white px-3 text-sm font-semibold whitespace-nowrap transition-colors select-none hover:border-encre/40 has-checked:border-encre has-checked:bg-encre has-checked:text-papier has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-bleu-twist motion-reduce:transition-none' %}
+{% set groupes_statut = [[''], ['non-confirmes', 'sans-equipe'], ['participant', 'admin', 'jury', 'partenaire']] %}
+{% set libelles_statut = {'': 'Tous'}|merge(constant('App\\Admin\\FiltreUtilisateurs::STATUTS')) %}
+{% set icones_statut = {'': 'lucide:users', 'non-confirmes': 'lucide:mail-warning', 'sans-equipe': 'lucide:user-round-x', participant: 'lucide:user-round', admin: 'lucide:shield', jury: 'lucide:gavel', partenaire: 'lucide:handshake'} %}
+
+{% macro puce_statut(valeur, libelles, icones, filtre, classes) %}
+    <label class="{{ classes }}">
+        <input type="radio" name="statut" value="{{ valeur }}" class="sr-only" {{ (filtre.statutChoisi ?? '') == valeur ? 'checked' }}>
+        {{ ux_icon(icones[valeur], {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+        {{ libelles[valeur] }}
+    </label>
+{% endmacro %}
+
+{% block contenu %}
+    <section aria-labelledby="utilisateurs-liste" class="min-w-0" data-controller="filtres-equipes">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h2 id="utilisateurs-liste" class="text-2xl leading-tight">Comptes</h2>
+                <p class="mt-1 text-encre/80">Ouvre un compte pour modifier son profil, son équipe ou ses rôles.</p>
+            </div>
+            <twig:ui:bouton :href="path('app_admin_utilisateur_nouveau')" icone="lucide:user-plus" taille="sm" class="w-full sm:w-auto">Ajouter un compte</twig:ui:bouton>
+        </div>
+
+        <form
+            method="get"
+            action="{{ path('app_admin_utilisateurs') }}"
+            role="search"
+            aria-label="Filtrer les comptes"
+            class="mt-5 overflow-hidden rounded-charte border border-encre/15 bg-white"
+            data-filtres-equipes-target="formulaire"
+            data-action="change->filtres-equipes#filtrer input->filtres-equipes#saisir submit->filtres-equipes#envoyer"
+        >
+            <div class="relative p-3">
+                <label for="filtre-recherche" class="sr-only">Pseudo, nom ou e-mail</label>
+                {{ ux_icon('lucide:search', {class: 'pointer-events-none absolute top-1/2 left-6 size-5 -translate-y-1/2 text-encre/60', 'aria-hidden': 'true'}) }}
+                <input type="search" id="filtre-recherche" name="recherche" value="{{ filtre.texte }}" maxlength="180" autocomplete="off" spellcheck="false" placeholder="Rechercher par pseudo, nom ou e-mail" class="champ min-h-11 pl-10" data-filtres-equipes-target="champ">
+            </div>
+
+            <fieldset class="min-w-0 px-3 pb-3">
+                <legend class="sr-only">Statut du compte</legend>
+                <div
+                    class="-mx-3 flex gap-2 overflow-x-auto pb-0.5 [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none] after:block after:w-1 after:shrink-0 after:content-[''] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:[mask-image:none] sm:after:hidden"
+                    data-controller="defilement-horizontal"
+                    data-action="pointerdown->defilement-horizontal#appuyer pointermove->defilement-horizontal#deplacer pointerup->defilement-horizontal#relacher pointercancel->defilement-horizontal#relacher click->defilement-horizontal#cliquer:capture"
+                >
+                    <div class="sticky left-0 z-10 flex shrink-0 items-stretch gap-2 bg-white pl-3 sm:static sm:pl-0">
+                        {{ _self.puce_statut('', libelles_statut, icones_statut, filtre, puce) }}
+                        <span class="mx-1 w-px shrink-0 bg-encre/15" aria-hidden="true"></span>
+                        <span class="pointer-events-none absolute inset-y-0 left-full w-8 backdrop-blur-[2px] [background:linear-gradient(to_right,white,transparent)] [mask-image:linear-gradient(to_right,black,transparent)] sm:hidden" aria-hidden="true"></span>
+                    </div>
+                    {% for groupe in groupes_statut|slice(1) %}
+                        {% if not loop.first %}
+                            <span class="mx-1 w-px shrink-0 self-stretch bg-encre/15" aria-hidden="true"></span>
+                        {% endif %}
+                        {% for valeur in groupe %}
+                            {{ _self.puce_statut(valeur, libelles_statut, icones_statut, filtre, puce) }}
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            </fieldset>
+            <button type="submit" class="sr-only">Filtrer</button>
+        </form>
+
+        <div id="resultats-utilisateurs" class="mt-6 scroll-mt-32 transition-opacity aria-busy:opacity-50 motion-reduce:transition-none" data-filtres-equipes-target="resultats" aria-busy="false">
+            <div class="flex min-h-11 flex-wrap items-center justify-between gap-3">
+                <p class="font-semibold" aria-live="polite">
+                    {% if total == 0 %}
+                        Aucun compte
+                    {% else %}
+                        {{ total|format_number }} compte{{ total > 1 ? 's' }}{% if filtre.estActif %} trouvé{{ total > 1 ? 's' }}{% endif %}
+                    {% endif %}
+                </p>
+                {% if filtre.estActif %}
+                    <a href="{{ path('app_admin_utilisateurs') }}" class="inline-flex items-center gap-1.5 font-semibold text-violet underline-offset-4 hover:underline" data-action="filtres-equipes#effacer">
+                        {{ ux_icon('lucide:x', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                        Effacer les filtres
+                    </a>
+                {% endif %}
+            </div>
+
+            {% if utilisateurs is empty %}
+                <div class="mt-4 flex flex-col items-center rounded-charte border border-encre/15 bg-white px-6 py-12 text-center">
+                    <span class="inline-flex size-14 items-center justify-center rounded-charte bg-bleu-twist">
+                        {{ ux_icon(filtre.estActif ? 'lucide:search' : 'lucide:users', {class: 'size-7', 'aria-hidden': 'true'}) }}
+                    </span>
+                    <p class="mt-4 font-titre text-xl uppercase">{{ filtre.estActif ? 'Personne ne correspond' : 'Aucun compte' }}</p>
+                    <p class="mt-1 max-w-sm text-pretty text-encre/80">{{ filtre.estActif ? 'Essaie une autre recherche ou un autre statut.' : 'Personne ne s\'est encore inscrit.' }}</p>
+                </div>
+            {% else %}
+                <ul class="mt-4 divide-y divide-encre/15 overflow-hidden rounded-charte border border-encre/15 bg-white">
+                    {% for utilisateur in utilisateurs %}
+                        <li>
+                            <a href="{{ path('app_admin_utilisateur', {pseudo: utilisateur.pseudo}) }}" class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-3 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none sm:flex">
+                                <twig:ui:avatar :utilisateur="utilisateur"/>
+                                <span class="min-w-0 grow">
+                                    <span class="block truncate font-semibold">{{ utilisateur.pseudo }}</span>
+                                    <span class="block truncate text-sm text-encre/80">{{ utilisateur.prenom }} {{ utilisateur.nom }} · {{ utilisateur.email }}</span>
+                                </span>
+                                <span class="col-start-2 flex min-w-0 shrink-0 flex-wrap items-center gap-2">
+                                    {% for role in enum_cases('App\\Security\\Role') %}
+                                        {% if utilisateur.aLeRole(role) %}
+                                            <span class="rounded-badge bg-violet px-2 py-1 text-sm font-semibold text-papier">{{ role.libelle }}</span>
+                                        {% endif %}
+                                    {% endfor %}
+                                    {% if enum_cases('App\\Security\\Role')|filter(role => utilisateur.aLeRole(role)) is empty %}
+                                        <span class="rounded-badge bg-encre/5 px-2 py-1 text-sm font-semibold">Participant</span>
+                                    {% endif %}
+                                    {% if not utilisateur.estVerifie %}
+                                        <span class="rounded-badge border border-rose px-2 py-1 text-sm font-semibold">Non confirmé</span>
+                                    {% elseif utilisateur.equipe %}
+                                        <span class="max-w-40 truncate rounded-badge bg-encre/5 px-2 py-1 text-sm font-semibold">{{ utilisateur.equipe.nom }}</span>
+                                    {% else %}
+                                        <span class="rounded-badge border border-encre/15 px-2 py-1 text-sm font-semibold">Sans équipe</span>
+                                    {% endif %}
+                                </span>
+                                <span class="hidden w-28 shrink-0 text-right text-sm text-encre/80 md:block">{{ utilisateur.creeLe|format_date(pattern: 'd MMM yyyy', locale: 'fr') }}</span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                {% if pages > 1 %}
+                    {% set case = 'inline-flex size-11 items-center justify-center rounded-charte font-titre' %}
+                    <nav aria-label="Pages" class="mt-10 flex flex-wrap items-center justify-center gap-2">
+                        {% if filtre.page > 1 %}
+                            <a href="{{ path('app_admin_utilisateurs', filtre.parametres(filtre.page - 1)) }}" class="{{ case }} border border-encre/15 bg-white transition-colors hover:border-encre/40" data-action="filtres-equipes#paginer">
+                                {{ ux_icon('lucide:chevron-left', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                                <span class="sr-only">Page précédente</span>
+                            </a>
+                        {% endif %}
+                        {% for numero in 1..pages %}
+                            {% if not (numero == 1 or numero == pages or (numero - filtre.page)|abs <= 1) %}
+                                {% if numero == 2 or numero == pages - 1 %}
+                                    <span class="{{ case }}" aria-hidden="true">…</span>
+                                {% endif %}
+                            {% elseif numero == filtre.page %}
+                                <span aria-current="page" class="{{ case }} bg-violet text-papier">{{ numero }}</span>
+                            {% else %}
+                                <a href="{{ path('app_admin_utilisateurs', filtre.parametres(numero)) }}" class="{{ case }} border border-encre/15 bg-white transition-colors hover:border-encre/40" data-action="filtres-equipes#paginer">{{ numero }}</a>
+                            {% endif %}
+                        {% endfor %}
+                        {% if filtre.page < pages %}
+                            <a href="{{ path('app_admin_utilisateurs', filtre.parametres(filtre.page + 1)) }}" class="{{ case }} border border-encre/15 bg-white transition-colors hover:border-encre/40" data-action="filtres-equipes#paginer">
+                                {{ ux_icon('lucide:chevron-right', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                                <span class="sr-only">Page suivante</span>
+                            </a>
+                        {% endif %}
+                    </nav>
+                {% endif %}
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

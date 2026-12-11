@@ -1,0 +1,112 @@
+{% set ancienne = utilisateur.equipe %}
+{% set choisie = equipe_choisie ?? null %}
+{% set id = champ.vars.id %}
+{% set invalide = champ.vars.errors|length > 0 %}
+{% set chef = ancienne and ancienne.estChef(utilisateur) %}
+
+<div
+    class="flex flex-col gap-1.5"
+    data-controller="choix-equipe"
+    data-choix-equipe-actuelle-value="{{ ancienne ? ancienne.id : '' }}"
+    data-choix-equipe-url-value="{{ path('app_admin_utilisateur_equipes', ancienne ? {actuelle: ancienne.id, chef: chef ? 1 : 0} : {}) }}"
+    data-action="click@window->choix-equipe#exterieur"
+>
+    {{ form_widget(champ, {attr: {'data-choix-equipe-target': 'valeur'}}) }}
+
+    <div class="relative">
+        <button
+            type="button"
+            id="{{ id }}-bouton"
+            role="combobox"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-controls="{{ id }}-liste"
+            aria-labelledby="groupe-equipe {{ id }}-affichage"
+            {% if invalide %}aria-invalid="true"{% endif %}
+            class="group/bouton champ flex cursor-pointer items-center gap-3 py-2 text-left transition-colors hover:border-encre/60 aria-expanded:border-bleu-twist motion-reduce:transition-none"
+            data-choix-equipe-target="bouton"
+            data-action="choix-equipe#basculer keydown->choix-equipe#clavierBouton"
+        >
+            <span id="{{ id }}-affichage" class="flex min-w-0 grow items-center gap-3" data-choix-equipe-target="affichage">
+                {% if choisie %}
+                    {{ include('admin/utilisateur/_apercu_equipe.html.twig', {equipe: choisie, membres: choisie.nombreMembres, actuelle: ancienne and choisie.id == ancienne.id}) }}
+                {% else %}
+                    {{ include('admin/utilisateur/_aucune_equipe.html.twig') }}
+                {% endif %}
+            </span>
+            {{ ux_icon('lucide:chevron-down', {class: 'size-5 shrink-0 transition-transform group-aria-expanded/bouton:rotate-180 motion-reduce:transition-none', 'aria-hidden': 'true'}) }}
+        </button>
+
+        <div
+            hidden
+            class="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-charte border border-encre/15 bg-white shadow-[0_8px_30px_-6px_color-mix(in_srgb,var(--encre)_28%,transparent)]"
+            data-choix-equipe-target="panneau"
+        >
+            <div class="relative border-b border-encre/15 p-2">
+                {{ ux_icon('lucide:search', {class: 'pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-encre/60', 'aria-hidden': 'true'}) }}
+                <input
+                    type="search"
+                    aria-label="Rechercher une équipe"
+                    aria-controls="{{ id }}-liste"
+                    aria-autocomplete="list"
+                    autocomplete="off"
+                    spellcheck="false"
+                    maxlength="60"
+                    placeholder="Rechercher une équipe"
+                    class="champ min-h-10 py-1.5 pl-10"
+                    data-choix-equipe-target="recherche"
+                    data-action="input->choix-equipe#saisir keydown->choix-equipe#clavier"
+                >
+            </div>
+
+            <ul id="{{ id }}-liste" role="listbox" aria-labelledby="groupe-equipe" aria-busy="false" class="grid max-h-80 gap-0.5 overflow-y-auto overscroll-contain p-1.5 transition-opacity aria-busy:opacity-60 motion-reduce:transition-none" data-choix-equipe-target="liste">
+                <li
+                    id="choix-equipe-option-aucune"
+                    role="option"
+                    aria-selected="false"
+                    class="group flex cursor-pointer items-center gap-3 rounded-charte px-2.5 py-2 data-actif:bg-bleu-twist/10 aria-selected:bg-violet/10"
+                    data-choix-equipe-target="option aucune"
+                    data-valeur=""
+                    data-action="click->choix-equipe#choisir mousemove->choix-equipe#survoler"
+                >
+                    <span class="flex min-w-0 grow items-center gap-3" data-apercu>
+                        {{ include('admin/utilisateur/_aucune_equipe.html.twig') }}
+                    </span>
+                    {{ ux_icon('lucide:check', {class: 'hidden size-5 shrink-0 text-violet group-aria-selected:block', 'aria-hidden': 'true'}) }}
+                </li>
+            </ul>
+            <p hidden class="px-4 py-6 text-center text-encre/80" data-choix-equipe-target="message" aria-live="polite"></p>
+        </div>
+    </div>
+
+    <div class="grid gap-1" aria-live="polite">
+        {% if ancienne %}
+            {% set successeur = ancienne.successeurDe(utilisateur) %}
+            <p hidden class="flex items-start gap-2 text-sm" data-choix-equipe-target="avertissement">
+                {{ ux_icon('lucide:circle-alert', {class: 'mt-0.5 size-4 shrink-0 text-rose', 'aria-hidden': 'true'}) }}
+                <span>
+                    {% if successeur is null %}
+                        {{ utilisateur.pseudo }} est seul dans {{ ancienne.nom }} : l'équipe sera supprimée.
+                    {% elseif chef %}
+                        {{ utilisateur.pseudo }} quittera {{ ancienne.nom }} et le rôle de chef passera à {{ successeur.pseudo }}.
+                    {% else %}
+                        {{ utilisateur.pseudo }} quittera {{ ancienne.nom }}.
+                    {% endif %}
+                </span>
+            </p>
+            <p hidden class="flex items-start gap-2 text-sm text-encre/80" data-choix-equipe-target="avertissement" data-si="arrivee">
+                {{ ux_icon('lucide:info', {class: 'mt-0.5 size-4 shrink-0', 'aria-hidden': 'true'}) }}
+                <span>Ses invitations et demandes d'équipe en cours seront annulées.</span>
+            </p>
+        {% endif %}
+    </div>
+
+    {{ form_errors(champ) }}
+
+    {% if ancienne %}
+        <a href="{{ path('app_equipe_fiche', {slug: ancienne.slug}) }}" class="inline-flex items-center gap-1 self-start text-sm font-semibold text-violet underline-offset-4 hover:underline">
+            Voir la fiche de {{ ancienne.nom }}
+            {{ ux_icon('lucide:arrow-up-right', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+        </a>
+    {% endif %}
+</div>

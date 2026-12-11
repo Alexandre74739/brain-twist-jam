@@ -62,6 +62,7 @@ final readonly class ReinitialisationMotDePasse
 
         $utilisateur->setPassword($this->passwordHasher->hashPassword($utilisateur, $motDePasse));
         $utilisateur->marquerVerifie();
+        $utilisateur->confirmerChangementMotDePasse();
         $this->entityManager->flush();
     }
 }

@@ -2,12 +2,15 @@
 
 namespace App\Repository;
 
+use App\Admin\FiltreUtilisateurs;
 use App\Entity\Equipe;
 use App\Entity\DemandeEquipe;
 use App\Entity\InvitationEquipe;
 use App\Entity\Utilisateur;
 use App\Security\Role;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Query\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -139,6 +142,62 @@ class UtilisateurRepository extends ServiceEntityRepository implements PasswordU
         usort($utilisateurs, static fn (Utilisateur $a, Utilisateur $b) => $positions[$a->getId()] <=> $positions[$b->getId()]);
 
         return $utilisateurs;
+    }
+
+    public function rechercherPourAdmin(FiltreUtilisateurs $filtre, int $parPage): array
+    {
+        $requete = $this->requeteAdmin($filtre->texte())->select('u.id');
+
+        match ($filtre->statutChoisi()) {
+            'non-confirmes' => $requete->andWhere('u.est_verifie = false'),
+            'sans-equipe' => $requete->andWhere('u.equipe_id IS NULL'),
+            'participant' => $requete->andWhere('jsonb_array_length(CAST(u.roles AS jsonb)) = 0'),
+            null => null,
+            default => $requete->andWhere('CAST(u.roles AS jsonb) @> CAST(:role AS jsonb)')
+                ->setParameter('role', json_encode([$filtre->roleChoisi()->value], \JSON_THROW_ON_ERROR)),
+        };
+
+        $total = (int) $this->getEntityManager()->getConnection()
+            ->executeQuery(\sprintf('SELECT COUNT(*) FROM (%s) resultats', $requete->getSQL()), $requete->getParameters(), $requete->getParameterTypes())
+            ->fetchOne();
+
+        $ids = array_map('intval', $requete
+            ->orderBy('u.cree_le', 'DESC')
+            ->addOrderBy('u.id', 'DESC')
+            ->setFirstResult(($filtre->page - 1) * $parPage)
+            ->setMaxResults($parPage)
+            ->executeQuery()
+            ->fetchFirstColumn());
+
+        if ([] === $ids) {
+            return ['utilisateurs' => [], 'total' => $total];
+        }
+
+        $utilisateurs = $this->createQueryBuilder('u')
+            ->leftJoin('u.equipe', 'e')
+            ->addSelect('e')
+            ->where('u.id IN (:ids)')
+            ->setParameter('ids', $ids, ArrayParameterType::INTEGER)
+            ->getQuery()
+            ->getResult();
+
+        $positions = array_flip($ids);
+        usort($utilisateurs, static fn (Utilisateur $a, Utilisateur $b) => $positions[$a->getId()] <=> $positions[$b->getId()]);
+
+        return ['utilisateurs' => $utilisateurs, 'total' => $total];
+    }
+
+    private function requeteAdmin(string $texte): QueryBuilder
+    {
+        $requete = $this->getEntityManager()->getConnection()->createQueryBuilder()
+            ->from($this->getClassMetadata()->getTableName(), 'u');
+
+        if ('' !== $texte) {
+            $requete->andWhere("(LOWER(u.pseudo) LIKE :motif OR LOWER(u.email) LIKE :motif OR LOWER(u.prenom || ' ' || u.nom) LIKE :motif OR LOWER(u.nom || ' ' || u.prenom) LIKE :motif)")
+                ->setParameter('motif', '%'.addcslashes(mb_strtolower($texte), '%_\\').'%');
+        }
+
+        return $requete;
     }
 
     public function rechercherInvitables(string $recherche, Equipe $equipe, int $nombre, int $decalage = 0): array

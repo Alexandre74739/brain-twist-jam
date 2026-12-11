@@ -1,0 +1,179 @@
+{% extends 'admin/page.html.twig' %}
+
+{% block titre_page %}{{ utilisateur.pseudo }}{% endblock %}
+
+{% block retour %}
+    <a href="{{ path('app_admin_utilisateurs') }}" class="mb-4 inline-flex items-center gap-2 py-1 font-semibold underline-offset-4 hover:text-violet hover:underline">
+        {{ ux_icon('lucide:arrow-left', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+        Tous les utilisateurs
+    </a>
+{% endblock %}
+
+{% block description %}Compte créé le {{ utilisateur.creeLe|format_date(pattern: 'd MMMM yyyy', locale: 'fr') }}, actif pour la dernière fois le {{ utilisateur.derniereActiviteLe|format_date(pattern: 'd MMMM yyyy', locale: 'fr') }}.{% endblock %}
+
+{% block contenu %}
+        <section aria-labelledby="utilisateur-identite" class="rounded-charte border border-encre/15 bg-white">
+            <div class="flex flex-wrap items-center gap-5 p-6 sm:p-8">
+                <twig:ui:avatar :utilisateur="utilisateur" taille="xl"/>
+                <div class="min-w-0">
+                    <h2 id="utilisateur-identite" class="text-2xl leading-tight wrap-break-word">{{ utilisateur.prenom }} {{ utilisateur.nom }}</h2>
+                    <p class="mt-1 text-encre/80">@{{ utilisateur.pseudo }}</p>
+                    <p class="mt-3 flex flex-wrap gap-2">
+                        {% if utilisateur.estVerifie %}
+                            <span class="inline-flex items-center gap-1 rounded-badge bg-vert px-2 py-1 text-sm font-semibold">
+                                {{ ux_icon('lucide:mail-check', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                                E-mail confirmé
+                            </span>
+                        {% else %}
+                            <span class="rounded-badge border border-rose px-2 py-1 text-sm font-semibold">Non confirmé</span>
+                        {% endif %}
+                        {% if utilisateur.equipe %}
+                            <span class="inline-flex max-w-full items-center gap-1 rounded-badge bg-encre/5 px-2 py-1 text-sm font-semibold">
+                                {{ ux_icon(utilisateur.equipe.estChef(utilisateur) ? 'lucide:crown' : 'lucide:users', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+                                <span class="truncate">{{ utilisateur.equipe.estChef(utilisateur) ? 'Chef de ' : '' }}{{ utilisateur.equipe.nom }}</span>
+                            </span>
+                        {% endif %}
+                        {% if utilisateur.googleId %}
+                            <span class="rounded-badge bg-encre/5 px-2 py-1 text-sm font-semibold">Compte Google</span>
+                        {% endif %}
+                        {% if utilisateur.avertiInactiviteLe %}
+                            <span class="rounded-badge border border-rose px-2 py-1 text-sm font-semibold">Averti d'inactivité le {{ utilisateur.avertiInactiviteLe|format_date(pattern: 'd MMM', locale: 'fr') }}</span>
+                        {% endif %}
+                    </p>
+                    {% if not utilisateur.estVerifie %}
+                        <form
+                            method="post"
+                            action="{{ path('app_admin_utilisateur_confirmer', {pseudo: utilisateur.pseudo}) }}"
+                            class="mt-4"
+                            data-controller="confirmation"
+                            data-confirmation-message-value="Confirmer l'e-mail {{ utilisateur.email }} sans passer par le lien envoyé ?"
+                            data-action="submit->confirmation#confirmer"
+                        >
+                            <input type="hidden" name="_token" value="{{ csrf_token('confirmer-utilisateur') }}">
+                            <twig:ui:bouton type="submit" variante="secondaire" taille="sm" icone="lucide:mail-check">Confirmer l'e-mail</twig:ui:bouton>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            {{ form_start(roles, {attr: {novalidate: 'novalidate', class: 'px-6 pb-6 transition-opacity aria-busy:opacity-60 sm:px-8 sm:pb-8 motion-reduce:transition-none', 'data-controller': 'enregistrement-auto', 'data-action': 'change->enregistrement-auto#enregistrer'}}) }}
+                <div class="flex items-start gap-4">
+                    <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-charte bg-bleu-twist text-encre">
+                        {{ ux_icon('lucide:shield-check', {class: 'size-6', 'aria-hidden': 'true'}) }}
+                    </span>
+                    <div class="min-w-0">
+                        <h3 id="utilisateur-roles" class="text-2xl leading-tight">Rôles</h3>
+                        <p class="mt-1 text-pretty text-encre/80">Chaque case s'enregistre dès que tu la coches.</p>
+                    </div>
+                </div>
+                <div class="mt-5 md:pl-15">
+                    {{ form_errors(roles) }}
+                    {{ include('admin/utilisateur/_roles.html.twig', {champ: roles.roles}) }}
+                    <twig:ui:bouton type="submit" variante="secondaire" taille="sm" icone="lucide:check" class="mt-4" data-enregistrement-auto-target="bouton">Enregistrer les rôles</twig:ui:bouton>
+                </div>
+            {{ form_end(roles) }}
+        </section>
+
+        <section aria-labelledby="utilisateur-informations" class="rounded-charte border border-encre/15 bg-white">
+            <div class="flex items-start gap-4 p-6 sm:p-8">
+                <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-charte bg-bleu-twist text-encre">
+                    {{ ux_icon('lucide:user-round-pen', {class: 'size-6', 'aria-hidden': 'true'}) }}
+                </span>
+                <div class="min-w-0">
+                    <h2 id="utilisateur-informations" class="text-2xl leading-tight">Informations du compte</h2>
+                    <p class="mt-1 text-pretty text-encre/80">Corrige le profil du participant ou change-le d'équipe. Les modifications s'appliquent dès l'enregistrement.</p>
+                </div>
+            </div>
+
+            {{ form_start(informations, {attr: {novalidate: 'novalidate', 'data-controller': 'envoi', 'data-action': 'submit->envoi#patienter pageshow@window->envoi#reactiver'}}) }}
+                {% if informations.vars.errors|length > 0 %}
+                    <div class="px-6 pb-6 sm:px-8">{{ form_errors(informations) }}</div>
+                {% endif %}
+                {{ include('admin/utilisateur/_champs.html.twig', {formulaire: informations}) }}
+                <div class="flex flex-col-reverse gap-3 px-6 pb-6 sm:flex-row sm:justify-end sm:px-8 sm:pb-8">
+                    <twig:ui:bouton :href="path('app_admin_utilisateur', {pseudo: utilisateur.pseudo})" variante="secondaire">Annuler</twig:ui:bouton>
+                    <twig:ui:bouton type="submit" icone="lucide:check">Enregistrer les modifications</twig:ui:bouton>
+                </div>
+            {{ form_end(informations) }}
+        </section>
+
+        <section aria-labelledby="utilisateur-mot-de-passe" class="rounded-charte border border-encre/15 bg-white p-6 sm:p-8">
+            <div class="flex items-start gap-4">
+                <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-charte bg-bleu-twist text-encre">
+                    {{ ux_icon('lucide:key-round', {class: 'size-6', 'aria-hidden': 'true'}) }}
+                </span>
+                <div class="min-w-0">
+                    <h2 id="utilisateur-mot-de-passe" class="text-2xl leading-tight">Mot de passe</h2>
+                    <p class="mt-1 text-pretty text-encre/80">
+                        {% if mot_de_passe is null %}
+                            Pour ton propre compte, change ton mot de passe depuis <a href="{{ path('app_parametres') }}#mot-de-passe" class="font-semibold text-violet underline-offset-4 hover:underline">tes paramètres</a>.
+                        {% else %}
+                            Le mot de passe n'est jamais visible. Si tu en définis un nouveau, {{ utilisateur.pseudo }} devra le remplacer à sa prochaine connexion.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <ul class="mt-5 flex flex-wrap gap-2 md:pl-15">
+                {% if utilisateur.password is null %}
+                    <li class="inline-flex items-center gap-1.5 rounded-badge bg-encre/5 px-2 py-1 text-sm font-semibold">
+                        {{ ux_icon('lucide:key-round', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                        Aucun mot de passe : connexion Google uniquement
+                    </li>
+                {% elseif utilisateur.doitChangerMotDePasse %}
+                    <li class="inline-flex items-center gap-1.5 rounded-badge border border-rose px-2 py-1 text-sm font-semibold">
+                        {{ ux_icon('lucide:clock', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                        Provisoire : à changer à la prochaine connexion
+                    </li>
+                {% else %}
+                    <li class="inline-flex items-center gap-1.5 rounded-badge bg-vert px-2 py-1 text-sm font-semibold">
+                        {{ ux_icon('lucide:shield-check', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                        Choisi par le participant
+                    </li>
+                {% endif %}
+            </ul>
+
+            {% if mot_de_passe %}
+                {{ form_start(mot_de_passe, {attr: {novalidate: 'novalidate', class: 'mt-5 grid gap-5 md:pl-15', 'data-controller': 'envoi', 'data-action': 'submit->envoi#patienter pageshow@window->envoi#reactiver'}}) }}
+                    {{ form_errors(mot_de_passe) }}
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        {{ form_row(mot_de_passe.motDePasse.first) }}
+                        {{ form_row(mot_de_passe.motDePasse.second) }}
+                    </div>
+                    {{ form_errors(mot_de_passe.motDePasse) }}
+                    <twig:ui:bouton type="submit" variante="secondaire" icone="lucide:key-round" class="justify-self-start">Changer le mot de passe</twig:ui:bouton>
+                {{ form_end(mot_de_passe) }}
+            {% endif %}
+        </section>
+
+        <section aria-labelledby="utilisateur-jams" class="rounded-charte border border-encre/15 bg-white p-6 sm:p-8">
+            <div class="flex items-start gap-4">
+                <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-charte bg-bleu-twist text-encre">
+                    {{ ux_icon('lucide:trophy', {class: 'size-6', 'aria-hidden': 'true'}) }}
+                </span>
+                <div class="min-w-0">
+                    <h2 id="utilisateur-jams" class="text-2xl leading-tight">Jams passées</h2>
+                    <p class="mt-1 text-pretty text-encre/80">{{ historique is empty ? 'Aucune édition archivée pour ce compte.' : 'Les éditions archivées auxquelles ce compte a participé.' }}</p>
+                </div>
+            </div>
+            {% if historique is not empty %}
+                <ul class="mt-6 grid gap-2">
+                    {% for participation in historique %}
+                        <li class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-charte bg-encre/5 px-4 py-3">
+                            <span class="inline-flex h-10 shrink-0 items-center justify-center rounded-charte bg-violet px-3 font-titre text-papier">{{ participation.annee }}</span>
+                            <span class="min-w-0 grow">
+                                <span class="block truncate font-semibold">{{ participation.equipeEdition.nom }}</span>
+                                <span class="block text-sm text-encre/80">{{ participation.coequipiers|length }} coéquipier{{ participation.coequipiers|length > 1 ? 's' }}</span>
+                            </span>
+                            {% if participation.estChef %}
+                                <span class="shrink-0 rounded-badge bg-white px-2 py-1 text-sm font-semibold">Chef d'équipe</span>
+                            {% endif %}
+                            {% if participation.equipeEdition.classement %}
+                                <span class="shrink-0 rounded-badge bg-bleu-twist px-2 py-1 text-sm font-semibold">{{ participation.equipeEdition.classement }}{{ participation.equipeEdition.classement == 1 ? 're' : 'e' }} place</span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+{% endblock %}

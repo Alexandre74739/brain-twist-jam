@@ -200,6 +200,63 @@ final readonly class GestionEquipe
         });
     }
 
+    public function affecter(Utilisateur $membre, ?Equipe $cible): void
+    {
+        $ancienne = $membre->getEquipe();
+        if ($ancienne?->getId() === $cible?->getId()) {
+            return;
+        }
+
+        if (null !== $ancienne) {
+            $this->actualisation->signaler($ancienne, ...self::ZONES_COMPOSITION);
+        }
+
+        $connexion = $this->entityManager->getConnection();
+        $connexion->beginTransaction();
+
+        try {
+            if (null !== $cible) {
+                $this->equipes->verrouiller($cible);
+                if ($this->equipes->compterMembres($cible) >= Equipe::TAILLE_MAX) {
+                    throw new ActionEquipeImpossible(\sprintf('L\'équipe %s est déjà complète.', $cible->getNom()));
+                }
+            }
+
+            if (null !== $ancienne) {
+                $this->equipes->verrouiller($ancienne);
+                $successeur = $ancienne->estChef($membre) ? $ancienne->successeurDe($membre) : null;
+                $membre->quitterEquipe();
+                if (null !== $successeur) {
+                    $ancienne->nommerChef($successeur);
+                }
+            }
+
+            if (null !== $cible) {
+                $membre->rejoindre($cible);
+                $this->retirerSollicitations($membre);
+            }
+
+            $this->entityManager->flush();
+
+            if (null !== $ancienne && 0 === $this->equipes->compterMembres($ancienne)) {
+                $this->entityManager->remove($ancienne);
+                $this->entityManager->flush();
+            }
+
+            $connexion->commit();
+        } catch (\Throwable $erreur) {
+            if ($connexion->isTransactionActive()) {
+                $connexion->rollBack();
+            }
+
+            throw $erreur;
+        }
+
+        if (null !== $cible) {
+            $this->actualisation->signaler($cible, ...self::ZONES_COMPOSITION);
+        }
+    }
+
     private function integrer(Utilisateur $nouveau, Equipe $equipe, string $dejaEquipe): void
     {
         $connexion = $this->entityManager->getConnection();

@@ -33,6 +33,9 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
     #[ORM\Column(nullable: true)]
     private ?string $password = null;
 
+    #[ORM\Column(name: 'mot_de_passe_a_changer', options: ['default' => false])]
+    private bool $motDePasseAChanger = false;
+
     #[ORM\Column(length: 64, unique: true, nullable: true)]
     private ?string $googleId = null;
 
@@ -160,6 +163,25 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
     public function setPassword(string $password): static
     {
         $this->password = $password;
+
+        return $this;
+    }
+
+    public function doitChangerMotDePasse(): bool
+    {
+        return $this->motDePasseAChanger;
+    }
+
+    public function imposerChangementMotDePasse(): static
+    {
+        $this->motDePasseAChanger = true;
+
+        return $this;
+    }
+
+    public function confirmerChangementMotDePasse(): static
+    {
+        $this->motDePasseAChanger = false;
 
         return $this;
     }

@@ -1,0 +1,37 @@
+{% extends 'admin/page.html.twig' %}
+
+{% block titre_page %}Nouveau compte{% endblock %}
+
+{% block retour %}
+    <a href="{{ path('app_admin_utilisateurs') }}" class="mb-4 inline-flex items-center gap-2 py-1 font-semibold underline-offset-4 hover:text-violet hover:underline">
+        {{ ux_icon('lucide:arrow-left', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+        Tous les utilisateurs
+    </a>
+{% endblock %}
+
+{% block description %}Ajoute un participant, un membre du jury ou un partenaire. Le compte est actif dès sa création.{% endblock %}
+
+{% block contenu %}
+    <section aria-labelledby="nouveau-compte" class="rounded-charte border border-encre/15 bg-white">
+        <div class="flex items-start gap-4 p-6 sm:p-8">
+            <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-charte bg-bleu-twist text-encre">
+                {{ ux_icon('lucide:user-plus', {class: 'size-6', 'aria-hidden': 'true'}) }}
+            </span>
+            <div class="min-w-0">
+                <h2 id="nouveau-compte" class="text-2xl leading-tight">Informations du compte</h2>
+                <p class="mt-1 text-pretty text-encre/80">Tous les champs sont obligatoires, sauf les rôles et l'équipe.</p>
+            </div>
+        </div>
+
+        {{ form_start(formulaire, {attr: {novalidate: 'novalidate', 'data-controller': 'envoi', 'data-action': 'submit->envoi#patienter pageshow@window->envoi#reactiver'}}) }}
+            {% if formulaire.vars.errors|length > 0 %}
+                <div class="px-6 pb-6 sm:px-8">{{ form_errors(formulaire) }}</div>
+            {% endif %}
+            {{ include('admin/utilisateur/_champs.html.twig', {utilisateur: formulaire.vars.data}) }}
+            <div class="flex flex-col-reverse gap-3 px-6 pb-6 sm:flex-row sm:justify-end sm:px-8 sm:pb-8">
+                <twig:ui:bouton :href="path('app_admin_utilisateurs')" variante="secondaire">Annuler</twig:ui:bouton>
+                <twig:ui:bouton type="submit" icone="lucide:user-plus">Créer le compte</twig:ui:bouton>
+            </div>
+        {{ form_end(formulaire) }}
+    </section>
+{% endblock %}

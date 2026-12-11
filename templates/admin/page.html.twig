@@ -15,10 +15,10 @@
                 :texte="block('description')"
             />
 
-            <div class="mt-6 grid gap-6 sm:mt-10 sm:gap-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-12">
+            <div class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 sm:mt-10 sm:gap-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-12">
                 {{ include('admin/_navigation.html.twig') }}
 
-                <div class="grid min-w-0 content-start gap-8">
+                <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-8">
                     {% block contenu %}{% endblock %}
                 </div>
             </div>

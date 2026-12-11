@@ -1,0 +1,18 @@
+{% set case = 'inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-charte border border-encre/15 bg-white px-3 font-semibold transition-colors hover:border-encre/40 has-checked:border-violet has-checked:bg-violet/10 motion-reduce:transition-none' %}
+{% set aucun_role = champ|filter(choix => choix.vars.checked)|length == 0 %}
+
+<div class="flex flex-col gap-1.5" data-controller="roles" data-action="change->roles#synchroniser">
+    <div class="flex flex-wrap gap-2" role="group" aria-label="{{ champ.vars.label }}">
+        <label class="{{ case }}">
+            <input type="checkbox" class="mt-0.5 size-6 shrink-0 cursor-pointer accent-violet" {{ aucun_role ? 'checked' }} data-roles-target="participant">
+            Participant
+        </label>
+        {% for choix in champ %}
+            <label class="{{ case }}">
+                {{ form_widget(choix, {attr: {'data-roles-target': 'role'}}) }}
+                {{ choix.vars.label }}
+            </label>
+        {% endfor %}
+    </div>
+    {{ form_errors(champ) }}
+</div>
