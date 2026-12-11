@@ -119,7 +119,9 @@ export default class extends Controller {
                 }
             });
             const canal = this.ably.channels.get(this.canalValue);
-            canal.subscribe("message", (message) => this.recevoir(message.data));
+            canal.subscribe("message", (message) =>
+                this.recevoir(message.data),
+            );
             canal.subscribe("actualisation", (message) =>
                 this.signalerActualisation(message.data),
             );
@@ -159,11 +161,7 @@ export default class extends Controller {
         if (!donnees) {
             return;
         }
-        this.ajouter(
-            donnees.auteur === this.utilisateurValue
-                ? donnees.moi
-                : donnees.autre,
-        );
+        this.ajouter(donnees.html ?? "");
     }
 
     planifier() {
@@ -218,6 +216,12 @@ export default class extends Controller {
         );
         if (nouveaux.length === 0) {
             return;
+        }
+        for (const element of nouveaux) {
+            element.classList.toggle(
+                "moi",
+                Number(element.dataset.auteur) === this.utilisateurValue,
+            );
         }
 
         const fil = this.filTarget;

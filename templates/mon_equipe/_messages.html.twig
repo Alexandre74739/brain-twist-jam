@@ -1,7 +1,7 @@
 {% for message in messages %}
     {% set auteur = message.auteur %}
     {% set moi = auteur and auteur.id == (lecteur_id ?? app.user.id) %}
-    <li class="flex items-start gap-3 {{ moi ? 'flex-row-reverse' }}" data-id="{{ message.id }}">
+    <li class="group flex items-start gap-3 [&.moi]:flex-row-reverse {{ moi ? 'moi' }}" data-id="{{ message.id }}" data-auteur="{{ auteur ? auteur.id : 0 }}">
         {% if auteur %}
             <twig:ui:avatar :utilisateur="auteur" taille="sm"/>
         {% else %}
@@ -9,9 +9,10 @@
                 {{ ux_icon('lucide:user-round', {class: 'size-5'}) }}
             </span>
         {% endif %}
-        <div class="max-w-[80%] min-w-0 rounded-charte px-4 py-2.5 {{ moi ? 'bg-violet text-papier' : 'border border-encre/15 bg-white' }}">
-            <p class="flex flex-wrap items-baseline gap-x-2 text-sm {{ moi ? 'justify-end text-papier/85' : 'text-encre/75' }}">
-                <span class="font-semibold">{{ moi ? 'Toi' : (auteur ? auteur.pseudo : 'Ancien membre') }}</span>
+        <div class="max-w-[80%] min-w-0 rounded-charte border border-encre/15 bg-white px-4 py-2.5 group-[.moi]:border-transparent group-[.moi]:bg-violet group-[.moi]:text-papier">
+            <p class="flex flex-wrap items-baseline gap-x-2 text-sm text-encre/75 group-[.moi]:justify-end group-[.moi]:text-papier/85">
+                <span class="font-semibold group-[.moi]:hidden">{{ auteur ? auteur.pseudo : 'Ancien membre' }}</span>
+                <span class="hidden font-semibold group-[.moi]:inline">Toi</span>
                 <time datetime="{{ message.envoyeLe|date('c') }}">{{ message.envoyeLe|format_datetime('short', 'short', locale: 'fr', timezone: 'Europe/Paris') }}</time>
             </p>
             <p class="mt-0.5 text-base wrap-break-word whitespace-pre-line">{{ message.contenu }}</p>
