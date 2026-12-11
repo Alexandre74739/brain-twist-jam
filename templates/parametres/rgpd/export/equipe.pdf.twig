@@ -1,0 +1,38 @@
+{% set format_date = "d MMMM y 'à' HH'h'mm" %}
+{% set equipe = utilisateur.equipe %}
+
+<h2>Équipe</h2>
+{% if equipe %}
+    <table>
+        <tr><th>Équipe actuelle</th><td>{{ equipe.nom }}</td></tr>
+        <tr><th>Rôle</th><td>{{ equipe.estChef(utilisateur) ? 'Chef d\'équipe' : 'Membre' }}</td></tr>
+    </table>
+{% else %}
+    <p class="vide">Tu ne fais partie d'aucune équipe.</p>
+{% endif %}
+
+<h2>Demandes pour rejoindre une équipe</h2>
+{% if demandes is empty %}
+    <p class="vide">Aucune demande en cours.</p>
+{% else %}
+    {% for demande in demandes %}
+        <table style="page-break-inside: avoid;">
+            <tr><th>Équipe</th><td>{{ demande.equipe.nom }}</td></tr>
+            <tr><th>Envoyée le</th><td>{{ demande.creeLe|format_datetime(pattern: format_date, locale: 'fr', timezone: 'Europe/Paris') }}</td></tr>
+            <tr><th>Message</th><td>{{ demande.message ?? '—' }}</td></tr>
+        </table>
+    {% endfor %}
+{% endif %}
+
+<h2>Invitations reçues</h2>
+{% if invitations is empty %}
+    <p class="vide">Aucune invitation en attente.</p>
+{% else %}
+    {% for invitation in invitations %}
+        <table style="page-break-inside: avoid;">
+            <tr><th>Équipe</th><td>{{ invitation.equipe.nom }}</td></tr>
+            <tr><th>Reçue le</th><td>{{ invitation.creeLe|format_datetime(pattern: format_date, locale: 'fr', timezone: 'Europe/Paris') }}</td></tr>
+            <tr><th>Invité par</th><td>{{ invitation.invitePar ? invitation.invitePar.pseudo : '—' }}</td></tr>
+        </table>
+    {% endfor %}
+{% endif %}

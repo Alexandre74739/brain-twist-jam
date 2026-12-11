@@ -7,7 +7,7 @@
         <div class="mx-auto max-w-5xl">
             <h1 id="equipe-titre" class="text-[1.75rem] leading-[1.05] text-balance sm:text-4xl">Mon équipe</h1>
             <p class="mt-3 max-w-2xl text-lg text-pretty">
-                Tu n'as pas encore d'équipe. Crée la tienne et invite jusqu'à {{ constant('App\\Entity\\Equipe::TAILLE_MAX') - 1 }} coéquipiers, ou accepte une invitation reçue.
+                Tu n'as pas encore d'équipe. Crée la tienne et invite jusqu'à {{ constant('App\\Entity\\Equipe::TAILLE_MAX') - 1 }} coéquipiers, ou rejoins une équipe qui recrute.
             </p>
 
             <div class="mt-10 grid gap-6 lg:grid-cols-5 lg:gap-8">
@@ -34,12 +34,41 @@
                         <h2 id="rejoindre-titre" class="text-2xl leading-tight">Rejoindre une équipe</h2>
                     </div>
                     <p class="mt-4 text-pretty">
-                        Un membre de l'équipe doit t'inviter. Donne-lui ton pseudo&nbsp;:
+                        Trouve une équipe qui recrute et demande-lui à la rejoindre&nbsp;: ses membres recevront un e-mail.
+                    </p>
+                    <twig:ui:bouton :href="path('app_equipes', {recrute: 1, places: 1})" icone="lucide:search" class="mt-4 w-full">Trouver une équipe</twig:ui:bouton>
+                    <p class="mt-6 text-pretty">
+                        Tu connais déjà ton équipe&nbsp;? Donne ton pseudo à l'un de ses membres pour qu'il t'invite&nbsp;:
                     </p>
                     <p class="mt-3 inline-flex rounded-badge bg-encre px-3 py-1.5 font-titre text-lg text-papier uppercase">{{ app.user.pseudo }}</p>
                     <p class="mt-4 text-pretty text-encre/80">
                         Tu recevras un e-mail, et l'invitation apparaîtra sur cette page.
                     </p>
+
+                    {% if demandes is not empty %}
+                        <section aria-labelledby="demandes-envoyees" class="mt-6 border-t border-encre/15 pt-6">
+                            <h3 id="demandes-envoyees" class="scroll-mt-28 text-xl leading-tight">Demandes envoyées</h3>
+                            <p class="mt-1 text-encre/80">{{ demandes|length }} sur {{ constant('App\\Entity\\DemandeEquipe::EN_COURS_MAX') }} possibles. Dès que tu rejoins une équipe, les autres sont retirées.</p>
+                            <ul class="mt-4 divide-y divide-encre/15">
+                                {% for demande in demandes %}
+                                    <li class="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                                        <twig:equipe:logo :equipe="demande.equipe"/>
+                                        <div class="min-w-0 grow">
+                                            <a href="{{ path('app_equipe_fiche', {slug: demande.equipe.slug}) }}" class="block truncate font-semibold hover:text-violet">{{ demande.equipe.nom }}</a>
+                                            <p class="truncate text-sm text-encre/75">Envoyée le {{ demande.creeLe|format_date('medium', locale: 'fr', timezone: 'Europe/Paris') }}</p>
+                                        </div>
+                                        <form method="post" action="{{ path('app_equipe_demande_annuler', {id: demande.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('annuler-demande') }}">
+                                            <button type="submit" class="inline-flex size-10 items-center justify-center rounded-charte transition-colors hover:bg-rose/10" title="Annuler la demande">
+                                                {{ ux_icon('lucide:x', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                                                <span class="sr-only">Annuler la demande à {{ demande.equipe.nom }}</span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </section>
+                    {% endif %}
 
                     {% if invitations is not empty %}
                         <section aria-labelledby="invitations-titre" class="mt-6 border-t border-encre/15 pt-6">

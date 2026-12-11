@@ -10,10 +10,12 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\String\Slugger\AsciiSlugger;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: EquipeRepository::class)]
 #[UniqueEntity(fields: ['nom'], message: 'Ce nom d\'équipe est déjà pris.')]
+#[UniqueEntity(fields: ['slug'], message: 'Ce nom d\'équipe est déjà pris.', errorPath: 'nom')]
 class Equipe
 {
     public const int TAILLE_MAX = 4;
@@ -28,6 +30,9 @@ class Equipe
     #[Assert\Length(min: 3, max: 40, minMessage: 'Le nom doit faire au moins {{ limit }} caractères.', maxMessage: 'Le nom doit faire au plus {{ limit }} caractères.')]
     #[Assert\Regex(pattern: '/^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} \'’!?&.,_-]*\z/u', message: 'Le nom peut contenir des lettres, des chiffres, des espaces et un peu de ponctuation.')]
     private ?string $nom = null;
+
+    #[ORM\Column(length: 80, unique: true)]
+    private ?string $slug = null;
 
     #[ORM\Column]
     private bool $recrute = false;
@@ -77,8 +82,19 @@ class Equipe
     public function setNom(?string $nom): static
     {
         $this->nom = null === $nom ? null : trim($nom);
+        $this->slug = null === $this->nom ? null : self::slugifier($this->nom);
 
         return $this;
+    }
+
+    public function getSlug(): ?string
+    {
+        return $this->slug;
+    }
+
+    public static function slugifier(string $nom): string
+    {
+        return (new AsciiSlugger('fr'))->slug($nom)->lower()->toString();
     }
 
     public function isRecrute(): bool

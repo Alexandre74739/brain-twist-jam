@@ -1,0 +1,7 @@
+{% extends 'emails/base.html.twig' %}
+
+{% block titre %}Nouvelle demande pour ton équipe{% endblock %}
+{% block intro %}{{ demandeur }} veut rejoindre l'équipe <strong>{{ equipe }}</strong> pour la Brain Twist Jam. Connecte-toi pour lire sa demande et l'accepter ou la refuser.{% endblock %}
+{% block bouton %}Voir la demande{% endblock %}
+{% block validite %}{% endblock %}
+{% block pied %}Tous les membres de l'équipe reçoivent ce message. Le premier qui répond décide pour l'équipe.{% endblock %}
