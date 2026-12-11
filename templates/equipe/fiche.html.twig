@@ -1,0 +1,69 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ equipe.nom }}, équipe de la game jam · Brain Twist Jam{% endblock %}
+{% block description %}{{ equipe.nom }} participe à la Brain Twist Jam, la game jam de Grenoble : membres, profils recherchés et page itch.io de l'équipe.{% endblock %}
+
+{% set taille_max = constant('App\\Entity\\Equipe::TAILLE_MAX') %}
+
+{% block body %}
+    <section aria-labelledby="equipe-titre" class="px-5 pt-10 pb-20 sm:px-8 sm:pt-14 sm:pb-28 lg:px-12">
+        <div class="mx-auto max-w-6xl">
+            <a href="{{ path('app_equipes') }}" class="mb-6 inline-flex items-center gap-1.5 font-semibold text-violet underline-offset-4 hover:underline">
+                {{ ux_icon('lucide:arrow-left', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                Toutes les équipes
+            </a>
+
+            {{ include('mon_equipe/_entete.html.twig') }}
+
+            <div class="mt-10 grid gap-8 lg:grid-cols-5">
+                <section aria-labelledby="membres-titre" class="rounded-charte border border-encre/15 bg-white p-6 sm:p-8 lg:col-span-3">
+                    <div class="flex items-start gap-4">
+                        <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-charte bg-bleu-twist text-encre">
+                            {{ ux_icon('lucide:users', {class: 'size-6', 'aria-hidden': 'true'}) }}
+                        </span>
+                        <div class="min-w-0">
+                            <h2 id="membres-titre" class="text-2xl leading-tight">Membres</h2>
+                            <p class="mt-1 text-pretty text-encre/80">
+                                {% if equipe.estComplete %}
+                                    L'équipe est complète.
+                                {% else %}
+                                    Encore {{ equipe.placesRestantes }} place{{ equipe.placesRestantes > 1 ? 's' }} sur {{ taille_max }}.
+                                {% endif %}
+                                Créée le {{ equipe.creeLe|format_date('long', locale: 'fr', timezone: 'Europe/Paris') }}.
+                            </p>
+                        </div>
+                    </div>
+
+                    <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+                        {% for membre in equipe.membres %}
+                            <li class="flex items-center gap-3 rounded-charte border border-encre/15 bg-papier p-3">
+                                <twig:ui:avatar :utilisateur="membre"/>
+                                <div class="min-w-0">
+                                    <p class="truncate font-semibold">{{ membre.pseudo }}{% if membre is same as(app.user) %} <span class="font-normal text-encre/75">(toi)</span>{% endif %}</p>
+                                    {% if equipe.estChef(membre) %}
+                                        <p class="inline-flex items-center gap-1 text-sm text-encre/80">
+                                            {{ ux_icon('lucide:crown', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+                                            Chef d'équipe
+                                        </p>
+                                    {% endif %}
+                                </div>
+                            </li>
+                        {% endfor %}
+                        {% for place in equipe.placesRestantes > 0 ? 1..equipe.placesRestantes : [] %}
+                            <li class="flex items-center gap-3 rounded-charte border border-dashed border-encre/30 p-3 text-encre/70" aria-hidden="true">
+                                <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-encre/30">
+                                    {{ ux_icon('lucide:plus', {class: 'size-5'}) }}
+                                </span>
+                                Place libre
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+
+                <div class="lg:col-span-2">
+                    {{ include('equipe/_rejoindre.html.twig') }}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

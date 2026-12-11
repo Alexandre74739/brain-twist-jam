@@ -1,0 +1,102 @@
+import { Controller } from "@hotwired/stimulus";
+
+const DELAI = 300;
+
+export default class extends Controller {
+    static targets = ["formulaire", "champ", "resultats"];
+
+    disconnect() {
+        clearTimeout(this.minuteur);
+        this.requete?.abort();
+    }
+
+    filtrer(event) {
+        if (event.target !== this.champTarget) {
+            this.charger(this.urlFiltres());
+        }
+    }
+
+    saisir(event) {
+        if (event.target !== this.champTarget) {
+            return;
+        }
+        clearTimeout(this.minuteur);
+        this.minuteur = setTimeout(() => this.charger(this.urlFiltres()), DELAI);
+    }
+
+    envoyer(event) {
+        event.preventDefault();
+        clearTimeout(this.minuteur);
+        this.charger(this.urlFiltres());
+    }
+
+    effacer(event) {
+        event.preventDefault();
+        this.formulaireTarget.reset();
+        this.champTarget.value = "";
+        this.formulaireTarget
+            .querySelectorAll("input[type=checkbox]")
+            .forEach((caseACocher) => (caseACocher.checked = false));
+        const tous = this.formulaireTarget.querySelector(
+            'input[name=specialite][value=""]',
+        );
+        if (tous) {
+            tous.checked = true;
+        }
+        this.charger(this.urlFiltres());
+    }
+
+    async paginer(event) {
+        event.preventDefault();
+        await this.charger(new URL(event.currentTarget.href));
+        this.resultatsTarget.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+                .matches
+                ? "auto"
+                : "smooth",
+            block: "start",
+        });
+    }
+
+    urlFiltres() {
+        const url = new URL(this.formulaireTarget.action, window.location.origin);
+        for (const [nom, valeur] of new FormData(this.formulaireTarget)) {
+            if (String(valeur).trim() !== "") {
+                url.searchParams.set(nom, String(valeur).trim());
+            }
+        }
+        return url;
+    }
+
+    async charger(url) {
+        this.requete?.abort();
+        this.requete = new AbortController();
+
+        this.resultatsTarget.setAttribute("aria-busy", "true");
+        try {
+            const reponse = await fetch(url, {
+                signal: this.requete.signal,
+                headers: { "X-Requested-With": "XMLHttpRequest" },
+            });
+            if (!reponse.ok) {
+                window.location.assign(url);
+                return;
+            }
+            const page = new DOMParser().parseFromString(
+                await reponse.text(),
+                "text/html",
+            );
+            const resultats = page.getElementById(this.resultatsTarget.id);
+            if (resultats) {
+                this.resultatsTarget.replaceChildren(...resultats.childNodes);
+                window.history.replaceState(null, "", url);
+            }
+        } catch (erreur) {
+            if (erreur.name !== "AbortError") {
+                window.location.assign(url);
+            }
+        } finally {
+            this.resultatsTarget.setAttribute("aria-busy", "false");
+        }
+    }
+}

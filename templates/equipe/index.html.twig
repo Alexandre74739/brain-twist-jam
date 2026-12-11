@@ -1,0 +1,178 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Équipes de la game jam · Brain Twist Jam{% endblock %}
+{% block description %}Les équipes de la Brain Twist Jam, la game jam de Grenoble : trouve une équipe qui recrute ton profil dev, design ou marketing et envoie-lui une demande.{% endblock %}
+
+{% set chiffres = [
+    {valeur: statistiques.equipes, libelle: statistiques.equipes > 1 ? 'équipes' : 'équipe'},
+    {valeur: statistiques.recrutent, libelle: statistiques.recrutent > 1 ? 'recrutent' : 'recrute'},
+    {valeur: statistiques.places, libelle: statistiques.places > 1 ? 'places libres' : 'place libre'},
+] %}
+{% set profils = [{valeur: '', libelle: 'Tous', actif: 'has-checked:border-encre has-checked:bg-encre has-checked:text-papier'}]|merge(specialites|map(s => {
+    valeur: s.value,
+    libelle: s.libelle,
+    actif: {dev: 'has-checked:border-vert has-checked:bg-vert has-checked:text-encre', design: 'has-checked:border-rose has-checked:bg-rose has-checked:text-papier', marketing: 'has-checked:border-violet has-checked:bg-violet has-checked:text-papier'}[s.value],
+})) %}
+{% set profil_choisi = filtre.specialiteChoisie ? filtre.specialiteChoisie.value : '' %}
+{% set puce = 'inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-charte border border-encre/15 bg-white px-3.5 font-semibold whitespace-nowrap transition-colors select-none hover:border-encre/40 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-bleu-twist motion-reduce:transition-none' %}
+
+{% block body %}
+    <section aria-labelledby="equipes-titre" class="px-5 pt-10 pb-20 sm:px-8 sm:pt-14 sm:pb-28 lg:px-12" data-controller="filtres-equipes">
+        <div class="mx-auto max-w-6xl">
+            <header class="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+                <div>
+                    <h1 id="equipes-titre" class="text-[1.75rem] leading-[1.05] text-balance sm:text-4xl lg:text-5xl">Les équipes de la jam</h1>
+                    <p class="mt-3 max-w-[54ch] text-lg text-pretty">
+                        Découvre qui crée son jeu vidéo pendant la Brain Twist Jam&nbsp;: membres, profils recherchés, page itch.io.
+                        Une équipe cherche ton profil, dev, design ou marketing&nbsp;? Envoie-lui ta demande.
+                    </p>
+                    {% if demandees is not empty or invitantes is not empty %}
+                        {% set morceaux = [] %}
+                        {% if demandees is not empty %}{% set morceaux = morceaux|merge([demandees|length ~ ' demande' ~ (demandees|length > 1 ? 's') ~ ' en cours']) %}{% endif %}
+                        {% if invitantes is not empty %}{% set morceaux = morceaux|merge([invitantes|length ~ ' invitation' ~ (invitantes|length > 1 ? 's') ~ ' reçue' ~ (invitantes|length > 1 ? 's')]) %}{% endif %}
+                        <a href="{{ path('app_profil_equipe') }}" class="group mt-4 inline-flex items-center gap-1.5 font-semibold text-violet underline-offset-4 hover:underline">
+                            {{ ux_icon('lucide:send', {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
+                            {{ morceaux|join(' · ') }}
+                            {{ ux_icon('lucide:arrow-right', {class: 'size-5 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none', 'aria-hidden': 'true'}) }}
+                        </a>
+                    {% endif %}
+                </div>
+
+                <dl class="grid grid-cols-3 gap-px overflow-hidden rounded-charte border border-encre/15 bg-encre/15">
+                    {% for chiffre in chiffres %}
+                        <div class="flex flex-col-reverse bg-papier px-4 py-3 sm:px-6 sm:py-4">
+                            <dt class="text-sm font-semibold sm:text-base">{{ chiffre.libelle }}</dt>
+                            <dd class="font-titre text-3xl leading-none sm:text-4xl {{ loop.index == 2 ? 'text-violet' }}">{{ chiffre.valeur }}</dd>
+                        </div>
+                    {% endfor %}
+                </dl>
+            </header>
+
+            <form
+                method="get"
+                action="{{ path('app_equipes') }}"
+                role="search"
+                aria-label="Filtrer les équipes"
+                class="sticky top-[5.75rem] z-30 -mx-5 mt-10 border-y border-encre/15 bg-papier px-5 py-3 sm:top-[7.25rem] sm:mx-0 sm:rounded-charte sm:border sm:bg-white sm:p-3"
+                data-filtres-equipes-target="formulaire"
+                data-action="change->filtres-equipes#filtrer input->filtres-equipes#saisir submit->filtres-equipes#envoyer"
+            >
+                <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
+                    <div class="relative min-w-0 grow">
+                        <label for="filtre-nom" class="sr-only">Nom de l'équipe</label>
+                        {{ ux_icon('lucide:search', {class: 'pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-encre/60', 'aria-hidden': 'true'}) }}
+                        <input type="search" id="filtre-nom" name="nom" value="{{ filtre.recherche }}" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Rechercher une équipe" class="champ min-h-10 py-1.5 pl-10" data-filtres-equipes-target="champ">
+                    </div>
+
+                    <div class="-mx-5 flex gap-2 overflow-x-auto px-5 pb-0.5 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:overflow-visible">
+                        <fieldset class="contents">
+                            <legend class="sr-only">Profil recherché</legend>
+                            {% for profil in profils %}
+                                <label class="{{ puce }} {{ profil.actif }}">
+                                    <input type="radio" name="specialite" value="{{ profil.valeur }}" class="sr-only" {{ profil_choisi == profil.valeur ? 'checked' }}>
+                                    {{ profil.libelle }}
+                                </label>
+                            {% endfor %}
+                        </fieldset>
+
+                        <span class="mx-1 w-px shrink-0 self-stretch bg-encre/15" aria-hidden="true"></span>
+
+                        <fieldset class="contents">
+                            <legend class="sr-only">Disponibilité</legend>
+                            {% for option in [{nom: 'recrute', libelle: 'Recrute', actif: filtre.recrute}, {nom: 'places', libelle: 'Places libres', actif: filtre.places}] %}
+                                <label class="{{ puce }} has-checked:border-encre has-checked:bg-encre has-checked:text-papier">
+                                    <input type="checkbox" name="{{ option.nom }}" value="1" class="peer sr-only" {{ option.actif ? 'checked' }}>
+                                    {{ ux_icon('lucide:check', {class: 'hidden size-4 shrink-0 peer-checked:block', 'aria-hidden': 'true'}) }}
+                                    {{ option.libelle }}
+                                </label>
+                            {% endfor %}
+                        </fieldset>
+                    </div>
+                </div>
+                <button type="submit" class="sr-only">Filtrer</button>
+            </form>
+
+            <div id="resultats-equipes" class="mt-6 scroll-mt-48 transition-opacity aria-busy:opacity-50 motion-reduce:transition-none" data-filtres-equipes-target="resultats" aria-busy="false">
+                <div class="flex min-h-11 flex-wrap items-center justify-between gap-3">
+                    <p class="font-semibold" aria-live="polite">
+                        {% if total == 0 %}
+                            Aucune équipe
+                        {% else %}
+                            {{ total }} équipe{{ total > 1 ? 's' }}{% if filtre.estActif %} trouvée{{ total > 1 ? 's' }}{% endif %}
+                        {% endif %}
+                    </p>
+                    {% if filtre.estActif %}
+                        <a href="{{ path('app_equipes') }}" class="inline-flex items-center gap-1.5 font-semibold text-violet underline-offset-4 hover:underline" data-action="filtres-equipes#effacer">
+                            {{ ux_icon('lucide:x', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                            Effacer les filtres
+                        </a>
+                    {% endif %}
+                </div>
+
+                {% if equipes is empty %}
+                    <div class="mt-4 flex flex-col items-center rounded-charte border border-encre/15 bg-white px-6 py-14 text-center">
+                        <span class="inline-flex size-14 items-center justify-center rounded-full bg-bleu-twist text-encre">
+                            {{ ux_icon(filtre.estActif ? 'lucide:search' : 'lucide:users', {class: 'size-7', 'aria-hidden': 'true'}) }}
+                        </span>
+                        <h2 class="mt-5 text-xl">{{ filtre.estActif ? 'Personne ne correspond' : 'Aucune équipe pour l\'instant' }}</h2>
+                        <p class="mt-2 max-w-[45ch] text-pretty text-encre/80">
+                            {% if filtre.estActif %}
+                                Essaie un autre nom ou retire un filtre.
+                            {% elseif app.user.equipe %}
+                                Ton équipe est la seule inscrite pour le moment.
+                            {% else %}
+                                Lance la tienne et invite tes coéquipiers&nbsp;: elle sera la première de la liste.
+                            {% endif %}
+                        </p>
+                        {% if filtre.estActif %}
+                            <twig:ui:bouton :href="path('app_equipes')" variante="secondaire" icone="lucide:x" class="mt-6" data-action="filtres-equipes#effacer">Effacer les filtres</twig:ui:bouton>
+                        {% elseif not app.user.equipe %}
+                            <twig:ui:bouton :href="path('app_profil_equipe')" icone="lucide:plus" class="mt-6">Créer mon équipe</twig:ui:bouton>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <h2 class="sr-only">Liste des équipes</h2>
+                    <ul class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        {% for equipe in equipes %}
+                            <li class="grid">
+                                <twig:equipe:carte
+                                    :equipe="equipe"
+                                    :statut="equipe.id in demandees ? 'demande' : (equipe.id in invitantes ? 'invitation' : null)"
+                                />
+                            </li>
+                        {% endfor %}
+                    </ul>
+
+                    {% if pages > 1 %}
+                        {% set case = 'inline-flex size-11 items-center justify-center rounded-charte font-titre' %}
+                        <nav aria-label="Pages" class="mt-10 flex flex-wrap items-center justify-center gap-2">
+                            {% if filtre.page > 1 %}
+                                <a href="{{ path('app_equipes', filtre.parametres(filtre.page - 1)) }}" class="{{ case }} border border-encre/15 bg-white transition-colors hover:border-encre/40" data-action="filtres-equipes#paginer">
+                                    {{ ux_icon('lucide:chevron-left', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                                    <span class="sr-only">Page précédente</span>
+                                </a>
+                            {% endif %}
+                            {% for numero in 1..pages %}
+                                {% if not (numero == 1 or numero == pages or (numero - filtre.page)|abs <= 1) %}
+                                    {% if numero == 2 or numero == pages - 1 %}
+                                        <span class="{{ case }}" aria-hidden="true">…</span>
+                                    {% endif %}
+                                {% elseif numero == filtre.page %}
+                                    <span aria-current="page" class="{{ case }} bg-violet text-papier">{{ numero }}</span>
+                                {% else %}
+                                    <a href="{{ path('app_equipes', filtre.parametres(numero)) }}" class="{{ case }} border border-encre/15 bg-white transition-colors hover:border-encre/40" data-action="filtres-equipes#paginer">{{ numero }}</a>
+                                {% endif %}
+                            {% endfor %}
+                            {% if filtre.page < pages %}
+                                <a href="{{ path('app_equipes', filtre.parametres(filtre.page + 1)) }}" class="{{ case }} border border-encre/15 bg-white transition-colors hover:border-encre/40" data-action="filtres-equipes#paginer">
+                                    {{ ux_icon('lucide:chevron-right', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                                    <span class="sr-only">Page suivante</span>
+                                </a>
+                            {% endif %}
+                        </nav>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </section>
+{% endblock %}
