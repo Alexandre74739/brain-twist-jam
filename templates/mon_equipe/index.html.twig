@@ -25,9 +25,6 @@
                 <div class="contents lg:col-span-2 lg:grid lg:content-start lg:gap-8">
                     <div class="grid content-start gap-8 max-lg:-order-1">
                         {{ include('mon_equipe/_inviter.html.twig') }}
-                        <twig:ui:carte_lien :href="path('app_profil_jeu')" icone="lucide:gamepad-2" titre="Notre jeu">
-                            Dépose le jeu de l'équipe et vos rendus avant la date limite.
-                        </twig:ui:carte_lien>
                         {{ include('mon_equipe/_informations.html.twig') }}
                     </div>
                     {{ include('mon_equipe/_quitter.html.twig') }}
