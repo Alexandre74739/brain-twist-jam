@@ -1,5 +1,5 @@
-import { Controller } from '@hotwired/stimulus';
-import { animate, inView, stagger } from 'motion';
+import { Controller } from "@hotwired/stimulus";
+import { animate, inView, stagger } from "motion";
 
 /*
  * Arrivée des textes avec Motion, une seule fois.
@@ -13,9 +13,9 @@ import { animate, inView, stagger } from 'motion';
  * et affichées directement si le visiteur demande moins d'animations.
  */
 export default class extends Controller {
-    static targets = ['element'];
+    static targets = ["element"];
     static values = {
-        declencheur: { type: String, default: 'chargement' },
+        declencheur: { type: String, default: "chargement" },
         delai: { type: Number, default: 0.15 },
         ecart: { type: Number, default: 0.2 },
         duree: { type: Number, default: 0.6 },
@@ -24,18 +24,30 @@ export default class extends Controller {
     };
 
     connect() {
-        document.documentElement.classList.add('motion-pret');
+        document.documentElement.classList.add("motion-pret");
 
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            this.elementTargets.forEach((el) => { el.style.opacity = '1'; });
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            this.elementTargets.forEach((el) => {
+                el.style.opacity = "1";
+            });
             return;
         }
 
-        if (this.declencheurValue === 'scroll') {
-            this.arreter = inView(this.element, () => {
-                this.jouer();
-                this.arreter?.();
-            }, { amount: this.seuilValue });
+        if (this.declencheurValue === "scroll") {
+            this.arreter = inView(
+                this.element,
+                () => {
+                    this.jouer();
+                    this.arreter?.();
+                },
+                {
+                    amount: Math.min(
+                        this.seuilValue,
+                        (window.innerHeight * 0.5) /
+                            Math.max(this.element.offsetHeight, 1),
+                    ),
+                },
+            );
         } else {
             this.jouer();
         }
@@ -52,7 +64,9 @@ export default class extends Controller {
             {
                 duration: this.dureeValue,
                 ease: [0.22, 1, 0.36, 1],
-                delay: stagger(this.ecartValue, { startDelay: this.delaiValue }),
+                delay: stagger(this.ecartValue, {
+                    startDelay: this.delaiValue,
+                }),
             },
         );
     }
