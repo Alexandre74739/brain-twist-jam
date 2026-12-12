@@ -24,6 +24,13 @@ class EvenementPlanning
     #[ORM\Column(length: 20, enumType: TypeEvenement::class, options: ['default' => 'evenement'])]
     private TypeEvenement $type = TypeEvenement::Evenement;
 
+    #[ORM\Column(options: ['default' => true])]
+    private bool $valide = true;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?Utilisateur $proposePar = null;
+
     #[ORM\Column(length: 80)]
     #[Assert\NotBlank(message: 'Donne un titre à l\'événement.')]
     #[Assert\Length(max: 80, maxMessage: 'Le titre ne doit pas dépasser {{ limit }} caractères.')]
@@ -64,6 +71,30 @@ class EvenementPlanning
     public function setType(TypeEvenement $type): static
     {
         $this->type = $type;
+
+        return $this;
+    }
+
+    public function isValide(): bool
+    {
+        return $this->valide;
+    }
+
+    public function setValide(bool $valide): static
+    {
+        $this->valide = $valide;
+
+        return $this;
+    }
+
+    public function getProposePar(): ?Utilisateur
+    {
+        return $this->proposePar;
+    }
+
+    public function setProposePar(?Utilisateur $proposePar): static
+    {
+        $this->proposePar = $proposePar;
 
         return $this;
     }

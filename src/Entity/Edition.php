@@ -23,6 +23,14 @@ class Edition
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $themeReveleLe = null;
 
+    #[ORM\Column(nullable: true)]
+    #[Assert\GreaterThan(propertyPath: 'themeReveleLe', message: 'La fin du rendu doit venir après la révélation du thème.')]
+    private ?\DateTimeImmutable $renduLe = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Assert\GreaterThan(propertyPath: 'renduLe', message: 'Les résultats doivent venir après la fin du rendu.')]
+    private ?\DateTimeImmutable $resultatsLe = null;
+
     #[ORM\Column(options: ['default' => false])]
     private bool $enCours = false;
 
@@ -56,6 +64,30 @@ class Edition
     public function setThemeReveleLe(?\DateTimeImmutable $themeReveleLe): static
     {
         $this->themeReveleLe = $themeReveleLe;
+
+        return $this;
+    }
+
+    public function getRenduLe(): ?\DateTimeImmutable
+    {
+        return $this->renduLe;
+    }
+
+    public function setRenduLe(?\DateTimeImmutable $renduLe): static
+    {
+        $this->renduLe = $renduLe;
+
+        return $this;
+    }
+
+    public function getResultatsLe(): ?\DateTimeImmutable
+    {
+        return $this->resultatsLe;
+    }
+
+    public function setResultatsLe(?\DateTimeImmutable $resultatsLe): static
+    {
+        $this->resultatsLe = $resultatsLe;
 
         return $this;
     }
