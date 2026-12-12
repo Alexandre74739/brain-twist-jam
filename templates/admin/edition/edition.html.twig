@@ -12,12 +12,26 @@
 {% block description %}{{ edition.enCours ? 'Édition en cours : son thème et son planning sont ceux que voient les participants connectés, dès maintenant.' : 'Édition en préparation : elle reste invisible des participants tant que tu ne la passes pas en cours.' }}{% endblock %}
 
 {% block contenu %}
+    {% set en_attente = evenements|filter(evenement => not evenement.valide) %}
+    {% if en_attente is not empty %}
+        <section id="a-valider" aria-labelledby="edition-a-valider" class="scroll-mt-32">
+            <h2 id="edition-a-valider" class="text-2xl leading-tight">À valider</h2>
+            <p class="mt-1 text-encre/80">Annonces proposées par le jury. Elles restent invisibles tant que tu ne les valides pas.</p>
+            <ul class="mt-6 grid gap-3">
+                {% for evenement in en_attente %}
+                    <li>{{ include('admin/edition/_evenement.html.twig') }}</li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
     <div class="grid gap-8 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
         <section aria-labelledby="edition-planning" class="min-w-0">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <h2 id="edition-planning" class="text-2xl leading-tight">Planning</h2>
-                    <p class="mt-1 text-encre/80">{{ evenements|length }} événement{{ evenements|length > 1 ? 's' : '' }}, du plus proche au plus lointain.</p>
+                    {% set nombre = evenements|length - en_attente|length %}
+                    <p class="mt-1 text-encre/80">{{ nombre }} événement{{ nombre > 1 ? 's' : '' }}, du plus proche au plus lointain.</p>
                 </div>
                 <twig:ui:bouton :href="path('app_admin_evenement_nouveau', {annee: edition.annee})" icone="lucide:plus" taille="sm">Ajouter un événement</twig:ui:bouton>
             </div>
@@ -32,7 +46,7 @@
                 </div>
             {% else %}
                 <ul class="mt-6 grid gap-3">
-                    {% for evenement in evenements %}
+                    {% for evenement in evenements|filter(evenement => evenement.valide) %}
                         <li>{{ include('admin/edition/_evenement.html.twig') }}</li>
                     {% endfor %}
                 </ul>

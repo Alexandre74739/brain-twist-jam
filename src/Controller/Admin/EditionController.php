@@ -110,6 +110,17 @@ final class EditionController extends AbstractController
         return $this->enregistrerEvenement($request, (new EvenementPlanning($edition))->setType($type ?? TypeEvenement::Evenement), 'L\'événement est ajouté au planning.');
     }
 
+    #[Route('/{annee}/evenements/{id}/valider', name: 'app_admin_evenement_valider', methods: ['POST'])]
+    #[IsCsrfTokenValid('valider-evenement', tokenKey: '_token')]
+    public function validerEvenement(#[MapEntity(mapping: ['annee' => 'edition', 'id' => 'id'])] EvenementPlanning $evenement): Response
+    {
+        $evenement->setValide(true);
+        $this->entityManager->flush();
+        $this->addFlash('succes', 'L\'annonce est validée : elle apparaît dans le planning.');
+
+        return $this->redirectToRoute('app_admin_edition', ['annee' => $evenement->getEdition()->getAnnee()], Response::HTTP_SEE_OTHER);
+    }
+
     #[Route('/{annee}/evenements/{id}/modifier', name: 'app_admin_evenement', methods: ['GET', 'POST'])]
     public function modifierEvenement(
         Request $request,

@@ -19,6 +19,9 @@
                 {{ meme_jour ? evenement.finLe|format_time(pattern: 'HH:mm', locale: 'fr') : evenement.finLe|format_datetime(pattern: "EEE d MMM, HH:mm", locale: 'fr') }}
             {% endif %}
         </p>
+        {% if evenement.proposePar %}
+            <p class="mt-1 text-sm text-encre/80">Proposée par @{{ evenement.proposePar.pseudo }}</p>
+        {% endif %}
         {% if evenement.description %}
             <p class="mt-2 line-clamp-3 text-pretty text-encre/80">{{ evenement.description }}</p>
         {% endif %}
@@ -26,6 +29,15 @@
 
     {% if actions %}
     <div class="flex shrink-0 flex-col gap-1 sm:flex-row">
+        {% if not evenement.valide %}
+            <form method="post" action="{{ path('app_admin_evenement_valider', {annee: evenement.edition.annee, id: evenement.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('valider-evenement') }}">
+                <button type="submit" class="inline-flex size-10 cursor-pointer items-center justify-center rounded-charte transition-colors hover:bg-vert/15" title="Valider">
+                    {{ ux_icon('lucide:check', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                    <span class="sr-only">Valider « {{ evenement.titre }} »</span>
+                </button>
+            </form>
+        {% endif %}
         <a href="{{ path('app_admin_evenement', {annee: evenement.edition.annee, id: evenement.id}) }}" class="inline-flex size-10 items-center justify-center rounded-charte transition-colors hover:bg-bleu-twist/10" title="Modifier">
             {{ ux_icon('lucide:pencil', {class: 'size-5', 'aria-hidden': 'true'}) }}
             <span class="sr-only">Modifier « {{ evenement.titre }} »</span>
