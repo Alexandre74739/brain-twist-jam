@@ -78,7 +78,7 @@ final class EditionController extends AbstractController
 
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
             $this->entityManager->flush();
-            $this->addFlash('succes', 'Le thème de l\'édition est à jour.');
+            $this->addFlash('succes', 'L\'édition est à jour.');
 
             return $this->redirectToRoute('app_admin_edition', ['annee' => $edition->getAnnee()], Response::HTTP_SEE_OTHER);
         }
