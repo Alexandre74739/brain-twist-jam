@@ -1,0 +1,31 @@
+{% props element %}
+
+{% set format = "EEEE d MMMM 'à' HH'h'mm" %}
+
+<twig:ui:modale id="planning-detail-{{ element.id }}" :titre="element.titre">
+    <twig:block name="entete">
+        <twig:planning:type :type="element.type"/>
+    </twig:block>
+
+    <twig:block name="sous_titre">
+        <p class="mt-2 font-semibold">
+            {% if not element.fin %}
+                {{ element.debut|format_datetime(pattern: format, locale: 'fr')|capitalize }}
+            {% elseif element.surPlusieursJours %}
+                Du {{ element.debut|format_datetime(pattern: format, locale: 'fr') }} au {{ element.fin|format_datetime(pattern: format, locale: 'fr') }}
+            {% else %}
+                {{ element.debut|format_date(pattern: 'EEEE d MMMM', locale: 'fr')|capitalize }}, de {{ element.debut|format_time(pattern: "HH'h'mm", locale: 'fr') }} à {{ element.fin|format_time(pattern: "HH'h'mm", locale: 'fr') }}
+            {% endif %}
+        </p>
+    </twig:block>
+
+    {% if element.masque %}
+        <p class="text-pretty">Ce twist reste secret jusqu'à sa révélation. Il tombe pour toutes les équipes en même temps, ici et sur le Discord.</p>
+    {% else %}
+        {% for paragraphe in (element.description ?? '')|split("\n")|map(p => p|trim)|filter(p => p is not empty) %}
+            <p class="text-pretty">{{ paragraphe }}</p>
+        {% else %}
+            <p class="text-encre/80">Pas d'infos en plus pour l'instant.</p>
+        {% endfor %}
+    {% endif %}
+</twig:ui:modale>

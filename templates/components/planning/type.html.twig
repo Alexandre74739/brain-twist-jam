@@ -1,0 +1,9 @@
+{% props type %}
+
+<span {{ attributes.defaults({class: 'inline-flex size-16 shrink-0 items-center justify-center rounded-full ' ~ {evenement: 'bg-violet text-papier', twist: 'bg-bleu-twist text-encre', annonce: 'bg-encre text-papier', resultats: 'bg-vert text-encre'}[type.value]}) }} aria-hidden="true">
+    {% if type.icone == 'spirale' %}
+        <span class="block size-8 bg-current mask-no-repeat mask-size-[100%_100%]" style="mask-image: url('{{ asset('images/formes/spirale.svg') }}')"></span>
+    {% else %}
+        {{ ux_icon(type.icone, {class: 'size-8'}) }}
+    {% endif %}
+</span>
