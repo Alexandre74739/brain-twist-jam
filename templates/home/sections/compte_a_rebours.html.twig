@@ -50,8 +50,8 @@
         </div>
 
         <div data-entree-target="element" class="mx-auto flex w-full max-w-max flex-col gap-4">
-            <div {% if termine %}hidden{% endif %} data-compte-a-rebours-target="compteur">
-                <ul role="timer" aria-labelledby="rebours-titre" class="grid grid-cols-4 gap-px overflow-hidden rounded-charte border border-encre/15 bg-encre/15">
+            <div {% if termine %}hidden{% endif %} role="timer" aria-labelledby="rebours-titre" data-compte-a-rebours-target="compteur">
+                <ul class="grid grid-cols-4 gap-px overflow-hidden rounded-charte border border-encre/15 bg-encre/15">
                     {% for unite in unites %}
                         <li class="flex min-w-[4.5rem] flex-col items-center bg-papier px-3 py-4 sm:min-w-28 sm:px-4 sm:py-5">
                             <span class="font-titre text-3xl leading-none tabular-nums sm:text-5xl" data-compte-a-rebours-target="{{ unite.cle }}">{{ '%02d'|format(unite.valeur) }}</span>
