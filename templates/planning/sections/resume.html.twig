@@ -1,0 +1,164 @@
+{% set edition = planning.edition %}
+{% set phase = planning.phaseCourante %}
+{% set prochain = planning.prochain %}
+{% set equipe = app.user ? app.user.equipe : null %}
+{% set format = "d MMMM 'à' HH'h'mm" %}
+{% set intitule = 'font-titre text-base uppercase text-encre/80' %}
+{% set action = 'group -mx-2 flex min-h-12 items-center gap-3 rounded-charte px-2 py-2 text-lg font-semibold transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none' %}
+{% set fleche = 'ml-auto size-5 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none' %}
+
+<aside aria-labelledby="planning-resume" class="overflow-hidden rounded-charte border border-encre/15 bg-white lg:sticky lg:top-(--haut-panneau,8rem)">
+<details class="deroulant panneau-ouvert" data-controller="deroulant panneau">
+    <summary data-action="click->panneau#garder click->deroulant#basculer" class="block cursor-pointer list-none bg-violet p-6 text-papier focus-visible:outline-3 focus-visible:-outline-offset-6 focus-visible:outline-papier lg:cursor-default [&::-webkit-details-marker]:hidden">
+        <span class="flex items-start gap-4">
+            <span class="grid min-w-0 grow">
+                <span class="font-semibold">Brain Twist Jam {{ edition.annee }}</span>
+                {% if planning.estTerminee %}
+                    <h2 id="planning-resume" class="mt-1 font-titre text-3xl leading-tight uppercase">C'est fini&nbsp;!</h2>
+                {% elseif not planning.aCommence %}
+                    {% set reste = planning.joursAvantLancement %}
+                    <h2 id="planning-resume" class="mt-1 font-titre text-3xl leading-tight uppercase">
+                        {{ reste == 0 ? 'C\'est aujourd\'hui' : 'Plus que ' ~ reste ~ ' jour' ~ (reste > 1 ? 's') }}
+                    </h2>
+                {% else %}
+                    <h2 id="planning-resume" class="mt-1 font-titre text-3xl leading-tight uppercase">Jour {{ planning.jourCourant }} sur {{ planning.duree }}</h2>
+                {% endif %}
+            </span>
+        </span>
+        <span class="mt-3 block text-lg text-pretty">
+            {% if planning.estTerminee %}
+                Les résultats sont tombés. Merci à toutes les équipes d'avoir joué le jeu.
+            {% elseif not planning.aCommence %}
+                Le thème tombe le {{ planning.lancement|format_datetime(pattern: format, locale: 'fr') }}. Le chrono démarre avec lui.
+            {% elseif phase and phase.cle == 'creation' %}
+                Tu as jusqu'au {{ phase.fin|format_datetime(pattern: format, locale: 'fr') }} pour rendre ton jeu sur itch.io.
+            {% elseif phase and phase.cle == 'votes' %}
+                Les jeux sont rendus. Le jury y joue et les note jusqu'au {{ phase.fin|format_datetime(pattern: format, locale: 'fr') }}.
+            {% endif %}
+        </span>
+        {% if planning.themeVisible %}
+            <span class="mt-4 flex flex-wrap items-baseline gap-x-3">
+                <span class="font-semibold">Thème</span>
+                <span class="font-titre text-2xl leading-tight uppercase wrap-break-word">{{ edition.theme }}</span>
+            </span>
+        {% endif %}
+        <span class="-mx-6 mt-6 -mb-6 flex items-center justify-between gap-4 bg-white px-6 py-4 text-encre lg:hidden">
+            <span class="font-titre text-lg uppercase">Tes raccourcis</span>
+            <span class="deroulant-rond flex size-11 shrink-0 items-center justify-center rounded-full border border-encre/15" aria-hidden="true">
+                {{ ux_icon('lucide:chevron-down', {class: 'size-5'}) }}
+            </span>
+        </span>
+    </summary>
+
+    <div class="overflow-hidden" data-deroulant-panneau>
+    <div class="grid gap-7 p-6" data-deroulant-contenu>
+        {% if prochain %}
+            <section aria-labelledby="planning-prochain">
+                <h3 id="planning-prochain" class="{{ intitule }}">À suivre</h3>
+                <button
+                    type="button"
+                    class="{{ action }} mt-2 w-[calc(100%+1rem)] cursor-pointer text-left"
+                    aria-haspopup="dialog"
+                    aria-controls="planning-detail-{{ prochain.id }}"
+                    data-action="modale#ouvrir"
+                    data-modale-id-param="planning-detail-{{ prochain.id }}"
+                >
+                    <span class="grid min-w-0">
+                        <span class="wrap-break-word">{{ prochain.titre }}</span>
+                        <span class="font-normal text-encre/75">{{ prochain.debut|format_datetime(pattern: "EEEE d MMMM 'à' HH'h'mm", locale: 'fr')|capitalize }}</span>
+                    </span>
+                    {{ ux_icon('lucide:chevron-right', {class: fleche, 'aria-hidden': 'true'}) }}
+                </button>
+            </section>
+        {% endif %}
+
+        <section aria-labelledby="planning-actions">
+            <h3 id="planning-actions" class="{{ intitule }}">Pour toi</h3>
+            <ul class="mt-2 grid">
+                <li>
+                    <a href="{{ path('app_planning_agenda') }}" class="{{ action }}">
+                        {{ ux_icon('lucide:calendar-plus', {class: 'size-5 shrink-0 text-violet', 'aria-hidden': 'true'}) }}
+                        Ajouter à mon agenda
+                        {{ ux_icon('lucide:download', {class: fleche, 'aria-hidden': 'true'}) }}
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ lien_discord }}" target="_blank" rel="noopener" class="{{ action }}">
+                        {{ ux_icon('simple-icons:discord', {class: 'size-5 shrink-0 text-violet', 'aria-hidden': 'true'}) }}
+                        Rejoindre le Discord
+                        {{ ux_icon('lucide:arrow-up-right', {class: fleche, 'aria-hidden': 'true'}) }}
+                    </a>
+                </li>
+                {% if is_granted('ROLE_JURY') or is_granted('ROLE_PARTENAIRE') %}
+                {% elseif equipe %}
+                    <li>
+                        <a href="{{ path('app_profil_equipe') }}" class="{{ action }}">
+                            {{ ux_icon('lucide:users', {class: 'size-5 shrink-0 text-violet', 'aria-hidden': 'true'}) }}
+                            <span class="grid min-w-0">
+                                Mon équipe
+                                <span class="truncate font-normal text-encre/75">{{ equipe.nom }}</span>
+                            </span>
+                            {{ ux_icon('lucide:chevron-right', {class: fleche, 'aria-hidden': 'true'}) }}
+                        </a>
+                    </li>
+                    {% if equipe.lienItch %}
+                        <li>
+                            <a href="{{ equipe.lienItch }}" target="_blank" rel="noopener" class="{{ action }}">
+                                {{ ux_icon('simple-icons:itchdotio', {class: 'size-5 shrink-0 text-violet', 'aria-hidden': 'true'}) }}
+                                Notre page itch.io
+                                {{ ux_icon('lucide:arrow-up-right', {class: fleche, 'aria-hidden': 'true'}) }}
+                            </a>
+                        </li>
+                    {% endif %}
+                {% else %}
+                    <li>
+                        <a href="{{ path('app_equipes') }}" class="{{ action }}">
+                            {{ ux_icon('lucide:users', {class: 'size-5 shrink-0 text-violet', 'aria-hidden': 'true'}) }}
+                            Trouver une équipe
+                            {{ ux_icon('lucide:chevron-right', {class: fleche, 'aria-hidden': 'true'}) }}
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </section>
+
+        {% if is_granted('ROLE_JURY') %}
+            <section aria-labelledby="planning-organisation">
+                <h3 id="planning-organisation" class="{{ intitule }}">Organisation</h3>
+                <div class="mt-3 grid gap-3">
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <twig:ui:bouton :href="path('app_admin_evenement_nouveau', {annee: edition.annee, type: 'twist'})" icone="lucide:plus" taille="sm" class="w-full text-center">Ajouter un twist</twig:ui:bouton>
+                        <twig:ui:bouton :href="path('app_admin_evenement_nouveau', {annee: edition.annee, type: 'annonce'})" variante="secondaire" taille="sm" class="w-full text-center">Ajouter une annonce</twig:ui:bouton>
+                    {% else %}
+                        <twig:ui:bouton :href="path('app_planning_annonce')" icone="lucide:plus" taille="sm" class="w-full text-center">Ajouter une annonce</twig:ui:bouton>
+                    {% endif %}
+                </div>
+                <ul class="mt-3 grid">
+                    {% if is_granted('ROLE_ADMIN') %}
+                        {% if annonces_a_valider > 0 %}
+                            <li>
+                                <a href="{{ path('app_admin_edition', {annee: edition.annee}) }}#a-valider" class="{{ action }}">
+                                    <span class="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-rose text-papier">{{ annonces_a_valider }}</span>
+                                    Annonce{{ annonces_a_valider > 1 ? 's' }} à valider
+                                    {{ ux_icon('lucide:chevron-right', {class: fleche, 'aria-hidden': 'true'}) }}
+                                </a>
+                            </li>
+                        {% endif %}
+                        <li>
+                            <a href="{{ path('app_admin_edition', {annee: edition.annee}) }}" class="{{ action }}">
+                                Gérer l'édition {{ edition.annee }}
+                                {{ ux_icon('lucide:chevron-right', {class: fleche, 'aria-hidden': 'true'}) }}
+                            </a>
+                        </li>
+                    {% elseif annonces_en_attente > 0 %}
+                        <li class="text-encre/75">
+                            {{ annonces_en_attente > 1 ? annonces_en_attente ~ ' de tes annonces attendent' : 'Ton annonce attend' }} la validation d'un admin.
+                        </li>
+                    {% endif %}
+                </ul>
+            </section>
+        {% endif %}
+    </div>
+    </div>
+</details>
+</aside>
