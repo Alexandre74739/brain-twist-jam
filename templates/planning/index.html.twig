@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Planning · Brain Twist Jam{% endblock %}
+
+{% block body %}
+    <section aria-labelledby="planning-titre" class="px-5 pt-10 pb-20 sm:px-8 sm:pt-14 sm:pb-28 lg:px-12">
+        <div class="mx-auto max-w-6xl">
+            {% if planning is null or planning.estVide %}
+                <twig:ui:bandeau
+                    balise="header"
+                    niveau="h1"
+                    id="planning-titre"
+                    titre="Planning de la jam"
+                    texte="La prochaine édition se prépare. Le programme arrive ici dès que les dates sont fixées."
+                />
+            {% else %}
+                <header class="mb-10 sm:mb-14">
+                    <h1 id="planning-titre" class="text-[1.75rem] leading-[1.05] text-balance sm:text-4xl lg:text-5xl">Le planning de la jam</h1>
+                    <p class="mt-3 max-w-[54ch] text-lg text-pretty">
+                        Toutes les dates de la Brain Twist Jam {{ planning.edition.annee }}&nbsp;: lives, ateliers, twists et annonces du jury.
+                        Clique sur un rendez-vous pour en voir le détail.
+                    </p>
+                </header>
+
+                <div class="grid gap-10 lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start lg:gap-14" data-controller="modale">
+                    {{ include('planning/sections/resume.html.twig') }}
+
+                    <div class="grid min-w-0 gap-14">
+                        {% for phase in planning.phases %}
+                            {{ include('planning/sections/phase.html.twig') }}
+                        {% endfor %}
+                    </div>
+
+                    <template data-modale-target="logo">
+                        <twig:logo:horizontal_anime/>
+                    </template>
+
+                    {% for element in planning.elements %}
+                        <twig:planning:detail :element="element"/>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}
