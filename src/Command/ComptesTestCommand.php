@@ -10,6 +10,7 @@ use App\Entity\Utilisateur;
 use App\Equipe\Specialite;
 use App\Repository\EquipeRepository;
 use App\Repository\UtilisateurRepository;
+use App\Security\Role;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
@@ -18,7 +19,7 @@ use Symfony\Component\DependencyInjection\Attribute\When;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 #[When(env: 'dev')]
-#[AsCommand(name: 'app:comptes-test', description: 'Crée 10 comptes de test confirmés, une équipe de démonstration, une invitation et une demande')]
+#[AsCommand(name: 'app:comptes-test', description: 'Crée 10 comptes de test confirmés, un compte jury, un compte partenaire, une équipe de démonstration, une invitation et une demande')]
 final readonly class ComptesTestCommand
 {
     private const array COMPTES = [
@@ -32,6 +33,11 @@ final readonly class ComptesTestCommand
         ['Manon', 'Laurent', 'Crolles'],
         ['Louis', 'Michel', 'Vizille'],
         ['Inès', 'Garcia', 'Sassenage'],
+    ];
+
+    private const array COMPTES_ROLES = [
+        ['jury01', 'Camille', 'Roux', Role::Jury],
+        ['partenaire01', 'Julien', 'Fournier', Role::Partenaire],
     ];
 
     private const string NOM_EQUIPE = 'Les Testeurs Fous';
@@ -72,6 +78,28 @@ final readonly class ComptesTestCommand
             $comptes[] = $utilisateur;
         }
 
+        foreach (self::COMPTES_ROLES as [$pseudo, $prenom, $nom, $role]) {
+            $email = $pseudo.'@example.com';
+            $utilisateur = $this->utilisateurs->trouverParEmail($email);
+
+            if (null === $utilisateur) {
+                $utilisateur = (new Utilisateur())
+                    ->setEmail($email)
+                    ->setPrenom($prenom)
+                    ->setNom($nom)
+                    ->setPseudo($pseudo)
+                    ->setVille('Grenoble')
+                    ->setDateNaissance(new \DateTimeImmutable('-35 years'))
+                    ->setRoles([$role->value])
+                    ->marquerVerifie();
+                $utilisateur->setPassword($this->passwordHasher->hashPassword($utilisateur, $motDePasse));
+                $this->entityManager->persist($utilisateur);
+                ++$crees;
+            }
+
+            $comptes[] = $utilisateur;
+        }
+
         $this->entityManager->flush();
 
         if (null === $this->equipes->findOneBy(['nom' => self::NOM_EQUIPE])
@@ -84,10 +112,11 @@ final readonly class ComptesTestCommand
 
         $io->success(\sprintf('%d compte(s) créé(s), %d déjà présent(s).', $crees, \count($comptes) - $crees));
         $io->table(
-            ['E-mail', 'Pseudo', 'Équipe'],
+            ['E-mail', 'Pseudo', 'Rôle', 'Équipe'],
             array_map(static fn (Utilisateur $utilisateur) => [
                 $utilisateur->getEmail(),
                 $utilisateur->getPseudo(),
+                implode(', ', array_diff($utilisateur->getRoles(), ['ROLE_USER'])) ?: '-',
                 $utilisateur->getEquipe()?->getNom() ?? '-',
             ], $comptes),
         );
