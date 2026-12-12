@@ -33,7 +33,7 @@
             >
         </a>
 
-        <ul class="ml-auto hidden items-center gap-8 font-semibold xl:flex">
+        <ul class="ml-auto hidden items-center gap-6 font-semibold lg:flex xl:gap-8">
             {% for lien in liens %}
                 <li>
                     <a href="{{ lien.href }}" class="py-2 hover:text-violet" data-nav-target="lien"{% if lien.route and app.current_route == lien.route %} aria-current="page"{% endif %}>{{ lien.libelle }}</a>
@@ -41,17 +41,17 @@
             {% endfor %}
         </ul>
 
-        <div class="ml-auto flex items-center gap-2 sm:gap-3 xl:ml-6">
+        <div class="ml-auto flex items-center gap-2 sm:gap-3 lg:ml-6">
             {% if app.user %}
                 <twig:compte:menu :utilisateur="app.user"/>
             {% else %}
-                <twig:ui:bouton :href="path('app_login')" variante="secondaire" taille="sm" class="hidden xl:inline-flex">Connexion</twig:ui:bouton>
+                <twig:ui:bouton :href="path('app_login')" variante="secondaire" taille="sm" class="hidden lg:inline-flex">Connexion</twig:ui:bouton>
                 <twig:ui:bouton :href="path('app_register')" taille="sm" class="px-3 text-[15px] sm:px-4 sm:text-base">Inscription</twig:ui:bouton>
             {% endif %}
 
             <button
                 type="button"
-                class="inline-flex size-11 shrink-0 items-center justify-center rounded-charte xl:hidden"
+                class="inline-flex size-11 shrink-0 items-center justify-center rounded-charte lg:hidden"
                 aria-controls="menu-mobile"
                 aria-expanded="false"
                 data-nav-target="bouton"
@@ -63,7 +63,7 @@
         </div>
     </nav>
 
-    <div id="menu-mobile" data-nav-target="menu" data-ouvert="false" inert class="group/menu xl:hidden">
+    <div id="menu-mobile" data-nav-target="menu" data-ouvert="false" inert class="group/menu lg:hidden">
         <div
             class="pointer-events-none fixed inset-0 bg-encre/50 opacity-0 group-data-[ouvert=true]/menu:pointer-events-auto"
             data-nav-target="voile"
