@@ -46,7 +46,24 @@ final class EditionType extends AbstractType
                 'model_timezone' => 'UTC',
                 'view_timezone' => 'Europe/Paris',
             ])
+            ->add('renduLe', DateTimeType::class, $this->date('Fin du rendu', 'Fin de la création : la phase de votes du jury commence.'))
+            ->add('resultatsLe', DateTimeType::class, $this->date('Annonce des résultats', 'Fin des votes du jury et annonce du podium.'))
         ;
+    }
+
+    private function date(string $libelle, string $aide): array
+    {
+        return [
+            'label' => $libelle,
+            'help' => $aide.' Heure de Paris.',
+            'required' => false,
+            'date_widget' => 'single_text',
+            'time_widget' => 'single_text',
+            'input' => 'datetime_immutable',
+            'invalid_message' => 'Indique une date et une heure valides.',
+            'model_timezone' => 'UTC',
+            'view_timezone' => 'Europe/Paris',
+        ];
     }
 
     public function configureOptions(OptionsResolver $resolver): void

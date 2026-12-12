@@ -23,6 +23,8 @@
                     {{ form_row(formulaire.theme) }}
                 </div>
                 {{ form_row(formulaire.themeReveleLe) }}
+                {{ form_row(formulaire.renduLe) }}
+                {{ form_row(formulaire.resultatsLe) }}
                 <div class="flex flex-col-reverse gap-3 border-t border-encre/15 pt-6 sm:flex-row sm:justify-end">
                     <twig:ui:bouton :href="path('app_admin_editions')" variante="secondaire">Annuler</twig:ui:bouton>
                     <twig:ui:bouton type="submit" icone="lucide:plus">Créer l'édition</twig:ui:bouton>
