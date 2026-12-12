@@ -243,7 +243,7 @@ export function lancerOndes(canvas, { fond, proche, lointaine }) {
             dessiner(maintenant);
         }
 
-        if (visible && !document.hidden) {
+        if (actif && visible && !document.hidden) {
             image = requestAnimationFrame(boucle);
         } else {
             enCours = false;
@@ -251,7 +251,7 @@ export function lancerOndes(canvas, { fond, proche, lointaine }) {
     };
 
     const demarrer = () => {
-        if (reduit || enCours || !visible || document.hidden) {
+        if (reduit || enCours || !actif || !visible || document.hidden) {
             return;
         }
         enCours = true;
@@ -293,6 +293,7 @@ export function lancerOndes(canvas, { fond, proche, lointaine }) {
     return {
         activer(valeur) {
             actif = valeur;
+            demarrer();
         },
         arreter() {
             cancelAnimationFrame(image);
