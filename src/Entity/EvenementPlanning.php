@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Planning\TypeEvenement;
 use App\Repository\EvenementPlanningRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -19,6 +20,9 @@ class EvenementPlanning
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(referencedColumnName: 'annee', nullable: false, onDelete: 'CASCADE')]
     private Edition $edition;
+
+    #[ORM\Column(length: 20, enumType: TypeEvenement::class, options: ['default' => 'evenement'])]
+    private TypeEvenement $type = TypeEvenement::Evenement;
 
     #[ORM\Column(length: 80)]
     #[Assert\NotBlank(message: 'Donne un titre à l\'événement.')]
@@ -50,6 +54,18 @@ class EvenementPlanning
     public function getEdition(): Edition
     {
         return $this->edition;
+    }
+
+    public function getType(): TypeEvenement
+    {
+        return $this->type;
+    }
+
+    public function setType(TypeEvenement $type): static
+    {
+        $this->type = $type;
+
+        return $this;
     }
 
     public function getTitre(): ?string
