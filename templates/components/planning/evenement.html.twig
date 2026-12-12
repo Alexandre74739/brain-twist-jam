@@ -1,0 +1,36 @@
+{% props element, prochain = false %}
+
+{% set heure = "HH'h'mm" %}
+
+<twig:ui:carte class="bg-white">
+    <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls="planning-detail-{{ element.id }}"
+        data-action="modale#ouvrir"
+        data-modale-id-param="planning-detail-{{ element.id }}"
+        class="grid w-full cursor-pointer gap-1 p-4 text-left after:absolute after:inset-0 after:rounded-charte focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-3 focus-visible:after:outline-bleu-twist sm:p-5"
+    >
+        <span class="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold">
+            <twig:planning:libelle :type="element.type"/>
+            <span class="tabular-nums text-encre/75">
+                {% if not element.fin %}
+                    {{ element.debut|format_time(pattern: heure, locale: 'fr') }}
+                {% elseif element.surPlusieursJours %}
+                    {{ element.debut|format_time(pattern: heure, locale: 'fr') }} jusqu'au {{ element.fin|format_datetime(pattern: "d MMMM 'à' HH'h'mm", locale: 'fr') }}
+                {% else %}
+                    De {{ element.debut|format_time(pattern: heure, locale: 'fr') }} à {{ element.fin|format_time(pattern: heure, locale: 'fr') }}
+                {% endif %}
+            </span>
+            {% if prochain %}
+                <span class="rounded-badge bg-rose px-2 py-0.5 text-papier">À suivre</span>
+            {% endif %}
+        </span>
+        <span class="text-lg leading-tight font-semibold text-pretty wrap-break-word">{{ element.titre }}</span>
+        {% if element.masque %}
+            <span class="text-encre/75">Secret jusqu'à sa révélation.</span>
+        {% elseif element.description %}
+            <span class="line-clamp-2 text-pretty text-encre/75">{{ element.description }}</span>
+        {% endif %}
+    </button>
+</twig:ui:carte>
