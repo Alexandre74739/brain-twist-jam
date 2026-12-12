@@ -36,6 +36,20 @@
             {{ form_start(formulaire, {attr: {novalidate: 'novalidate', class: 'grid gap-8 p-6 sm:p-8'}}) }}
                 {{ form_errors(formulaire) }}
 
+                <fieldset class="flex flex-col gap-1.5">
+                    <legend class="mb-1.5 font-semibold">{{ formulaire.type.vars.label }}</legend>
+                    <div class="flex flex-wrap gap-3">
+                        {% for choix in formulaire.type %}
+                            <label class="inline-flex cursor-pointer items-center gap-2 rounded-charte border border-encre/15 bg-white px-3 py-2 font-semibold transition-colors hover:border-encre/40 has-checked:border-violet has-checked:bg-violet/10">
+                                {{ form_widget(choix) }}
+                                <twig:planning:libelle :type="enum('App\\Planning\\TypeEvenement').from(choix.vars.value)"/>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    {{ form_help(formulaire.type) }}
+                    {{ form_errors(formulaire.type) }}
+                </fieldset>
+
                 {{ form_row(formulaire.titre) }}
 
                 <fieldset class="grid gap-5">

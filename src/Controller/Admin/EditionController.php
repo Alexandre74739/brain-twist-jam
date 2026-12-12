@@ -6,6 +6,7 @@ use App\Entity\Edition;
 use App\Entity\EvenementPlanning;
 use App\Form\EditionType;
 use App\Form\EvenementPlanningType;
+use App\Planning\TypeEvenement;
 use App\Repository\EditionRepository;
 use App\Repository\EvenementPlanningRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -101,9 +102,12 @@ final class EditionController extends AbstractController
     }
 
     #[Route('/{annee}/evenements/nouveau', name: 'app_admin_evenement_nouveau', methods: ['GET', 'POST'])]
-    public function nouvelEvenement(Request $request, #[MapEntity(id: 'annee')] Edition $edition): Response
-    {
-        return $this->enregistrerEvenement($request, new EvenementPlanning($edition), 'L\'événement est ajouté au planning.');
+    public function nouvelEvenement(
+        Request $request,
+        #[MapEntity(id: 'annee')] Edition $edition,
+        #[MapQueryParameter] ?TypeEvenement $type = null,
+    ): Response {
+        return $this->enregistrerEvenement($request, (new EvenementPlanning($edition))->setType($type ?? TypeEvenement::Evenement), 'L\'événement est ajouté au planning.');
     }
 
     #[Route('/{annee}/evenements/{id}/modifier', name: 'app_admin_evenement', methods: ['GET', 'POST'])]

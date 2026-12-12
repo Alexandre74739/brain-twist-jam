@@ -1,0 +1,8 @@
+{% props type %}
+
+<span {{ attributes.defaults({class: 'font-semibold ' ~ {
+    evenement: 'text-violet',
+    twist: 'text-[color-mix(in_srgb,var(--bleu-twist),black_40%)]',
+    annonce: 'text-encre',
+    resultats: 'text-[color-mix(in_srgb,var(--vert),black_35%)]',
+}[type.value]}) }}>{{ type.libelle }}</span>

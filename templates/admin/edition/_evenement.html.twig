@@ -9,7 +9,8 @@
     </div>
 
     <div class="min-w-0 grow">
-        <h3 class="font-titre text-lg leading-tight uppercase wrap-break-word">{{ evenement.titre }}</h3>
+        <p class="text-sm"><twig:planning:libelle :type="evenement.type"/></p>
+        <h3 class="mt-1 font-titre text-lg leading-tight uppercase wrap-break-word">{{ evenement.titre }}</h3>
         <p class="mt-1.5 inline-flex flex-wrap items-center gap-x-1.5 font-semibold">
             {{ ux_icon('lucide:clock', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
             {{ evenement.debutLe|format_time(pattern: 'HH:mm', locale: 'fr') }}

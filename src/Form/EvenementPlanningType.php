@@ -3,8 +3,10 @@
 namespace App\Form;
 
 use App\Entity\EvenementPlanning;
+use App\Planning\TypeEvenement;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
+use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -22,6 +24,16 @@ final class EvenementPlanningType extends AbstractType
             'model_timezone' => 'UTC',
             'view_timezone' => 'Europe/Paris',
         ];
+
+        if (!$options['proposition']) {
+            $builder->add('type', EnumType::class, [
+                'class' => TypeEvenement::class,
+                'label' => 'Type',
+                'choice_label' => static fn (TypeEvenement $type) => $type->libelle(),
+                'expanded' => true,
+                'help' => 'Un twist reste caché aux participants jusqu\'à son heure de début.',
+            ]);
+        }
 
         $builder
             ->add('titre', TextType::class, [
@@ -50,6 +62,8 @@ final class EvenementPlanningType extends AbstractType
         $resolver->setDefaults([
             'data_class' => EvenementPlanning::class,
             'csrf_message' => 'Ta session a expiré. Recharge la page et réessaie.',
+            'proposition' => false,
         ]);
+        $resolver->setAllowedTypes('proposition', 'bool');
     }
 }
