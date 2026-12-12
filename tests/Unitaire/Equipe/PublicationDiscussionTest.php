@@ -30,23 +30,28 @@ final class PublicationDiscussionTest extends TestCase
         self::assertSame(0, $client->getRequestsCount());
     }
 
-    public function testPublieUneSeuleFoisLeMessageSurLeCanalDeLEquipe(): void
+    public function testPublieLeMessageSurLeCanalDeLEquipeAvecUnJetonServeurIdentifie(): void
     {
         $requetes = [];
-        $client = new MockHttpClient(static function (string $methode, string $url, array $options) use (&$requetes) {
+        $client = new MockHttpClient(function (string $methode, string $url, array $options) use (&$requetes) {
             $requetes[] = [$methode, $url, $options];
 
-            return new MockResponse('{}', ['http_code' => 201]);
+            return $this->reponsesAbly($methode, $url);
         });
 
         $this->publication($client)->publier($this->message(equipeId: 7, auteurId: 3));
 
-        self::assertCount(1, $requetes);
+        self::assertCount(2, $requetes);
 
-        [$methode, $url, $options] = $requetes[0];
+        $demande = json_decode($requetes[0][2]['body'], true);
+        self::assertSame('https://rest.ably.io/keys/appli.cle/requestToken', $requetes[0][1]);
+        self::assertSame('serveur', $demande['clientId']);
+        self::assertSame(['equipe:*' => ['publish']], json_decode($demande['capability'], true));
+
+        [$methode, $url, $options] = $requetes[1];
         self::assertSame('POST', $methode);
         self::assertSame('https://rest.ably.io/channels/equipe%3A7/messages', $url);
-        self::assertContains('Authorization: Basic '.base64_encode(self::CLE), $options['headers']);
+        self::assertContains('Authorization: Bearer '.base64_encode('jeton-serveur'), $options['headers']);
         $publication = json_decode($options['body'], true);
         self::assertSame('message', $publication['name']);
         self::assertSame(3, $publication['data']['auteur']);
@@ -55,24 +60,35 @@ final class PublicationDiscussionTest extends TestCase
         self::assertArrayNotHasKey('autre', $publication['data']);
     }
 
-    public function testChaqueDiffusionNeFaitQuUneRequete(): void
+    public function testLeJetonServeurEstMisEnCacheEntreLesDiffusions(): void
     {
-        $client = new MockHttpClient(static fn () => new MockResponse('{}', ['http_code' => 201]));
+        $client = new MockHttpClient($this->reponsesAbly(...));
 
         $publication = $this->publication($client);
         $publication->diffuser('equipe:1', 'actualisation', ['zones' => ['membres']]);
         $publication->diffuser('equipe:2', 'actualisation', ['zones' => ['documents']]);
 
-        self::assertSame(2, $client->getRequestsCount());
+        self::assertSame(3, $client->getRequestsCount());
     }
 
-    public function testUnRefusDAblyNeBloquePasLEnvoi(): void
+    public function testUnRefusDAblyVideLeJetonServeurSansBloquerLEnvoi(): void
     {
-        $client = new MockHttpClient(new MockResponse('{}', ['http_code' => 401]));
+        $refus = true;
+        $client = new MockHttpClient(function (string $methode, string $url) use (&$refus) {
+            if (str_ends_with($url, '/requestToken')) {
+                return new JsonMockResponse(['token' => 'jeton-serveur']);
+            }
+            $statut = $refus ? 401 : 201;
+            $refus = false;
 
-        $this->publication($client)->diffuser('equipe:1', 'actualisation', []);
+            return new MockResponse('{}', ['http_code' => $statut]);
+        });
 
-        self::assertSame(1, $client->getRequestsCount());
+        $publication = $this->publication($client);
+        $publication->diffuser('equipe:1', 'actualisation', []);
+        $publication->diffuser('equipe:1', 'actualisation', []);
+
+        self::assertSame(4, $client->getRequestsCount());
     }
 
     public function testLeJetonDAbonnementEstRestreintEtMisEnCache(): void
@@ -99,11 +115,14 @@ final class PublicationDiscussionTest extends TestCase
 
     public function testUneErreurAblyNeBloquePasLEnvoi(): void
     {
-        $client = new MockHttpClient(new MockResponse('', ['error' => 'réseau indisponible']));
+        $client = new MockHttpClient([
+            new JsonMockResponse(['token' => 'jeton-serveur']),
+            new MockResponse('', ['error' => 'réseau indisponible']),
+        ]);
 
         $this->publication($client)->publier($this->message());
 
-        self::assertSame(1, $client->getRequestsCount());
+        self::assertSame(2, $client->getRequestsCount());
     }
 
     public function testJetonSansReponseValideLeveUneException(): void
@@ -113,6 +132,13 @@ final class PublicationDiscussionTest extends TestCase
         $this->expectException(\UnexpectedValueException::class);
 
         $this->publication($client)->jeton('utilisateur-1', ['equipe:1' => ['subscribe']]);
+    }
+
+    private function reponsesAbly(string $methode, string $url): MockResponse
+    {
+        return str_ends_with($url, '/requestToken')
+            ? new JsonMockResponse(['token' => 'jeton-serveur'])
+            : new MockResponse('{}', ['http_code' => 201]);
     }
 
     private function publication(MockHttpClient $client, string $cle = self::CLE): PublicationDiscussion

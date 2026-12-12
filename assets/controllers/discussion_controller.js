@@ -275,9 +275,7 @@ export default class extends Controller {
             });
             if (reponse.ok) {
                 this.champTarget.value = "";
-                if (!this.direct) {
-                    await this.actualiser();
-                }
+                await this.actualiser();
                 this.descendre();
             } else {
                 this.afficherErreur(
