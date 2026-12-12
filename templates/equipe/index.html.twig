@@ -9,12 +9,19 @@
     actif: {dev: 'has-checked:border-vert has-checked:bg-vert has-checked:text-encre', design: 'has-checked:border-rose has-checked:bg-rose has-checked:text-papier', marketing: 'has-checked:border-violet has-checked:bg-violet has-checked:text-papier'}[s.value],
 })) %}
 {% set profil_choisi = filtre.specialiteChoisie ? filtre.specialiteChoisie.value : '' %}
-{% set puce = 'inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-charte border border-encre/15 bg-white px-3.5 font-semibold whitespace-nowrap transition-colors select-none hover:border-encre/40 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-bleu-twist motion-reduce:transition-none' %}
+{% set puce = 'inline-flex h-10 shrink-0 lg:h-11 cursor-pointer items-center gap-1.5 rounded-charte border border-encre/15 bg-white px-3.5 font-semibold whitespace-nowrap transition-colors select-none hover:border-encre/40 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-bleu-twist motion-reduce:transition-none' %}
+
+{% macro puce_profil(profil, profil_choisi, classes) %}
+    <label class="{{ classes }} {{ profil.actif }}">
+        <input type="radio" name="specialite" value="{{ profil.valeur }}" class="sr-only" {{ profil_choisi == profil.valeur ? 'checked' }}>
+        {{ profil.libelle }}
+    </label>
+{% endmacro %}
 
 {% block body %}
     <section aria-labelledby="equipes-titre" class="px-5 pt-10 pb-20 sm:px-8 sm:pt-14 sm:pb-28 lg:px-12" data-controller="filtres-equipes">
         <div class="mx-auto max-w-6xl">
-            <header>
+            <header class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
                 <div>
                     <h1 id="equipes-titre" class="text-[1.75rem] leading-[1.05] text-balance sm:text-4xl lg:text-5xl">Les équipes de la jam</h1>
                     <p class="mt-3 max-w-[54ch] text-lg text-pretty">
@@ -32,6 +39,10 @@
                         </a>
                     {% endif %}
                 </div>
+
+                {% if mon_equipe %}
+                    <twig:equipe:raccourci :equipe="mon_equipe" class="sm:self-start lg:self-end"/>
+                {% endif %}
             </header>
 
             <form
@@ -39,25 +50,31 @@
                 action="{{ path('app_equipes') }}"
                 role="search"
                 aria-label="Filtrer les équipes"
-                class="sticky top-[5.75rem] z-30 -mx-5 mt-10 border-y border-encre/15 bg-papier px-5 py-3 sm:top-[7.25rem] sm:mx-0 sm:rounded-charte sm:border sm:bg-white sm:p-3"
+                class="sticky top-[5.75rem] z-30 mt-10 overflow-hidden rounded-charte border border-encre/15 bg-white sm:top-[7.25rem] lg:flex lg:items-center"
                 data-filtres-equipes-target="formulaire"
                 data-action="change->filtres-equipes#filtrer input->filtres-equipes#saisir submit->filtres-equipes#envoyer"
             >
-                <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
-                    <div class="relative min-w-0 grow">
-                        <label for="filtre-nom" class="sr-only">Nom de l'équipe</label>
-                        {{ ux_icon('lucide:search', {class: 'pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-encre/60', 'aria-hidden': 'true'}) }}
-                        <input type="search" id="filtre-nom" name="nom" value="{{ filtre.recherche }}" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Rechercher une équipe" class="champ min-h-10 py-1.5 pl-10" data-filtres-equipes-target="champ">
-                    </div>
+                <div class="relative min-w-0 p-3 lg:grow">
+                    <label for="filtre-nom" class="sr-only">Nom de l'équipe</label>
+                    {{ ux_icon('lucide:search', {class: 'pointer-events-none absolute top-1/2 left-6 size-5 -translate-y-1/2 text-encre/60', 'aria-hidden': 'true'}) }}
+                    <input type="search" id="filtre-nom" name="nom" value="{{ filtre.recherche }}" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Rechercher une équipe" class="champ min-h-11 pl-10" data-filtres-equipes-target="champ">
+                </div>
 
-                    <div class="-mx-5 flex gap-2 overflow-x-auto px-5 pb-0.5 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:overflow-visible">
+                <div class="min-w-0 px-3 pb-3 lg:shrink-0 lg:py-3 lg:pl-0">
+                    <div
+                        class="-mx-3 flex gap-2 overflow-x-auto pb-0.5 [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none] after:block after:w-1 after:shrink-0 after:content-[''] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:[mask-image:none] sm:after:hidden lg:flex-nowrap"
+                        data-controller="defilement-horizontal"
+                        data-action="pointerdown->defilement-horizontal#appuyer pointermove->defilement-horizontal#deplacer pointerup->defilement-horizontal#relacher pointercancel->defilement-horizontal#relacher click->defilement-horizontal#cliquer:capture"
+                    >
                         <fieldset class="contents">
                             <legend class="sr-only">Profil recherché</legend>
-                            {% for profil in profils %}
-                                <label class="{{ puce }} {{ profil.actif }}">
-                                    <input type="radio" name="specialite" value="{{ profil.valeur }}" class="sr-only" {{ profil_choisi == profil.valeur ? 'checked' }}>
-                                    {{ profil.libelle }}
-                                </label>
+                            <div class="sticky left-0 z-10 flex shrink-0 items-stretch gap-2 bg-white pl-3 sm:static sm:pl-0">
+                                {{ _self.puce_profil(profils|first, profil_choisi, puce) }}
+                                <span class="mx-1 w-px shrink-0 bg-encre/15" aria-hidden="true"></span>
+                                <span class="pointer-events-none absolute inset-y-0 left-full w-8 backdrop-blur-[2px] [background:linear-gradient(to_right,white,transparent)] [mask-image:linear-gradient(to_right,black,transparent)] sm:hidden" aria-hidden="true"></span>
+                            </div>
+                            {% for profil in profils|slice(1) %}
+                                {{ _self.puce_profil(profil, profil_choisi, puce) }}
                             {% endfor %}
                         </fieldset>
 

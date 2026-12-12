@@ -1,0 +1,14 @@
+{% props equipe %}
+
+<a
+    href="{{ path('app_profil_equipe') }}"
+    {{ attributes.defaults({class: 'group flex w-full shrink-0 items-center gap-4 rounded-charte border border-encre/15 bg-white p-4 transition-[border-color,box-shadow] duration-300 hover:border-encre/40 hover:shadow-[0_8px_30px_-6px_color-mix(in_srgb,var(--encre)_28%,transparent)] focus-visible:border-encre/40 focus-visible:shadow-[0_8px_30px_-6px_color-mix(in_srgb,var(--encre)_28%,transparent)] sm:w-auto sm:min-w-80 motion-reduce:transition-none'}) }}
+>
+    <twig:equipe:logo :equipe="equipe" taille="md"/>
+    <span class="min-w-0 grow">
+        <span class="block text-sm font-semibold text-encre/75">Ton équipe</span>
+        <span class="block truncate font-titre text-lg leading-tight uppercase">{{ equipe.nom }}</span>
+        <span class="block text-sm text-encre/75">{{ equipe.nombreMembres }}/{{ constant('App\\Entity\\Equipe::TAILLE_MAX') }} membres{% if equipe.recrute and not equipe.estComplete %} · recrute{% endif %}</span>
+    </span>
+    {{ ux_icon('lucide:arrow-right', {class: 'size-5 shrink-0 transition-transform group-hover:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:transition-none', 'aria-hidden': 'true'}) }}
+</a>

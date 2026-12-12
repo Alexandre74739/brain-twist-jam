@@ -21,7 +21,7 @@
         {{ form_start(formulaires.message, {attr: {class: 'mt-4', novalidate: 'novalidate', 'data-discussion-target': 'formulaire', 'data-action': 'submit->discussion#envoyer'}}) }}
             <div class="flex items-end gap-2 rounded-charte border-2 border-encre bg-white p-1.5 transition-colors focus-within:border-bleu-twist">
                 {{ form_label(formulaires.message.contenu, null, {label_attr: {class: 'sr-only'}}) }}
-                {{ form_widget(formulaires.message.contenu, {attr: {
+                {{ form_widget(formulaires.message.contenu, {nu: true, attr: {
                     rows: 1,
                     class: 'block max-h-40 min-h-11 min-w-0 grow resize-none bg-transparent px-2.5 py-2 leading-normal placeholder:text-encre/50 focus-visible:outline-none',
                     'data-discussion-target': 'champ',

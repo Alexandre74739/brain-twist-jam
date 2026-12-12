@@ -29,7 +29,9 @@
 {% endblock %}
 
 {% block textarea_widget %}
-    {% set attr = attr|merge({class: (attr.class|default('') ~ ' champ min-h-32 resize-y')|trim}) %}
+    {% if not nu|default(false) %}
+        {% set attr = attr|merge({class: (attr.class|default('') ~ ' champ min-h-32 resize-y')|trim}) %}
+    {% endif %}
     {{- parent() -}}
 {% endblock %}
 

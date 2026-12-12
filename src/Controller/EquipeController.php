@@ -42,10 +42,12 @@ final class EquipeController extends AbstractController
         #[CurrentUser] Utilisateur $utilisateur,
         #[MapQueryString] FiltreEquipes $filtre = new FiltreEquipes(),
     ): Response {
-        $resultat = $this->equipes->rechercher($filtre, $utilisateur->getEquipe(), self::PAR_PAGE);
+        $monEquipe = $utilisateur->getEquipe();
+        $resultat = $this->equipes->rechercher($filtre, $monEquipe, self::PAR_PAGE);
 
         return $this->render('equipe/index.html.twig', [
             'filtre' => $filtre,
+            'mon_equipe' => null === $monEquipe ? null : $this->equipes->trouverParSlugAvecMembres($monEquipe->getSlug()),
             'equipes' => $resultat['equipes'],
             'total' => $resultat['total'],
             'pages' => max(1, (int) ceil($resultat['total'] / self::PAR_PAGE)),
