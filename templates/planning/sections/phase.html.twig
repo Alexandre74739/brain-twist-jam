@@ -1,0 +1,38 @@
+{% set format_date = 'd MMMM' %}
+
+<section aria-labelledby="phase-{{ phase.cle }}">
+    <header class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id="phase-{{ phase.cle }}" class="font-titre text-2xl leading-tight uppercase sm:text-3xl {{ phase.enCours ? 'text-violet' : '' }}">{{ phase.titre }}</h2>
+        <p class="text-lg text-encre/75">
+            {% if phase.debut and phase.fin %}
+                Du {{ phase.debut|format_date(pattern: format_date, locale: 'fr') }} au {{ phase.fin|format_date(pattern: format_date, locale: 'fr') }}
+            {% elseif phase.debut %}
+                Le {{ phase.debut|format_datetime(pattern: "d MMMM 'à' HH'h'mm", locale: 'fr') }}
+            {% endif %}
+        </p>
+    </header>
+
+    {% if phase.jours is empty %}
+        <p class="mt-4 text-encre/75">Rien de prévu pour l'instant.</p>
+    {% else %}
+        <ol class="mt-6 grid gap-6">
+            {% for jour in phase.jours %}
+                <li class="grid gap-3 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-6 {{ jour.passe ? 'opacity-60' : '' }}" {% if jour.aujourdHui %}aria-current="date"{% endif %}>
+                    <p class="flex items-baseline gap-2 sm:flex-col sm:gap-0 sm:pt-4 {{ jour.aujourdHui ? 'text-rose' : '' }}">
+                        <span class="text-lg font-semibold">{{ jour.aujourdHui ? 'Aujourd\'hui' : jour.date|format_date(pattern: 'EEEE', locale: 'fr')|capitalize }}</span>
+                        <span class="font-titre text-xl uppercase">{{ jour.date|format_date(pattern: 'd MMM', locale: 'fr')|trim('.') }}</span>
+                    </p>
+                    {% if jour.elements is empty %}
+                        <p class="text-encre/75 sm:pt-4">Rien de prévu aujourd'hui.</p>
+                    {% else %}
+                        <ul class="grid gap-3">
+                            {% for element in jour.elements %}
+                                <li><twig:planning:evenement :element="element" :prochain="planning.prochain and planning.prochain.id == element.id"/></li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+    {% endif %}
+</section>
