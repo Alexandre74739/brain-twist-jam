@@ -1,0 +1,7 @@
+{% extends 'emails/base.html.twig' %}
+
+{% block titre %}Une annonce attend ta validation{% endblock %}
+{% block intro %}{{ auteur }}, membre du jury, propose l'annonce <strong>{{ titre }}</strong> pour le planning de la Brain Twist Jam. Elle reste invisible tant qu'un admin ne l'a pas validée.{% endblock %}
+{% block bouton %}Valider ou refuser{% endblock %}
+{% block validite %}{% endblock %}
+{% block pied %}Tous les admins reçoivent ce message. Le premier qui répond décide.{% endblock %}
