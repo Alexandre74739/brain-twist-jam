@@ -7,6 +7,7 @@ const COTE_FINAL = 256;
 
 class ErreurPhoto extends Error {}
 
+/* stimulusFetch: 'lazy' */
 export default class extends Controller {
     static targets = ["champ", "formulaire", "photo"];
 

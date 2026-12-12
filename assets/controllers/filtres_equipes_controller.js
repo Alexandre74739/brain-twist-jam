@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus";
 
 const DELAI = 300;
 
+/* stimulusFetch: 'lazy' */
 export default class extends Controller {
     static targets = ["formulaire", "champ", "resultats"];
 

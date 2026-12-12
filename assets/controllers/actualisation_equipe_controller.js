@@ -12,6 +12,7 @@ const DELAI = 250;
 const ABSENCE = 30000;
 const CHAMPS = "input, textarea, select, [contenteditable]";
 
+/* stimulusFetch: 'lazy' */
 export default class extends Controller {
     static values = { url: String };
 

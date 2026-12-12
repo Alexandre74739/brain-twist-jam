@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus";
 
 const SEUIL = 5;
 
+/* stimulusFetch: 'lazy' */
 export default class extends Controller {
     connect() {
         this.glisse = false;

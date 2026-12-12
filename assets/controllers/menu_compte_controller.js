@@ -1,6 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 import { animate } from 'motion';
 
+/* stimulusFetch: 'lazy' */
 export default class extends Controller {
     static targets = ['bouton', 'panneau'];
 

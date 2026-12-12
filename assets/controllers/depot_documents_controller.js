@@ -13,6 +13,7 @@ const formater = (octets) =>
         ? `${Math.max(1, Math.round(octets / 1024))} Ko`
         : `${(octets / (1024 * 1024)).toFixed(1).replace(".", ",")} Mo`;
 
+/* stimulusFetch: 'lazy' */
 export default class extends Controller {
     static targets = [
         "champ",

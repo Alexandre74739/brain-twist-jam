@@ -3,6 +3,7 @@ import { Controller } from "@hotwired/stimulus";
 const MARGE_BAS = 80;
 const VEILLE = 120000;
 
+/* stimulusFetch: 'lazy' */
 export default class extends Controller {
     static targets = [
         "fil",
