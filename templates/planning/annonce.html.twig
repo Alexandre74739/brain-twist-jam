@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ajouter une annonce · Brain Twist Jam{% endblock %}
+
+{% block body %}
+    <section aria-labelledby="annonce-titre" class="px-5 pt-10 pb-20 sm:px-8 sm:pt-14 sm:pb-28 lg:px-12">
+        <div class="mx-auto max-w-2xl">
+            <a href="{{ path('app_planning') }}" class="mb-4 inline-flex items-center gap-2 py-1 font-semibold underline-offset-4 hover:text-violet hover:underline">
+                {{ ux_icon('lucide:arrow-left', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+                Planning
+            </a>
+            <h1 id="annonce-titre" class="text-[1.75rem] leading-[1.05] text-balance sm:text-4xl">Ajouter une annonce</h1>
+            <p class="mt-3 text-lg text-pretty">Elle part aux admins, qui la valident avant qu'elle apparaisse dans le planning des participants.</p>
+
+            {{ form_start(formulaire, {attr: {novalidate: 'novalidate', class: 'mt-8 grid gap-6 rounded-charte border border-encre/15 bg-white p-6 sm:p-8'}}) }}
+                {{ form_errors(formulaire) }}
+                {{ form_row(formulaire.titre) }}
+                {{ form_row(formulaire.debutLe, {label: 'Date de l\'annonce'}) }}
+                {{ form_row(formulaire.finLe) }}
+                {{ form_row(formulaire.description) }}
+                <div class="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+                    <twig:ui:bouton :href="path('app_planning')" variante="secondaire">Annuler</twig:ui:bouton>
+                    <twig:ui:bouton type="submit" icone="lucide:send">Envoyer aux admins</twig:ui:bouton>
+                </div>
+            {{ form_end(formulaire) }}
+        </div>
+    </section>
+{% endblock %}
