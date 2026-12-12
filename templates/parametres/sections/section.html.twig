@@ -4,20 +4,20 @@
 <section
     id="{{ id }}"
     aria-labelledby="{{ id }}-titre"
-    class="scroll-mt-28 rounded-charte border bg-white p-6 sm:scroll-mt-32 sm:p-8 {{ danger ? 'border-rose/40' : 'border-encre/15' }}"
+    class="scroll-mt-28 rounded-charte border bg-white p-5 sm:scroll-mt-32 sm:p-8 {{ danger ? 'border-rose/40' : 'border-encre/15' }}"
 >
-    <div class="flex items-start gap-4">
-        <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-charte {{ danger ? 'bg-rose text-papier' : 'bg-bleu-twist text-encre' }}">
-            {{ ux_icon(icone, {class: 'size-6', 'aria-hidden': 'true'}) }}
+    <div class="flex items-start gap-3 sm:gap-4">
+        <span class="inline-flex size-10 shrink-0 sm:size-11 items-center justify-center rounded-charte {{ danger ? 'bg-rose text-papier' : 'bg-bleu-twist text-encre' }}">
+            {{ ux_icon(icone, {class: 'size-5 sm:size-6', 'aria-hidden': 'true'}) }}
         </span>
         <div class="min-w-0">
-            <h2 id="{{ id }}-titre" class="text-2xl leading-tight">{{ titre }}</h2>
+            <h2 id="{{ id }}-titre" class="text-xl leading-tight break-words sm:text-2xl">{{ titre }}</h2>
             {% if description %}
-                <p class="mt-1 text-pretty text-encre/80">{{ description }}</p>
+                <p class="mt-1 text-sm text-pretty text-encre/80 sm:text-base">{{ description }}</p>
             {% endif %}
         </div>
     </div>
-    <div class="mt-6">
+    <div class="mt-5 text-[0.9375rem] sm:mt-6 sm:text-base">
         {% block contenu %}{% endblock %}
     </div>
 </section>

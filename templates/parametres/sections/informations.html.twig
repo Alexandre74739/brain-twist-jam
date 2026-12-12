@@ -10,7 +10,7 @@
         {{ form_row(formulaires.informations.ville) }}
         {{ form_row(formulaires.informations.dateNaissance) }}
         <div class="flex justify-end sm:col-span-2">
-            <twig:ui:bouton type="submit" icone="lucide:check" class="w-full sm:w-auto {{ attente }}">Enregistrer</twig:ui:bouton>
+            <twig:ui:bouton type="submit" icone="lucide:check" class="w-full sm:w-auto max-sm:min-h-11 max-sm:px-4 max-sm:text-base whitespace-normal text-center {{ attente }}">Enregistrer</twig:ui:bouton>
         </div>
     {{ form_end(formulaires.informations) }}
     {% endblock %}

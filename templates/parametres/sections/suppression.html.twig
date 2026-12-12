@@ -19,7 +19,7 @@
         {{ form_label(formulaires.suppression.confirmation) }}
         <div class="flex flex-col gap-3 sm:flex-row">
             {{ form_widget(formulaires.suppression.confirmation, {attr: {class: 'min-w-0 sm:flex-1'}}) }}
-            <twig:ui:bouton type="submit" icone="lucide:mail" class="shrink-0 bg-encre text-papier hover:bg-[color-mix(in_srgb,var(--encre),white_15%)] {{ attente }}">
+            <twig:ui:bouton type="submit" icone="lucide:mail" class="shrink-0 max-sm:min-h-11 max-sm:px-4 max-sm:text-base whitespace-normal text-center bg-encre text-papier hover:bg-[color-mix(in_srgb,var(--encre),white_15%)] {{ attente }}">
                 Recevoir le lien
             </twig:ui:bouton>
         </div>

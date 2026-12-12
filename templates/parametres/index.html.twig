@@ -14,10 +14,10 @@
                 Ton compte, tes règles : mets ton profil à jour, change ton mot de passe, et télécharge ou supprime tes données quand tu veux.
             </p>
 
-            <div class="mt-10 grid gap-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-12">
+            <div class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 sm:mt-10 sm:gap-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-12">
                 {{ include('parametres/sections/navigation.html.twig') }}
 
-                <div class="grid gap-8">
+                <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 sm:gap-8">
                     {{ include('parametres/sections/informations.html.twig') }}
                     {{ include('parametres/sections/mot_de_passe.html.twig') }}
                     {{ include('parametres/sections/donnees.html.twig') }}

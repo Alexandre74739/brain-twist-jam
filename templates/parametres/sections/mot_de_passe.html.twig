@@ -17,7 +17,7 @@
         {{ form_row(formulaires.motDePasse.motDePasse.first) }}
         {{ form_row(formulaires.motDePasse.motDePasse.second) }}
         <div>
-            <twig:ui:bouton type="submit" icone="lucide:check" class="w-full {{ attente }}">
+            <twig:ui:bouton type="submit" icone="lucide:check" class="w-full max-sm:min-h-11 max-sm:px-4 max-sm:text-base whitespace-normal text-center {{ attente }}">
                 {{ a_un_mot_de_passe ? 'Changer mon mot de passe' : 'Créer mon mot de passe' }}
             </twig:ui:bouton>
         </div>
