@@ -123,6 +123,9 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
     {
         $roles = $this->roles;
         $roles[] = 'ROLE_USER';
+        if ($this->estParticipant()) {
+            $roles[] = Role::PARTICIPANT;
+        }
 
         return array_values(array_unique($roles));
     }
@@ -132,6 +135,11 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface, 
         $this->roles = $roles;
 
         return $this;
+    }
+
+    public function estParticipant(): bool
+    {
+        return [] === array_filter($this->roles, static fn (string $role) => null !== Role::tryFrom($role));
     }
 
     public function aLeRole(Role $role): bool

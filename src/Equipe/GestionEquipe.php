@@ -60,6 +60,9 @@ final readonly class GestionEquipe
 
     public function inviter(Equipe $equipe, Utilisateur $invitePar, Utilisateur $invite): void
     {
+        if (!$invite->estParticipant()) {
+            throw new ActionEquipeImpossible(\sprintf('%s fait partie de l\'organisation et ne peut pas rejoindre d\'équipe.', $invite->getPseudo()));
+        }
         if (null !== $invite->getEquipe()) {
             throw new ActionEquipeImpossible(\sprintf('%s fait déjà partie d\'une équipe.', $invite->getPseudo()));
         }

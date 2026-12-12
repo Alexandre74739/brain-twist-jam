@@ -6,6 +6,7 @@ use App\Entity\DemandeEquipe;
 use App\Equipe\ActionEquipeImpossible;
 use App\Equipe\GestionEquipe;
 use App\Security\EquipeVoter;
+use App\Security\Role;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -13,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[IsGranted('ROLE_USER')]
+#[IsGranted(Role::PARTICIPANT)]
 final class DemandeEquipeController extends AbstractController
 {
     public function __construct(

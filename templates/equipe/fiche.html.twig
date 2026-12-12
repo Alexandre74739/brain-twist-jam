@@ -16,7 +16,7 @@
             {{ include('mon_equipe/_entete.html.twig') }}
 
             <div class="mt-10 grid gap-8 lg:grid-cols-5">
-                <section aria-labelledby="membres-titre" class="rounded-charte border border-encre/15 bg-white p-6 sm:p-8 lg:col-span-3">
+                <section aria-labelledby="membres-titre" class="rounded-charte border border-encre/15 bg-white p-6 sm:p-8 {{ is_granted('ROLE_PARTICIPANT') ? 'lg:col-span-3' : 'lg:col-span-5' }}">
                     <div class="flex items-start gap-4">
                         <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-charte bg-bleu-twist text-encre">
                             {{ ux_icon('lucide:users', {class: 'size-6', 'aria-hidden': 'true'}) }}
@@ -60,9 +60,11 @@
                     </ul>
                 </section>
 
-                <div class="lg:col-span-2">
-                    {{ include('equipe/_rejoindre.html.twig') }}
-                </div>
+                {% if is_granted('ROLE_PARTICIPANT') %}
+                    <div class="lg:col-span-2">
+                        {{ include('equipe/_rejoindre.html.twig') }}
+                    </div>
+                {% endif %}
             </div>
         </div>
     </section>

@@ -6,6 +6,7 @@ use App\Entity\Utilisateur;
 use App\Equipe\DiscussionEquipe;
 use App\Equipe\PublicationDiscussion;
 use App\Form\MessageEquipeType;
+use App\Security\Role;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,7 +18,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 
-#[IsGranted('ROLE_USER')]
+#[IsGranted(Role::PARTICIPANT)]
 #[Route('/profil/equipe/messages')]
 final class DiscussionEquipeController extends AbstractController
 {

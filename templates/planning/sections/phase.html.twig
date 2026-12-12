@@ -1,7 +1,7 @@
 {% set format_date = 'd MMMM' %}
 
 <section aria-labelledby="phase-{{ phase.cle }}">
-    <header class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="phase-{{ phase.cle }}" class="font-titre text-2xl leading-tight uppercase sm:text-3xl {{ phase.enCours ? 'text-violet' : '' }}">{{ phase.titre }}</h2>
         <p class="text-lg text-encre/75">
             {% if phase.debut and phase.fin %}
@@ -10,7 +10,7 @@
                 Le {{ phase.debut|format_datetime(pattern: "d MMMM 'à' HH'h'mm", locale: 'fr') }}
             {% endif %}
         </p>
-    </header>
+    </div>
 
     {% if phase.jours is empty %}
         <p class="mt-4 text-encre/75">Rien de prévu pour l'instant.</p>

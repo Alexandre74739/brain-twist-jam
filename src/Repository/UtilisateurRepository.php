@@ -203,15 +203,24 @@ class UtilisateurRepository extends ServiceEntityRepository implements PasswordU
     public function rechercherInvitables(string $recherche, Equipe $equipe, int $nombre, int $decalage = 0): array
     {
         $motif = addcslashes(mb_strtolower(trim($recherche)), '%_\\').'%';
+        $encadrants = $this->getEntityManager()->getConnection()->fetchFirstColumn(
+            \sprintf('SELECT id FROM %s WHERE jsonb_array_length(CAST(roles AS jsonb)) > 0', $this->getClassMetadata()->getTableName()),
+        );
 
-        return $this->createQueryBuilder('u')
+        $requete = $this->createQueryBuilder('u')
             ->where('LOWER(u.pseudo) LIKE :motif')
             ->andWhere('u.equipe IS NULL')
             ->andWhere('u.estVerifie = true')
             ->andWhere(\sprintf('NOT EXISTS (SELECT i.id FROM %s i WHERE i.invite = u AND i.equipe = :equipe)', InvitationEquipe::class))
             ->andWhere(\sprintf('NOT EXISTS (SELECT d.id FROM %s d WHERE d.demandeur = u AND d.equipe = :equipe)', DemandeEquipe::class))
             ->setParameter('motif', $motif)
-            ->setParameter('equipe', $equipe)
+            ->setParameter('equipe', $equipe);
+
+        if ([] !== $encadrants) {
+            $requete->andWhere('u.id NOT IN (:encadrants)')->setParameter('encadrants', array_map('intval', $encadrants));
+        }
+
+        return $requete
             ->orderBy('u.pseudo')
             ->setFirstResult($decalage)
             ->setMaxResults($nombre)

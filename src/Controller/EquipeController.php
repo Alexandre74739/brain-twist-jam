@@ -14,6 +14,7 @@ use App\Form\DemandeEquipeType;
 use App\Repository\DemandeEquipeRepository;
 use App\Repository\EquipeRepository;
 use App\Repository\InvitationEquipeRepository;
+use App\Security\Role;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -64,6 +65,7 @@ final class EquipeController extends AbstractController
     }
 
     #[Route('/{slug}/demande', name: 'app_equipe_demander', requirements: ['slug' => Requirement::ASCII_SLUG], methods: ['POST'])]
+    #[IsGranted(Role::PARTICIPANT)]
     public function demander(
         string $slug,
         Request $request,

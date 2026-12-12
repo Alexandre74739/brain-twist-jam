@@ -4,6 +4,8 @@ namespace App\Security;
 
 enum Role: string
 {
+    public const string PARTICIPANT = 'ROLE_PARTICIPANT';
+
     case Admin = 'ROLE_ADMIN';
     case Jury = 'ROLE_JURY';
     case Partenaire = 'ROLE_PARTENAIRE';

@@ -7,6 +7,7 @@ use App\Equipe\ImagesEquipe;
 use App\Equipe\TypeImage;
 use App\Form\ImageEquipeType;
 use App\Repository\ImageEquipeRepository;
+use App\Security\Role;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,6 +24,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class ImageEquipeController extends AbstractController
 {
     #[Route('/profil/equipe/images/{type}', name: 'app_equipe_image', requirements: ['type' => new EnumRequirement(TypeImage::class)], methods: ['POST'])]
+    #[IsGranted(Role::PARTICIPANT)]
     public function changer(
         TypeImage $type,
         Request $request,
@@ -56,6 +58,7 @@ final class ImageEquipeController extends AbstractController
     }
 
     #[Route('/profil/equipe/images/{type}/supprimer', name: 'app_equipe_image_supprimer', requirements: ['type' => new EnumRequirement(TypeImage::class)], methods: ['POST'])]
+    #[IsGranted(Role::PARTICIPANT)]
     #[IsCsrfTokenValid('supprimer-image-equipe', tokenKey: '_token')]
     public function supprimer(TypeImage $type, #[CurrentUser] Utilisateur $utilisateur, ImagesEquipe $images, RateLimiterFactoryInterface $modificationEquipeLimiter): Response
     {

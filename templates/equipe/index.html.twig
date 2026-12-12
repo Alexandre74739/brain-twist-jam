@@ -129,7 +129,7 @@
                         </p>
                         {% if filtre.estActif %}
                             <twig:ui:bouton :href="path('app_equipes')" variante="secondaire" class="mt-6" data-action="filtres-equipes#effacer">Effacer les filtres</twig:ui:bouton>
-                        {% elseif not app.user.equipe %}
+                        {% elseif is_granted('ROLE_PARTICIPANT') and not app.user.equipe %}
                             <twig:ui:bouton :href="path('app_profil_equipe')" icone="lucide:plus" class="mt-6">Créer mon équipe</twig:ui:bouton>
                         {% endif %}
                     </div>

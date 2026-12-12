@@ -89,7 +89,7 @@
                         {{ ux_icon('lucide:arrow-up-right', {class: fleche, 'aria-hidden': 'true'}) }}
                     </a>
                 </li>
-                {% if is_granted('ROLE_JURY') or is_granted('ROLE_PARTENAIRE') %}
+                {% if not is_granted('ROLE_PARTICIPANT') %}
                 {% elseif equipe %}
                     <li>
                         <a href="{{ path('app_profil_equipe') }}" class="{{ action }}">

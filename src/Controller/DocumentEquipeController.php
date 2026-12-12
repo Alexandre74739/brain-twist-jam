@@ -9,6 +9,7 @@ use App\Equipe\DocumentsEquipe;
 use App\Equipe\PreparationDocument;
 use App\Equipe\StockageDocuments;
 use App\Security\EquipeVoter;
+use App\Security\Role;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -22,7 +23,7 @@ use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
-#[IsGranted('ROLE_USER')]
+#[IsGranted(Role::PARTICIPANT)]
 #[Route('/profil/equipe/documents')]
 final class DocumentEquipeController extends AbstractController
 {

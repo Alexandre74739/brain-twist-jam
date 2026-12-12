@@ -7,6 +7,7 @@ use App\Entity\Utilisateur;
 use App\Equipe\ActionEquipeImpossible;
 use App\Equipe\GestionEquipe;
 use App\Security\EquipeVoter;
+use App\Security\Role;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
@@ -15,7 +16,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[IsGranted('ROLE_USER')]
+#[IsGranted(Role::PARTICIPANT)]
 #[Route('/profil/equipe/invitations')]
 final class InvitationEquipeController extends AbstractController
 {

@@ -18,6 +18,7 @@ use App\Repository\DocumentEquipeRepository;
 use App\Repository\InvitationEquipeRepository;
 use App\Repository\UtilisateurRepository;
 use App\Security\EquipeVoter;
+use App\Security\Role;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
@@ -30,7 +31,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[IsGranted('ROLE_USER')]
+#[IsGranted(Role::PARTICIPANT)]
 #[Route('/profil/equipe')]
 final class MonEquipeController extends AbstractController
 {
