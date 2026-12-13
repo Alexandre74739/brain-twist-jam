@@ -1,0 +1,21 @@
+<section aria-labelledby="explorer-titre" class="px-5 pt-20 sm:px-8 sm:pt-28 lg:px-12">
+    <div class="mx-auto max-w-6xl">
+        <h2 id="explorer-titre" class="text-[1.75rem] leading-[1.05] text-balance sm:text-4xl">Tout le reste de la jam</h2>
+        <p class="mt-4 max-w-[60ch] text-lg text-pretty">Les dates à retenir, les coéquipiers à trouver, les jeux à tester et les réponses à tes questions&nbsp;: tout ce qu'il te faut pour vivre la jam est à un clic.</p>
+
+        <div class="mt-10 grid gap-6 md:grid-cols-2">
+            <twig:ui:carte_lien :href="path('app_planning')" icone="lucide:calendar-clock" titre="Planning">
+                Toutes les dates de la jam, jour par jour, à ajouter à ton agenda.
+            </twig:ui:carte_lien>
+            <twig:ui:carte_lien :href="path('app_equipes')" icone="lucide:users" titre="Équipes">
+                Les équipes de cette édition et celles qui cherchent encore ton profil.
+            </twig:ui:carte_lien>
+            <twig:ui:carte_lien :href="path('app_jeux')" icone="lucide:gamepad-2" titre="Jeux">
+                Les jeux rendus sur itch.io, à tester dès la fin du chrono.
+            </twig:ui:carte_lien>
+            <twig:ui:carte_lien :href="path('app_aide')" icone="lucide:circle-help" titre="Aide">
+                Les réponses aux questions qu'on se pose pendant une jam.
+            </twig:ui:carte_lien>
+        </div>
+    </div>
+</section>
