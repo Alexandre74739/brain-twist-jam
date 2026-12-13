@@ -1,6 +1,6 @@
 {% embed 'parametres/sections/section.html.twig' with {id: 'membres', titre: 'Membres', icone: 'lucide:users', description: 'Les coordonnées de tes coéquipiers ne sont visibles que par l\'équipe.'} %}
     {% block contenu %}
-    {% set je_suis_chef = equipe.estChef(app.user) %}
+    {% set je_suis_chef = is_granted('EQUIPE_CHEF', equipe) %}
     <ul class="grid gap-4 sm:grid-cols-2">
         {% for membre in equipe.membres %}
             {% set moi = membre.id == app.user.id %}
@@ -35,6 +35,7 @@
                 </ul>
                 {% if je_suis_chef and not moi %}
                     <div class="mt-auto flex flex-wrap gap-x-4 gap-y-1">
+                        {% if not equipe.estChef(membre) %}
                         <form
                             method="post"
                             action="{{ path('app_equipe_nommer_chef', {id: membre.id}) }}"
@@ -45,6 +46,7 @@
                                 Nommer chef
                             </button>
                         </form>
+                        {% endif %}
                         <form
                             method="post"
                             action="{{ path('app_equipe_retirer', {id: membre.id}) }}"

@@ -3,13 +3,15 @@
 namespace App\Controller;
 
 use App\Entity\DocumentEquipe;
+use App\Entity\Equipe;
 use App\Entity\Utilisateur;
 use App\Equipe\ActionEquipeImpossible;
 use App\Equipe\DocumentsEquipe;
+use App\Equipe\EquipeConsultee;
+use App\Equipe\LiensEquipe;
 use App\Equipe\PreparationDocument;
 use App\Equipe\StockageDocuments;
 use App\Security\EquipeVoter;
-use App\Security\Role;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -23,7 +25,7 @@ use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
-#[IsGranted(Role::PARTICIPANT)]
+#[IsGranted(EquipeVoter::ESPACE)]
 #[Route('/profil/equipe/documents')]
 final class DocumentEquipeController extends AbstractController
 {
@@ -32,6 +34,7 @@ final class DocumentEquipeController extends AbstractController
 
     public function __construct(
         private readonly DocumentsEquipe $documents,
+        private readonly LiensEquipe $liens,
     ) {}
 
     #[Route('', name: 'app_equipe_document_preparer', methods: ['POST'])]
@@ -39,9 +42,9 @@ final class DocumentEquipeController extends AbstractController
     public function preparer(
         #[MapRequestPayload] PreparationDocument $preparation,
         #[CurrentUser] Utilisateur $utilisateur,
+        #[EquipeConsultee] Equipe $equipe,
         RateLimiterFactoryInterface $documentEquipeLimiter,
     ): JsonResponse {
-        $equipe = $utilisateur->getEquipe() ?? throw $this->createAccessDeniedException();
 
         if (!$documentEquipeLimiter->create((string) $utilisateur->getId())->consume()->isAccepted()) {
             return $this->json(['message' => 'Tu as déposé beaucoup de fichiers. Patiente un peu avant d\'en ajouter d\'autres.'], Response::HTTP_TOO_MANY_REQUESTS);
@@ -103,16 +106,18 @@ final class DocumentEquipeController extends AbstractController
     #[IsCsrfTokenValid('supprimer-document', tokenKey: '_token')]
     public function supprimer(DocumentEquipe $document, #[CurrentUser] Utilisateur $utilisateur, RateLimiterFactoryInterface $modificationEquipeLimiter): Response
     {
+        $retour = $this->liens->page($document->getEquipe(), 'documents');
+
         if (!$modificationEquipeLimiter->create((string) $utilisateur->getId())->consume()->isAccepted()) {
             $this->addFlash('erreur', MonEquipeController::MESSAGE_LIMITE);
 
-            return $this->redirect($this->generateUrl('app_profil_equipe').'#documents', Response::HTTP_SEE_OTHER);
+            return $this->redirect($retour, Response::HTTP_SEE_OTHER);
         }
 
         $nom = $document->getNomFichier();
         $this->documents->supprimer($document);
         $this->addFlash('succes', \sprintf('« %s » a été supprimé.', $nom));
 
-        return $this->redirect($this->generateUrl('app_profil_equipe').'#documents', Response::HTTP_SEE_OTHER);
+        return $this->redirect($retour, Response::HTTP_SEE_OTHER);
     }
 }

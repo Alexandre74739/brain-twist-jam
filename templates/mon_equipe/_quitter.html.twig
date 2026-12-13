@@ -1,3 +1,4 @@
+{% if not consultation_equipe(equipe) %}
 {% embed 'parametres/sections/section.html.twig' with {id: 'quitter', titre: 'Quitter l\'équipe', icone: 'lucide:log-out', danger: true} %}
     {% block contenu %}
     {% set dernier = equipe.nombreMembres <= 1 %}
@@ -61,3 +62,4 @@
     {% endif %}
     {% endblock %}
 {% endembed %}
+{% endif %}

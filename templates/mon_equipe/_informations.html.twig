@@ -28,7 +28,7 @@
                     </noscript>
                 {{ form_end(formulaire) }}
                 {% if date %}
-                    <form method="post" action="{{ path('app_equipe_image_supprimer', {type: type}) }}" class="shrink-0">
+                    <form method="post" action="{{ chemin_equipe(equipe, 'app_equipe_image_supprimer', {type: type}) }}" class="shrink-0">
                         <input type="hidden" name="_token" value="{{ csrf_token('supprimer-image-equipe') }}">
                         <button type="submit" class="inline-flex size-11 items-center justify-center rounded-charte transition-colors hover:bg-rose/10" title="Supprimer {{ type == 'logo' ? 'le logo' : 'la bannière' }}">
                             {{ ux_icon('lucide:trash-2', {class: 'size-5', 'aria-hidden': 'true'}) }}

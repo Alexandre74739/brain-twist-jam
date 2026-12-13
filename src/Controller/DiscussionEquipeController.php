@@ -2,11 +2,14 @@
 
 namespace App\Controller;
 
+use App\Entity\Equipe;
 use App\Entity\Utilisateur;
 use App\Equipe\DiscussionEquipe;
+use App\Equipe\EquipeConsultee;
+use App\Equipe\LiensEquipe;
 use App\Equipe\PublicationDiscussion;
 use App\Form\MessageEquipeType;
-use App\Security\Role;
+use App\Security\EquipeVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,15 +21,13 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 
-#[IsGranted(Role::PARTICIPANT)]
+#[IsGranted(EquipeVoter::ESPACE)]
 #[Route('/profil/equipe/messages')]
 final class DiscussionEquipeController extends AbstractController
 {
     #[Route('', name: 'app_equipe_messages', methods: ['GET'])]
-    public function nouveaux(#[CurrentUser] Utilisateur $utilisateur, DiscussionEquipe $discussion, #[MapQueryParameter] int $apres = 0): Response
+    public function nouveaux(#[EquipeConsultee] Equipe $equipe, DiscussionEquipe $discussion, #[MapQueryParameter] int $apres = 0): Response
     {
-        $equipe = $utilisateur->getEquipe() ?? throw $this->createAccessDeniedException();
-
         $reponse = $this->json([
             'html' => $this->renderView('mon_equipe/_messages.html.twig', [
                 'messages' => $discussion->nouveaux($equipe, $apres),
@@ -40,11 +41,10 @@ final class DiscussionEquipeController extends AbstractController
     #[Route('/jeton', name: 'app_equipe_messages_jeton', methods: ['GET'])]
     public function jeton(
         #[CurrentUser] Utilisateur $utilisateur,
+        #[EquipeConsultee] Equipe $equipe,
         PublicationDiscussion $publication,
         RateLimiterFactoryInterface $jetonDiscussionLimiter,
     ): JsonResponse {
-        $equipe = $utilisateur->getEquipe() ?? throw $this->createAccessDeniedException();
-
         if (!$publication->estActive()) {
             throw $this->createNotFoundException();
         }
@@ -70,10 +70,11 @@ final class DiscussionEquipeController extends AbstractController
     public function envoyer(
         Request $request,
         #[CurrentUser] Utilisateur $utilisateur,
+        #[EquipeConsultee] Equipe $equipe,
         DiscussionEquipe $discussion,
+        LiensEquipe $liens,
         RateLimiterFactoryInterface $messageEquipeLimiter,
     ): Response {
-        $equipe = $utilisateur->getEquipe() ?? throw $this->createAccessDeniedException();
         $formulaire = $this->createForm(MessageEquipeType::class);
         $formulaire->handleRequest($request);
 
@@ -99,6 +100,6 @@ final class DiscussionEquipeController extends AbstractController
             $this->addFlash('erreur', $erreur);
         }
 
-        return $this->redirect($this->generateUrl('app_profil_equipe').'#discussion', Response::HTTP_SEE_OTHER);
+        return $this->redirect($liens->page($equipe, 'discussion'), Response::HTTP_SEE_OTHER);
     }
 }

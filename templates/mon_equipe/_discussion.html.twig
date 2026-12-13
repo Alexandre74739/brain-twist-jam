@@ -2,9 +2,9 @@
     {% block contenu %}
     <div
         data-controller="discussion"
-        data-discussion-url-value="{{ path('app_equipe_messages') }}"
+        data-discussion-url-value="{{ chemin_equipe(equipe, 'app_equipe_messages') }}"
         {% if canal_direct %}
-        data-discussion-jeton-url-value="{{ path('app_equipe_messages_jeton') }}"
+        data-discussion-jeton-url-value="{{ chemin_equipe(equipe, 'app_equipe_messages_jeton') }}"
         data-discussion-canal-value="{{ canal_direct }}"
         data-discussion-utilisateur-value="{{ app.user.id }}"
         {% endif %}

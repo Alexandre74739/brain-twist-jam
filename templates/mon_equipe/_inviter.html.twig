@@ -10,7 +10,7 @@
             method="post"
             class="flex flex-col gap-1.5"
             data-controller="recherche-membre"
-            data-recherche-membre-url-value="{{ path('app_equipe_recherche') }}"
+            data-recherche-membre-url-value="{{ chemin_equipe(equipe, 'app_equipe_recherche') }}"
             data-recherche-membre-min-value="{{ constant('App\\Controller\\MonEquipeController::RECHERCHE_MIN') }}"
             data-action="submit->recherche-membre#verifier"
         >

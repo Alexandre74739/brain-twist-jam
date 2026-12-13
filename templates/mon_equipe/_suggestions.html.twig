@@ -5,7 +5,7 @@
         aria-selected="false"
         class="flex cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors hover:bg-bleu-twist/10 aria-selected:bg-bleu-twist/20"
         data-recherche-membre-target="option"
-        data-url="{{ path('app_equipe_inviter', {id: participant.id}) }}"
+        data-url="{{ chemin_equipe(equipe, 'app_equipe_inviter', {id: participant.id}) }}"
         data-pseudo="{{ participant.pseudo }}"
         data-action="mousedown->recherche-membre#choisir"
     >

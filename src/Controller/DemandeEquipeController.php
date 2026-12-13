@@ -3,10 +3,11 @@
 namespace App\Controller;
 
 use App\Entity\DemandeEquipe;
+use App\Entity\Equipe;
 use App\Equipe\ActionEquipeImpossible;
 use App\Equipe\GestionEquipe;
+use App\Equipe\LiensEquipe;
 use App\Security\EquipeVoter;
-use App\Security\Role;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,11 +15,12 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[IsGranted(Role::PARTICIPANT)]
+#[IsGranted(EquipeVoter::ESPACE)]
 final class DemandeEquipeController extends AbstractController
 {
     public function __construct(
         private readonly GestionEquipe $gestionEquipe,
+        private readonly LiensEquipe $liens,
     ) {}
 
     #[Route('/equipes/demandes/{id}/annuler', name: 'app_equipe_demande_annuler', methods: ['POST'])]
@@ -42,6 +44,8 @@ final class DemandeEquipeController extends AbstractController
     #[IsCsrfTokenValid('repondre-demande', tokenKey: '_token')]
     public function accepter(DemandeEquipe $demande): Response
     {
+        $equipe = $demande->getEquipe();
+
         try {
             $nouveau = $this->gestionEquipe->accepterDemande($demande);
             $this->addFlash('succes', \sprintf('%s fait maintenant partie de l\'équipe.', $nouveau->getPseudo()));
@@ -49,7 +53,7 @@ final class DemandeEquipeController extends AbstractController
             $this->addFlash('erreur', $erreur->getMessage());
         }
 
-        return $this->retourEquipe();
+        return $this->retourEquipe($equipe);
     }
 
     #[Route('/profil/equipe/demandes/{id}/refuser', name: 'app_equipe_demande_refuser', methods: ['POST'])]
@@ -58,14 +62,15 @@ final class DemandeEquipeController extends AbstractController
     public function refuser(DemandeEquipe $demande): Response
     {
         $pseudo = $demande->getDemandeur()->getPseudo();
+        $equipe = $demande->getEquipe();
         $this->gestionEquipe->retirerDemande($demande);
         $this->addFlash('succes', \sprintf('La demande de %s est refusée.', $pseudo));
 
-        return $this->retourEquipe();
+        return $this->retourEquipe($equipe);
     }
 
-    private function retourEquipe(): Response
+    private function retourEquipe(Equipe $equipe): Response
     {
-        return $this->redirect($this->generateUrl('app_profil_equipe').'#inviter', Response::HTTP_SEE_OTHER);
+        return $this->redirect($this->liens->page($equipe, 'inviter'), Response::HTTP_SEE_OTHER);
     }
 }

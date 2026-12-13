@@ -2,12 +2,15 @@
 
 namespace App\Controller;
 
+use App\Entity\Equipe;
 use App\Entity\Utilisateur;
+use App\Equipe\EquipeConsultee;
 use App\Equipe\ImagesEquipe;
+use App\Equipe\LiensEquipe;
 use App\Equipe\TypeImage;
 use App\Form\ImageEquipeType;
 use App\Repository\ImageEquipeRepository;
-use App\Security\Role;
+use App\Security\EquipeVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,19 +26,23 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 final class ImageEquipeController extends AbstractController
 {
+    public function __construct(
+        private readonly LiensEquipe $liens,
+    ) {}
+
     #[Route('/profil/equipe/images/{type}', name: 'app_equipe_image', requirements: ['type' => new EnumRequirement(TypeImage::class)], methods: ['POST'])]
-    #[IsGranted(Role::PARTICIPANT)]
+    #[IsGranted(EquipeVoter::ESPACE)]
     public function changer(
         TypeImage $type,
         Request $request,
         #[CurrentUser] Utilisateur $utilisateur,
+        #[EquipeConsultee] Equipe $equipe,
         FormFactoryInterface $formFactory,
         ImagesEquipe $images,
         RateLimiterFactoryInterface $modificationEquipeLimiter,
     ): Response {
-        $equipe = $utilisateur->getEquipe() ?? throw $this->createNotFoundException();
         if (!$modificationEquipeLimiter->create((string) $utilisateur->getId())->consume()->isAccepted()) {
-            return $this->limiteAtteinte();
+            return $this->limiteAtteinte($equipe);
         }
         $formulaire = $formFactory->createNamed($type->value, ImageEquipeType::class, options: ['type_image' => $type]);
         $formulaire->handleRequest($request);
@@ -54,22 +61,21 @@ final class ImageEquipeController extends AbstractController
             }
         }
 
-        return $this->redirect($this->generateUrl('app_profil_equipe').'#informations', Response::HTTP_SEE_OTHER);
+        return $this->redirect($this->liens->page($equipe, 'informations'), Response::HTTP_SEE_OTHER);
     }
 
     #[Route('/profil/equipe/images/{type}/supprimer', name: 'app_equipe_image_supprimer', requirements: ['type' => new EnumRequirement(TypeImage::class)], methods: ['POST'])]
-    #[IsGranted(Role::PARTICIPANT)]
+    #[IsGranted(EquipeVoter::ESPACE)]
     #[IsCsrfTokenValid('supprimer-image-equipe', tokenKey: '_token')]
-    public function supprimer(TypeImage $type, #[CurrentUser] Utilisateur $utilisateur, ImagesEquipe $images, RateLimiterFactoryInterface $modificationEquipeLimiter): Response
+    public function supprimer(TypeImage $type, #[CurrentUser] Utilisateur $utilisateur, #[EquipeConsultee] Equipe $equipe, ImagesEquipe $images, RateLimiterFactoryInterface $modificationEquipeLimiter): Response
     {
-        $equipe = $utilisateur->getEquipe() ?? throw $this->createNotFoundException();
         if (!$modificationEquipeLimiter->create((string) $utilisateur->getId())->consume()->isAccepted()) {
-            return $this->limiteAtteinte();
+            return $this->limiteAtteinte($equipe);
         }
         $images->supprimer($equipe, $type);
         $this->addFlash('succes', TypeImage::Logo === $type ? 'Le logo de l\'équipe a été supprimé.' : 'La bannière de l\'équipe a été supprimée.');
 
-        return $this->redirect($this->generateUrl('app_profil_equipe').'#informations', Response::HTTP_SEE_OTHER);
+        return $this->redirect($this->liens->page($equipe, 'informations'), Response::HTTP_SEE_OTHER);
     }
 
     #[Route('/equipes/{id}/images/{type}', name: 'app_equipe_image_afficher', requirements: ['id' => Requirement::DIGITS, 'type' => new EnumRequirement(TypeImage::class)], methods: ['GET'])]
@@ -88,10 +94,10 @@ final class ImageEquipeController extends AbstractController
         return $reponse;
     }
 
-    private function limiteAtteinte(): Response
+    private function limiteAtteinte(Equipe $equipe): Response
     {
         $this->addFlash('erreur', MonEquipeController::MESSAGE_LIMITE);
 
-        return $this->redirect($this->generateUrl('app_profil_equipe').'#informations', Response::HTTP_SEE_OTHER);
+        return $this->redirect($this->liens->page($equipe, 'informations'), Response::HTTP_SEE_OTHER);
     }
 }

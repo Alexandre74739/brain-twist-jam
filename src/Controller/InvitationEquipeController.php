@@ -2,12 +2,14 @@
 
 namespace App\Controller;
 
+use App\Entity\Equipe;
 use App\Entity\InvitationEquipe;
 use App\Entity\Utilisateur;
 use App\Equipe\ActionEquipeImpossible;
+use App\Equipe\EquipeConsultee;
 use App\Equipe\GestionEquipe;
+use App\Equipe\LiensEquipe;
 use App\Security\EquipeVoter;
-use App\Security\Role;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
@@ -16,24 +18,24 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[IsGranted(Role::PARTICIPANT)]
+#[IsGranted(EquipeVoter::ESPACE)]
 #[Route('/profil/equipe/invitations')]
 final class InvitationEquipeController extends AbstractController
 {
     public function __construct(
         private readonly GestionEquipe $gestionEquipe,
+        private readonly LiensEquipe $liens,
     ) {}
 
     #[Route('/inviter/{id}', name: 'app_equipe_inviter', methods: ['POST'])]
     #[IsCsrfTokenValid('inviter-membre', tokenKey: '_token')]
-    public function inviter(Utilisateur $invite, #[CurrentUser] Utilisateur $utilisateur, RateLimiterFactoryInterface $invitationEquipeLimiter): Response
+    public function inviter(Utilisateur $invite, #[CurrentUser] Utilisateur $utilisateur, #[EquipeConsultee] Equipe $equipe, RateLimiterFactoryInterface $invitationEquipeLimiter): Response
     {
-        $equipe = $utilisateur->getEquipe() ?? throw $this->createNotFoundException();
 
         if (!$invitationEquipeLimiter->create((string) $utilisateur->getId())->consume()->isAccepted()) {
             $this->addFlash('erreur', 'Tu as envoyé beaucoup d\'invitations. Patiente un peu avant d\'en envoyer d\'autres.');
 
-            return $this->retour('inviter');
+            return $this->retour($equipe, 'inviter');
         }
 
         try {
@@ -43,7 +45,7 @@ final class InvitationEquipeController extends AbstractController
             $this->addFlash('erreur', $erreur->getMessage());
         }
 
-        return $this->retour('inviter');
+        return $this->retour($equipe, 'inviter');
     }
 
     #[Route('/{id}/annuler', name: 'app_equipe_invitation_annuler', methods: ['POST'])]
@@ -55,7 +57,7 @@ final class InvitationEquipeController extends AbstractController
         $this->gestionEquipe->annuler($invitation);
         $this->addFlash('succes', \sprintf('L\'invitation de %s est annulée.', $pseudo));
 
-        return $this->retour('inviter');
+        return $this->retour($invitation->getEquipe(), 'inviter');
     }
 
     #[Route('/{id}/accepter', name: 'app_equipe_invitation_accepter', methods: ['POST'])]
@@ -70,7 +72,7 @@ final class InvitationEquipeController extends AbstractController
             $this->addFlash('erreur', $erreur->getMessage());
         }
 
-        return $this->retour();
+        return $this->retourProfil();
     }
 
     #[Route('/{id}/refuser', name: 'app_equipe_invitation_refuser', methods: ['POST'])]
@@ -82,11 +84,16 @@ final class InvitationEquipeController extends AbstractController
         $this->gestionEquipe->annuler($invitation);
         $this->addFlash('succes', \sprintf('Tu as refusé l\'invitation de l\'équipe %s.', $nomEquipe));
 
-        return $this->retour();
+        return $this->retourProfil();
     }
 
-    private function retour(?string $ancre = null): Response
+    private function retour(Equipe $equipe, string $ancre): Response
     {
-        return $this->redirect($this->generateUrl('app_profil_equipe').(null === $ancre ? '' : '#'.$ancre), Response::HTTP_SEE_OTHER);
+        return $this->redirect($this->liens->page($equipe, $ancre), Response::HTTP_SEE_OTHER);
+    }
+
+    private function retourProfil(): Response
+    {
+        return $this->redirectToRoute('app_profil_equipe', status: Response::HTTP_SEE_OTHER);
     }
 }

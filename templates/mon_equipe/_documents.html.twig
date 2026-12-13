@@ -4,7 +4,7 @@
     <div
         class="rounded-charte border border-encre/15 bg-papier p-5"
         data-controller="depot-documents"
-        data-depot-documents-url-value="{{ path('app_equipe_document_preparer') }}"
+        data-depot-documents-url-value="{{ chemin_equipe(equipe, 'app_equipe_document_preparer') }}"
         data-depot-documents-jeton-value="{{ csrf_token(constant('App\\Controller\\DocumentEquipeController::JETON_DEPOT')) }}"
         data-depot-documents-taille-max-value="{{ constant(formats ~ '::TAILLE_MAX') }}"
         data-depot-documents-taille-originale-max-value="{{ constant(formats ~ '::TAILLE_ORIGINALE_MAX') }}"
