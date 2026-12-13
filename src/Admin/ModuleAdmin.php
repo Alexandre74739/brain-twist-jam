@@ -41,6 +41,7 @@ enum ModuleAdmin
             self::Statistiques => 'app_admin_statistiques',
             self::Editions => 'app_admin_editions',
             self::Utilisateurs => 'app_admin_utilisateurs',
+            self::Actus => 'app_actus',
             default => null,
         };
     }
