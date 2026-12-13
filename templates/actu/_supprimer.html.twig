@@ -1,0 +1,11 @@
+{% set refus = not actu.valide and is_granted('ROLE_ADMIN') and not actu.estDe(app.user) %}
+<form
+    method="post"
+    action="{{ path('app_actu_supprimer', {slug: actu.slug}) }}"
+    data-controller="confirmation"
+    data-confirmation-message-value="{{ refus ? 'Refuser' : 'Supprimer' }} l'actu « {{ actu.titre }} » ?"
+    data-action="submit->confirmation#confirmer"
+>
+    <input type="hidden" name="_token" value="{{ csrf_token('supprimer-actu') }}">
+    <twig:ui:bouton type="submit" variante="secondaire" taille="sm" class="border-rose text-rose hover:bg-rose hover:text-papier">{{ refus ? 'Refuser' : 'Supprimer' }}</twig:ui:bouton>
+</form>
