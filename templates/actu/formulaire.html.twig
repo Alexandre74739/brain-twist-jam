@@ -1,0 +1,116 @@
+{% extends 'base.html.twig' %}
+{% import 'actu/_macros.html.twig' as actus %}
+
+{% set creation = actu.id is null %}
+{% set admin = is_granted('ROLE_ADMIN') %}
+{% set validation = not actu.valide and not admin %}
+{% set titre_page = creation ? 'Écrire une actu' : 'Modifier l\'actu' %}
+{% set auteur = actu.auteur ?? app.user %}
+
+{% block title %}{{ titre_page }} · Brain Twist Jam{% endblock %}
+
+{% block body %}
+    <section aria-labelledby="actu-titre" class="px-5 pt-6 pb-20 sm:px-8 sm:pt-10 sm:pb-28 lg:px-12">
+        <div class="mx-auto max-w-6xl">
+            <a href="{{ path('app_actus') }}" class="mb-4 inline-flex items-center gap-2 py-1 font-semibold underline-offset-4 hover:text-violet hover:underline">
+                {{ ux_icon('lucide:arrow-left', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+                Actus
+            </a>
+
+            <twig:ui:bandeau
+                balise="header"
+                niveau="h1"
+                id="actu-titre"
+                :titre="titre_page"
+                :texte="validation ? 'Un conseil, une info, un mot du jury pour les équipes. Un admin la relit avant qu\'elle sorte dans le fil des actus. Les heures sont celles de Paris.' : 'Une nouvelle, un rappel, un mot pour les équipes. Publie-la tout de suite ou programme-la pour plus tard. Les heures sont celles de Paris.'"
+            />
+
+            <div class="mt-6 grid gap-8 sm:mt-10 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start" data-controller="apercu-actu">
+                <section aria-labelledby="actu-formulaire" class="min-w-0 rounded-charte border border-encre/15 bg-white">
+                    <div class="flex items-center justify-between gap-4 border-b border-encre/15 px-6 py-4 sm:px-8">
+                        <h2 id="actu-formulaire" class="text-xl leading-tight">Actus de la jam</h2>
+                        {% if not creation %}
+                            <form
+                                method="post"
+                                action="{{ path('app_actu_supprimer', {slug: actu.slug}) }}"
+                                data-controller="confirmation"
+                                data-confirmation-message-value="Supprimer l'actu « {{ actu.titre }} » ?"
+                                data-action="submit->confirmation#confirmer"
+                            >
+                                <input type="hidden" name="_token" value="{{ csrf_token('supprimer-actu') }}">
+                                <button type="submit" class="inline-flex size-10 cursor-pointer items-center justify-center rounded-charte transition-colors hover:bg-rose/10 hover:text-rose" title="Supprimer l'actu">
+                                    {{ ux_icon('lucide:trash-2', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                                    <span class="sr-only">Supprimer l'actu</span>
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+
+                    {{ form_start(formulaire, {attr: {novalidate: 'novalidate', class: 'grid gap-8 p-6 sm:p-8', 'data-action': 'input->apercu-actu#actualiser change->apercu-actu#actualiser'}}) }}
+                        {{ form_errors(formulaire) }}
+
+                        {{ form_row(formulaire.titre) }}
+
+                        <fieldset class="grid gap-5">
+                            <legend class="mb-4 inline-flex items-center gap-2 font-titre text-sm text-violet uppercase">
+                                {{ ux_icon('lucide:clock', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
+                                Quand
+                            </legend>
+                            {{ form_row(formulaire.publieeLe) }}
+                            <p class="-mt-2 font-semibold" data-apercu-actu-target="statut" aria-live="polite"></p>
+                        </fieldset>
+
+                        {{ form_row(formulaire.contenu) }}
+
+                        <div class="flex flex-col-reverse gap-3 border-t border-encre/15 pt-6 sm:flex-row sm:justify-end">
+                            <twig:ui:bouton :href="path('app_actus')" variante="secondaire">Annuler</twig:ui:bouton>
+                            {% if not creation %}
+                                <twig:ui:bouton type="submit" icone="lucide:check">Enregistrer</twig:ui:bouton>
+                            {% elseif validation %}
+                                <twig:ui:bouton type="submit" icone="lucide:send">Envoyer aux admins</twig:ui:bouton>
+                            {% else %}
+                                <twig:ui:bouton type="submit" icone="lucide:send">Publier</twig:ui:bouton>
+                            {% endif %}
+                        </div>
+                    {{ form_end(formulaire) }}
+                </section>
+
+                <aside class="grid min-w-0 gap-8 xl:sticky xl:top-32">
+                    <section aria-labelledby="actu-apercu" class="grid gap-3">
+                        <h2 id="actu-apercu" class="font-titre text-sm text-violet uppercase">Aperçu</h2>
+                        <article class="flex min-h-64 flex-col rounded-charte border border-encre/15 bg-white p-6" aria-hidden="true">
+                            <div class="flex items-center justify-between gap-3">
+                                {{ actus.badge('actu') }}
+                                <span class="text-base text-encre/70" data-apercu-actu-target="date">{{ actu.publieeLe|format_date(pattern: 'd MMMM', locale: 'fr') }}</span>
+                            </div>
+                            <p class="mt-5 font-titre text-2xl leading-tight text-balance uppercase wrap-break-word" data-apercu-actu-target="titre" data-vide="Ton titre ici">{{ actu.titre }}</p>
+                            <p class="mt-3 line-clamp-4 text-pretty wrap-break-word text-encre/80" data-apercu-actu-target="contenu" data-vide="Les premières lignes de ton texte s'affichent ici.">{{ actu.contenu }}</p>
+                            <div class="mt-auto flex items-center gap-3 pt-7">
+                                {{ actus.signature({actu: {auteur: auteur}}) }}
+                            </div>
+                        </article>
+                    </section>
+
+                    <section aria-labelledby="actu-conseils" class="rounded-charte border border-encre/15 bg-white p-6">
+                        <h2 id="actu-conseils" class="text-xl leading-tight">Bon à savoir</h2>
+                        <ul class="mt-4 grid gap-3">
+                            {% for conseil in [
+                                {icone: 'lucide:type', texte: 'Un titre court et une seule info par actu.'},
+                                {icone: 'lucide:clock', texte: validation ? 'Validée après la date choisie, elle sort tout de suite.' : 'Une date à venir programme l\'actu : elle reste dans Côté orga jusqu\'à sa sortie.'},
+                                {icone: validation ? 'lucide:mail' : 'lucide:pencil', texte: validation ? 'Les admins reçoivent un mail. Tu peux la corriger tant qu\'elle attend.' : 'Tu peux la modifier ou la supprimer à tout moment.'},
+                                {icone: 'lucide:link', texte: 'Pour un rendez-vous : la date, l\'heure et le lien du live.'},
+                            ] %}
+                                <li class="flex items-start gap-3">
+                                    <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-charte bg-encre/5">
+                                        {{ ux_icon(conseil.icone, {class: 'size-5', 'aria-hidden': 'true'}) }}
+                                    </span>
+                                    <span class="text-pretty">{{ conseil.texte }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                </aside>
+            </div>
+        </div>
+    </section>
+{% endblock %}
