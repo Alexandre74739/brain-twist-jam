@@ -37,15 +37,14 @@ final class ActuController extends AbstractController
         $planning = $calendrier->construire();
         $fil = $filActus->construire($planning);
 
-        $auteur = $this->isGranted('ROLE_ADMIN') ? null : $utilisateur;
-        $redacteur = $this->isGranted('ROLE_JURY');
+        $jury = $this->isGranted('ROLE_JURY') && !$this->isGranted('ROLE_ADMIN');
 
         return $this->render('actu/index.html.twig', [
             'fil' => $fil,
             'twists' => $filActus->twistsReveles($planning),
             'planning' => null === $planning || $planning->estVide() ? null : $planning,
-            'en_attente' => $redacteur ? $actus->listerEnAttente($auteur) : [],
-            'programmees' => $redacteur ? $actus->listerProgrammees($horloge->now(), $auteur) : [],
+            'en_attente' => $jury ? $actus->listerEnAttente($utilisateur) : [],
+            'programmees' => $jury ? $actus->listerProgrammees($horloge->now(), $utilisateur) : [],
         ]);
     }
 
@@ -85,7 +84,7 @@ final class ActuController extends AbstractController
             $redaction->enregistrer($actu);
             $this->addFlash('succes', 'L\'actu est à jour.');
 
-            return $this->redirectToRoute('app_actus', status: Response::HTTP_SEE_OTHER);
+            return $this->retour($request);
         }
 
         return $this->render('actu/formulaire.html.twig', [
@@ -97,25 +96,32 @@ final class ActuController extends AbstractController
     #[Route('/{slug}/valider', name: 'app_actu_valider', methods: ['POST'])]
     #[IsGranted('ROLE_ADMIN')]
     #[IsCsrfTokenValid('valider-actu', tokenKey: '_token')]
-    public function valider(#[MapEntity(mapping: ['slug' => 'slug'])] Actu $actu, RedactionActu $redaction): Response
+    public function valider(Request $request, #[MapEntity(mapping: ['slug' => 'slug'])] Actu $actu, RedactionActu $redaction): Response
     {
         if (!$actu->isValide()) {
             $redaction->valider($actu);
         }
         $this->addFlash('succes', 'L\'actu est validée.');
 
-        return $this->redirectToRoute('app_actus', status: Response::HTTP_SEE_OTHER);
+        return $this->retour($request);
     }
 
     #[Route('/{slug}/supprimer', name: 'app_actu_supprimer', methods: ['POST'])]
     #[IsGranted(ActuVoter::MODIFIER, 'actu')]
     #[IsCsrfTokenValid('supprimer-actu', tokenKey: '_token')]
-    public function supprimer(#[MapEntity(mapping: ['slug' => 'slug'])] Actu $actu, EntityManagerInterface $entityManager): Response
+    public function supprimer(Request $request, #[MapEntity(mapping: ['slug' => 'slug'])] Actu $actu, EntityManagerInterface $entityManager): Response
     {
         $entityManager->remove($actu);
         $entityManager->flush();
         $this->addFlash('succes', 'L\'actu est supprimée.');
 
-        return $this->redirectToRoute('app_actus', status: Response::HTTP_SEE_OTHER);
+        return $this->retour($request);
+    }
+
+    private function retour(Request $request): Response
+    {
+        $admin = 'admin' === $request->query->getString('retour') && $this->isGranted('ROLE_ADMIN');
+
+        return $this->redirectToRoute($admin ? 'app_admin' : 'app_actus', status: Response::HTTP_SEE_OTHER);
     }
 }

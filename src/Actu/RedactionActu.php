@@ -73,7 +73,7 @@ final readonly class RedactionActu
 
     private function prevenirLesAdmins(Actu $actu, Utilisateur $auteur): void
     {
-        $lien = $this->urlGenerator->generate('app_actus', referenceType: UrlGeneratorInterface::ABSOLUTE_URL).'#a-valider';
+        $lien = $this->urlGenerator->generate('app_admin', ['actu' => $actu->getSlug()], UrlGeneratorInterface::ABSOLUTE_URL);
 
         foreach ($this->utilisateurs->listerParRoles([Role::Admin], self::ADMINS_MAXIMUM) as $admin) {
             try {

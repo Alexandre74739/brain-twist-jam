@@ -1,0 +1,24 @@
+<twig:ui:modale :id="'actu-attente-' ~ actu.id" :titre="actu.titre">
+    <twig:block name="entete">
+        <span class="inline-flex items-center rounded-badge bg-violet px-2.5 py-1 font-titre text-sm text-papier uppercase">À valider</span>
+    </twig:block>
+
+    <twig:block name="sous_titre">
+        <p class="mt-2 text-encre/80">
+            Par <span class="font-semibold text-encre">@{{ actu.auteur ? actu.auteur.pseudo : 'compte supprimé' }}</span>{% if actu.publieeLe %}, à publier le {{ actu.publieeLe|format_datetime(pattern: "EEEE d MMMM 'à' HH'h'mm", locale: 'fr') }}{% endif %}
+        </p>
+    </twig:block>
+
+    {% for paragraphe in (actu.contenu ?? '')|split("\n")|map(p => p|trim)|filter(p => p is not empty) %}
+        <p class="text-pretty wrap-break-word">{{ paragraphe }}</p>
+    {% endfor %}
+
+    <div class="flex flex-wrap items-center gap-3 pt-2">
+        <form method="post" action="{{ path('app_actu_valider', {slug: actu.slug, retour: 'admin'}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('valider-actu') }}">
+            <twig:ui:bouton type="submit" icone="lucide:check" taille="sm">Valider</twig:ui:bouton>
+        </form>
+        <twig:ui:bouton :href="path('app_actu_modifier', {slug: actu.slug, retour: 'admin'})" variante="secondaire" taille="sm">Modifier</twig:ui:bouton>
+        {{ include('actu/_supprimer.html.twig', {actu: actu, retour: 'admin'}) }}
+    </div>
+</twig:ui:modale>

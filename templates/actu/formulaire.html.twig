@@ -12,9 +12,10 @@
 {% block body %}
     <section aria-labelledby="actu-titre" class="px-5 pt-6 pb-20 sm:px-8 sm:pt-10 sm:pb-28 lg:px-12">
         <div class="mx-auto max-w-6xl">
-            <a href="{{ path('app_actus') }}" class="mb-4 inline-flex items-center gap-2 py-1 font-semibold underline-offset-4 hover:text-violet hover:underline">
+            {% set retour_admin = app.request.query.get('retour') == 'admin' and admin %}
+            <a href="{{ retour_admin ? path('app_admin') : path('app_actus') }}" class="mb-4 inline-flex items-center gap-2 py-1 font-semibold underline-offset-4 hover:text-violet hover:underline">
                 {{ ux_icon('lucide:arrow-left', {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
-                Actus
+                {{ retour_admin ? 'Tableau de bord' : 'Actus' }}
             </a>
 
             <twig:ui:bandeau
@@ -32,7 +33,7 @@
                         {% if not creation %}
                             <form
                                 method="post"
-                                action="{{ path('app_actu_supprimer', {slug: actu.slug}) }}"
+                                action="{{ path('app_actu_supprimer', {slug: actu.slug, retour: retour_admin ? 'admin' : null}) }}"
                                 data-controller="confirmation"
                                 data-confirmation-message-value="Supprimer l'actu « {{ actu.titre }} » ?"
                                 data-action="submit->confirmation#confirmer"
@@ -63,7 +64,7 @@
                         {{ form_row(formulaire.contenu) }}
 
                         <div class="flex flex-col-reverse gap-3 border-t border-encre/15 pt-6 sm:flex-row sm:justify-end">
-                            <twig:ui:bouton :href="path('app_actus')" variante="secondaire">Annuler</twig:ui:bouton>
+                            <twig:ui:bouton :href="retour_admin ? path('app_admin') : path('app_actus')" variante="secondaire">Annuler</twig:ui:bouton>
                             {% if not creation %}
                                 <twig:ui:bouton type="submit" icone="lucide:check">Enregistrer</twig:ui:bouton>
                             {% elseif validation %}
