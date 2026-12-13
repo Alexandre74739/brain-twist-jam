@@ -1,0 +1,40 @@
+{% import 'actu/_macros.html.twig' as actus %}
+{% set modifier = actus.lien_modifier(element, annee)|trim %}
+{% set attente = element.actu and not element.actu.valide %}
+
+<twig:ui:modale :id="'actu-detail-' ~ element.id" :titre="element.titre">
+    <twig:block name="entete">
+        {% import 'actu/_macros.html.twig' as actus %}
+        {{ actus.badge(element.categorie) }}
+    </twig:block>
+
+    <twig:block name="sous_titre">
+        <p class="mt-2 font-semibold">
+            {{ element.date|format_datetime(pattern: "EEEE d MMMM 'à' HH'h'mm", locale: 'fr')|capitalize }}
+        </p>
+    </twig:block>
+
+    {% for paragraphe in (element.texte ?? '')|split("\n")|map(p => p|trim)|filter(p => p is not empty) %}
+        <p class="text-pretty wrap-break-word">{{ paragraphe }}</p>
+    {% else %}
+        <p class="text-encre/80">Pas d'infos en plus pour l'instant.</p>
+    {% endfor %}
+
+    <div class="flex flex-wrap items-center gap-3 pt-2">
+        {% if attente and is_granted('ROLE_ADMIN') %}
+            <form method="post" action="{{ path('app_actu_valider', {slug: element.actu.slug}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('valider-actu') }}">
+                <twig:ui:bouton type="submit" icone="lucide:check" taille="sm">Valider</twig:ui:bouton>
+            </form>
+        {% endif %}
+        {% if modifier %}
+            <twig:ui:bouton :href="modifier" :variante="attente and is_granted('ROLE_ADMIN') ? 'secondaire' : 'principal'" taille="sm">Modifier</twig:ui:bouton>
+        {% endif %}
+        {% if element.type %}
+            <twig:ui:bouton :href="path('app_planning')" variante="secondaire" taille="sm">Voir le planning</twig:ui:bouton>
+        {% endif %}
+        {% if element.actu and is_granted('ACTU_MODIFIER', element.actu) %}
+            {{ include('actu/_supprimer.html.twig', {actu: element.actu}) }}
+        {% endif %}
+    </div>
+</twig:ui:modale>
