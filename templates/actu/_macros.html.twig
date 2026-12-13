@@ -1,0 +1,22 @@
+{% macro badge(categorie, classes = '') %}
+    <span class="inline-flex items-center rounded-badge px-2.5 py-1 font-titre text-sm uppercase {{ {actu: 'bg-violet text-papier', annonce: 'bg-encre text-papier', twist: 'bg-bleu-twist text-encre', resultats: 'bg-vert text-encre'}[categorie] }} {{ classes }}">{{ {actu: 'Actu', annonce: 'Annonce', twist: 'Twist', resultats: 'Résultats'}[categorie] }}</span>
+{% endmacro %}
+
+{% macro lien_modifier(element, annee) %}
+    {%- if element.actu and is_granted('ACTU_MODIFIER', element.actu) -%}
+        {{ path('app_actu_modifier', {slug: element.actu.slug}) }}
+    {%- elseif element.type and annee and is_granted('ROLE_ADMIN') -%}
+        {{ element.evenement ? path('app_admin_evenement', {annee: annee, id: element.evenement}) : path('app_admin_edition', {annee: annee}) }}
+    {%- endif -%}
+{% endmacro %}
+
+{% macro signature(element) %}
+    {% set auteur = element.actu ? element.actu.auteur : null %}
+    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-encre text-papier" aria-hidden="true">
+        {{ ux_icon('lucide:calendar-days', {class: 'size-5'}) }}
+    </span>
+    <p class="min-w-0 text-base leading-tight">
+        <span class="block font-semibold">{{ element.actu ? (auteur and not auteur.aLeRole(constant('App\\Security\\Role::Admin')) ? 'Jury' : 'Orga') : 'Planning' }}</span>
+        <span class="block text-encre/70">Brain Twist Jam</span>
+    </p>
+{% endmacro %}
