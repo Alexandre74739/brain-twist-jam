@@ -10,6 +10,7 @@ parameters:
     app.date_lancement: '2027-03-01T18:00:00+01:00'
     app.fuseau_horaire: 'Europe/Paris'
     app.lien_discord: 'https://discord.gg/RU7NMEG8C'
+    app.lien_itch: 'https://itch.io'
 
 services:
     # default configuration for services in *this* file

@@ -7,6 +7,7 @@ twig:
         timezone: Europe/Paris
     globals:
         lien_discord: '%app.lien_discord%'
+        lien_itch: '%app.lien_itch%'
 
 when@test:
     twig:
