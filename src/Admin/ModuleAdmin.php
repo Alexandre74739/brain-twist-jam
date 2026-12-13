@@ -8,7 +8,6 @@ enum ModuleAdmin
     case Editions;
     case Utilisateurs;
     case Partenaires;
-    case Actus;
     case Jeux;
 
     public function libelle(): string
@@ -18,7 +17,6 @@ enum ModuleAdmin
             self::Editions => 'Éditions et planning',
             self::Utilisateurs => 'Utilisateurs',
             self::Partenaires => 'Partenaires et twists',
-            self::Actus => 'Actus',
             self::Jeux => 'Jeux et rendus',
         };
     }
@@ -30,7 +28,6 @@ enum ModuleAdmin
             self::Editions => 'lucide:calendar-days',
             self::Utilisateurs => 'lucide:user-cog',
             self::Partenaires => 'lucide:handshake',
-            self::Actus => 'lucide:newspaper',
             self::Jeux => 'lucide:gamepad-2',
         };
     }
@@ -41,7 +38,6 @@ enum ModuleAdmin
             self::Statistiques => 'app_admin_statistiques',
             self::Editions => 'app_admin_editions',
             self::Utilisateurs => 'app_admin_utilisateurs',
-            self::Actus => 'app_actus',
             default => null,
         };
     }

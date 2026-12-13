@@ -195,28 +195,6 @@
             {% endembed %}
 
             {% embed 'admin/_synthese.html.twig' with {
-                module: constant('App\\Admin\\ModuleAdmin::Actus'),
-                titre_liste: 'Rédacteurs',
-            } %}
-                {% block contenu %}
-                    <ul class="grid gap-1">
-                        {% for utilisateur in redacteurs %}
-                            <li><a href="{{ path('app_admin_utilisateur', {pseudo: utilisateur.pseudo}) }}" class="-mx-2 flex items-center gap-3 rounded-charte px-2 py-1.5 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none">
-                                <twig:ui:avatar :utilisateur="utilisateur" taille="sm"/>
-                                <span class="min-w-0 grow">
-                                    <span class="block truncate font-semibold">{{ utilisateur.pseudo }}</span>
-                                    <span class="block truncate text-sm text-encre/80">{{ utilisateur.prenom }} {{ utilisateur.nom }}</span>
-                                </span>
-                                <span class="shrink-0 rounded-badge bg-encre/5 px-2 py-1 text-sm font-semibold">{{ 'ROLE_ADMIN' in utilisateur.roles ? 'Admin' : 'Jury' }}</span>
-                            </a></li>
-                        {% else %}
-                            <li class="text-encre/80">Aucun rédacteur pour l'instant.</li>
-                        {% endfor %}
-                    </ul>
-                {% endblock %}
-            {% endembed %}
-
-            {% embed 'admin/_synthese.html.twig' with {
                 module: constant('App\\Admin\\ModuleAdmin::Jeux'),
                 titre_liste: 'Dernières équipes'
             } %}

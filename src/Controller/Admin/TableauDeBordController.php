@@ -36,7 +36,6 @@ final class TableauDeBordController extends AbstractController
             'comptes_non_confirmes' => $utilisateurs->count(['estVerifie' => false]),
             'derniers_inscrits' => $utilisateurs->listerDerniersInscrits(3),
             'liste_partenaires' => $utilisateurs->listerParRoles([Role::Partenaire], 3),
-            'redacteurs' => $utilisateurs->listerParRoles([Role::Admin, Role::Jury], 3),
             'dernieres_equipes' => $equipes->listerDernieres(3),
             'stats' => $statistiques->calculer(Periode::Mois, [], $maintenant),
         ]);
