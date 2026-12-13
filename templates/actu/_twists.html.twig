@@ -1,0 +1,30 @@
+<section aria-labelledby="twists-titre" class="px-5 pt-20 sm:px-8 sm:pt-28 lg:px-12">
+    <div class="mx-auto max-w-6xl">
+        <h2 id="twists-titre" class="text-[1.75rem] leading-[1.05] text-balance sm:text-4xl">Les twists de la jam</h2>
+        <div class="mt-4 max-w-[65ch] space-y-3 text-lg text-pretty">
+            <p>Un twist, c'est une contrainte surprise qui tombe en pleine jam, au même moment pour toutes les équipes. Ton jeu doit l'intégrer pour rester dans la course.</p>
+            <p>Trois twists au maximum. Chaque case se remplit dès qu'un twist est révélé.</p>
+        </div>
+
+        <ol class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {% for twist in twists %}
+                <li>{{ include('actu/_carte.html.twig', {element: twist, annee: annee, prefixe: 'twists-'}, with_context: false) }}</li>
+            {% endfor %}
+            {% set max = constant('App\\Actu\\FilActus::TWISTS_MAX') %}
+            {% set secrets = planning.elements|filter(e => e.type.value == 'twist' and e.masque)|slice(0, max - twists|length) %}
+            {% if twists|length < max %}
+                {% for numero in (twists|length + 1)..max %}
+                    {% set secret = secrets[loop.index0] ?? null %}
+                    <li class="flex min-h-60 flex-col rounded-charte border-2 border-dashed border-encre/30 p-6 sm:p-7">
+                        <span class="self-start rounded-badge border-2 border-dashed border-encre/40 px-2 py-0.5 font-titre text-sm uppercase">Twist</span>
+                        <h3 class="mt-5 text-2xl leading-tight uppercase">Twist n°{{ numero }}</h3>
+                        <div class="mt-auto flex items-center gap-3 pt-7">
+                            <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-encre/40 font-titre text-lg" aria-hidden="true">?</span>
+                            <p class="text-base font-semibold">{{ secret ? 'Secret jusqu\'au ' ~ secret.debut|format_date(pattern: 'd MMMM', locale: 'fr') : 'Date à venir' }}</p>
+                        </div>
+                    </li>
+                {% endfor %}
+            {% endif %}
+        </ol>
+    </div>
+</section>
