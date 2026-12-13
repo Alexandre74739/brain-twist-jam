@@ -2,10 +2,81 @@
 
 {% block title %}Actus · Brain Twist Jam{% endblock %}
 
+{% set annee = planning ? planning.edition.annee : null %}
+
 {% block body %}
-    <section class="px-5 pt-10 pb-20 sm:px-8 sm:pt-14 sm:pb-28 lg:px-12">
-        <div class="mx-auto max-w-5xl">
-            <h1 class="text-[1.75rem] leading-[1.05] text-balance sm:text-4xl">Hello world</h1>
+    <div data-controller="modale">
+        <section aria-labelledby="actus-titre" class="px-5 pt-10 sm:px-8 sm:pt-14 lg:px-12">
+            <div class="mx-auto max-w-6xl">
+                <header>
+                    <h1 id="actus-titre" class="text-[1.75rem] leading-[1.05] text-balance sm:text-4xl lg:text-5xl">Les actus de la jam</h1>
+                    <div class="mt-5 max-w-[65ch] space-y-4 text-lg text-pretty sm:text-xl">
+                        <p>Toutes les nouvelles de la Brain Twist Jam{{ annee ? ' ' ~ annee }} arrivent ici&nbsp;: les annonces de l'orga, les mots du jury, les twists et les résultats.</p>
+                        <p>Pendant les deux semaines de création, passe chaque jour. Un twist peut tomber à tout moment et changer les règles pour toutes les équipes.</p>
+                    </div>
+                    <div class="mt-8 flex flex-wrap gap-3">
+                        {% if is_granted('ROLE_JURY') %}
+                            <twig:ui:bouton :href="path('app_actu_nouvelle')">Écrire une actu</twig:ui:bouton>
+                        {% endif %}
+                        <twig:ui:bouton :href="path('app_planning')" variante="secondaire">Voir le planning</twig:ui:bouton>
+                    </div>
+                </header>
+
+                {% if en_attente is not empty or programmees is not empty %}
+                    {{ include('actu/_gestion.html.twig') }}
+                {% endif %}
+
+            </div>
+        </section>
+
+        {% if planning %}
+            {{ include('actu/_twists.html.twig', {twists: twists, planning: planning, annee: annee}, with_context: false) }}
+            {{ include('actu/_jam.html.twig', {planning: planning}, with_context: false) }}
+        {% endif %}
+
+        <section id="fil" aria-labelledby="fil-titre" class="px-5 pt-20 sm:px-8 sm:pt-28 lg:px-12">
+            <div class="mx-auto max-w-6xl">
+                <h2 id="fil-titre" class="text-[1.75rem] leading-[1.05] text-balance sm:text-4xl">Toutes les actus</h2>
+                <p class="mt-4 max-w-[60ch] text-lg text-pretty">Annonces, twists, résultats et mots du jury, de la plus récente à la plus ancienne. Une carte t'intéresse&nbsp;? Ouvre-la pour lire l'actu en entier.</p>
+
+                {% if fil is empty %}
+                    <div class="mt-10 rounded-charte border border-encre/15 bg-white px-6 py-12 text-center">
+                        <p class="font-titre text-xl uppercase">Pas encore d'actu</p>
+                        <p class="mx-auto mt-2 max-w-[48ch] text-pretty text-encre/80">Les prochaines nouvelles arrivent ici dès leur publication. Les twists, eux, tombent sans prévenir.</p>
+                    </div>
+                {% else %}
+                    <div class="mt-10" data-controller="pagination">
+                        <ol class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                            {% for element in fil %}
+                                <li data-pagination-target="element">{{ include('actu/_carte.html.twig', {element: element, annee: annee}, with_context: false) }}</li>
+                            {% endfor %}
+                        </ol>
+                        <nav aria-label="Pages des actus" class="mt-10 flex flex-wrap items-center justify-center gap-2" data-pagination-target="pages" hidden></nav>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+        {{ include('actu/_a_venir.html.twig') }}
+
+        {{ include('actu/_explorer.html.twig') }}
+
+        <div class="px-5 pt-20 pb-20 sm:px-8 sm:pt-28 sm:pb-28 lg:px-12">
+            <twig:ui:bandeau
+                class="mx-auto max-w-6xl"
+                titre="Ne rate aucun twist"
+                texte="Chaque twist est révélé ici et sur le Discord au même moment. Rejoins le serveur pour être prévenu, poser tes questions à l'orga et croiser les autres équipes."
+                :href="lien_discord"
+                libelle="Rejoindre le Discord"
+            />
         </div>
-    </section>
+
+        <template data-modale-target="logo">
+            <twig:logo:horizontal_anime/>
+        </template>
+
+        {% for element in fil %}
+            {{ include('actu/_detail.html.twig', {element: element, annee: annee}, with_context: false) }}
+        {% endfor %}
+    </div>
 {% endblock %}
