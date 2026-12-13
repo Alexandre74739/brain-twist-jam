@@ -1,0 +1,28 @@
+{% set echeance = echeance_jam() %}
+{% set equipe = app.user.equipe %}
+{% set itch_equipe = equipe and equipe.lienItch %}
+{% set format = "EEEE d MMMM 'à' HH'h'mm" %}
+
+<twig:jam:compte_a_rebours
+    titreId="jam-titre"
+    :cible="echeance.cible"
+    :titre="echeance.titre"
+    :titreTermine="echeance.titreTermine"
+    largeur="max-w-6xl"
+    class="mt-20 sm:mt-28"
+>
+    {% if not echeance.jamLancee %}
+        <p>Toutes les équipes découvrent le thème au même moment, le {{ echeance.cible|format_datetime(pattern: format, locale: 'fr') }}. D'ici là, prépare ta page itch.io pour y déposer ton jeu.</p>
+    {% else %}
+        <p>{% if planning.themeVisible %}Le thème est « {{ planning.edition.theme }} ». {% endif %}Dépose ton jeu sur itch.io avant le {{ echeance.cible|format_datetime(pattern: format, locale: 'fr') }}. Passé ce délai, il ne pourra pas être noté.</p>
+    {% endif %}
+
+    <twig:block name="action">
+        <twig:ui:bouton
+            :href="itch_equipe ? equipe.lienItch : lien_itch"
+            target="_blank"
+            rel="noopener"
+            class="w-full bg-rose hover:bg-(--rose-sombre)"
+        >{{ itch_equipe ? 'Notre page itch.io' : 'Aller sur itch.io' }}</twig:ui:bouton>
+    </twig:block>
+</twig:jam:compte_a_rebours>
