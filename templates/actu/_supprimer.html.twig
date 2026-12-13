@@ -7,5 +7,5 @@
     data-action="submit->confirmation#confirmer"
 >
     <input type="hidden" name="_token" value="{{ csrf_token('supprimer-actu') }}">
-    <twig:ui:bouton type="submit" variante="secondaire" taille="sm" class="border-rose text-rose hover:bg-rose hover:text-papier">{{ refus ? 'Refuser' : 'Supprimer' }}</twig:ui:bouton>
+    <twig:ui:bouton type="submit" taille="sm" class="bg-rose hover:bg-(--rose-sombre)">{{ refus ? 'Refuser' : 'Supprimer' }}</twig:ui:bouton>
 </form>
