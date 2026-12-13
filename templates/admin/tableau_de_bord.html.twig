@@ -41,7 +41,7 @@
 
             <article aria-labelledby="tdb-a-faire" class="rounded-charte border border-encre/15 bg-white p-6">
                 <h3 id="tdb-a-faire" class="text-xl leading-tight">À faire</h3>
-                {% if a_faire is empty %}
+                {% if a_faire is empty and actus_en_attente is empty %}
                     <p class="mt-4 flex items-center gap-3">
                         <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-charte bg-vert">
                             {{ ux_icon('lucide:check', {class: 'size-5', 'aria-hidden': 'true'}) }}
@@ -60,6 +60,18 @@
                                         {{ ux_icon('lucide:arrow-right', {class: 'size-4', 'aria-hidden': 'true'}) }}
                                     </a>
                                 {% endif %}
+                            </li>
+                        {% endfor %}
+                        {% for actu in actus_en_attente %}
+                            <li class="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                                {% if actu.auteur %}
+                                    <twig:ui:avatar :utilisateur="actu.auteur" taille="sm"/>
+                                {% endif %}
+                                <span class="min-w-0 grow">
+                                    <span class="block truncate font-semibold">{{ actu.titre }}</span>
+                                    <span class="block truncate text-sm text-encre/80">Actu de @{{ actu.auteur ? actu.auteur.pseudo : 'compte supprimé' }} à valider</span>
+                                </span>
+                                <twig:ui:bouton :href="path('app_actus') ~ '#a-valider'" variante="secondaire" taille="sm" class="shrink-0">Relire</twig:ui:bouton>
                             </li>
                         {% endfor %}
                     </ul>

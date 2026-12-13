@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Admin\Periode;
 use App\Admin\StatistiquesInscriptions;
+use App\Repository\ActuRepository;
 use App\Repository\EditionRepository;
 use App\Repository\EquipeRepository;
 use App\Repository\EvenementPlanningRepository;
@@ -24,6 +25,7 @@ final class TableauDeBordController extends AbstractController
         EditionRepository $editions,
         EvenementPlanningRepository $evenements,
         StatistiquesInscriptions $statistiques,
+        ActuRepository $actus,
     ): Response {
         $maintenant = new \DateTimeImmutable();
         $edition = $editions->trouverEnCours();
@@ -33,6 +35,7 @@ final class TableauDeBordController extends AbstractController
             'edition' => $edition,
             'nombre_evenements' => null === $edition ? 0 : $evenements->count(['edition' => $edition]),
             'a_venir' => null === $edition ? [] : $evenements->listerAVenir($edition, $maintenant, 3),
+            'actus_en_attente' => $actus->listerEnAttente(),
             'comptes_non_confirmes' => $utilisateurs->count(['estVerifie' => false]),
             'derniers_inscrits' => $utilisateurs->listerDerniersInscrits(3),
             'liste_partenaires' => $utilisateurs->listerParRoles([Role::Partenaire], 3),
