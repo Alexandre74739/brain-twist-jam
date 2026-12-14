@@ -147,7 +147,7 @@
         <h2 id="stats-profil" class="text-2xl leading-tight">Profil des inscrits</h2>
         <p class="mt-1 text-encre/80">Âge, ville et connexion des comptes créés sur la période.</p>
 
-        <div class="mt-5 grid gap-5 xl:grid-cols-2">
+        <div class="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-2">
             {{ include('admin/statistiques/_barres.html.twig', {id: 'stats-ages', titre: 'Âge', sous_titre: 'Âge actuel, par tranche.', barres: stats.ages}) }}
             {{ include('admin/statistiques/_barres.html.twig', {id: 'stats-connexions', titre: 'Connexion', sous_titre: 'Mode d\'inscription choisi.', barres: stats.connexions}) }}
             {{ include('admin/statistiques/_barres.html.twig', {id: 'stats-villes', titre: 'Villes', sous_titre: 'Les 8 villes les plus représentées.', barres: stats.villes, classe: 'xl:col-span-2'}) }}
