@@ -11,13 +11,32 @@
         : 'Lancement le ' ~ jour ~ ' ' ~ lancement|format_datetime(pattern: "MMMM y 'à' H'h'mm", locale: 'fr') ~ '.',
 } %}
     {% block contenu %}
-        {% if equipe %}
+        {% if roles is not empty %}
+            {% set missions = {
+                ROLE_ADMIN: 'Tu organises cette édition : planning, actus et comptes se gèrent depuis l\'administration.',
+                ROLE_JURY: 'Tu évalues les jeux rendus et tu peux proposer des annonces dans le planning.',
+                ROLE_PARTENAIRE: 'Tu suis la jam aux côtés des équipes, depuis le planning et les actus.',
+            } %}
+            <p class="font-titre text-xl uppercase">Organisation</p>
+            <ul class="mt-3 grid gap-2">
+                {% for role in roles %}
+                    <li class="text-pretty"><span class="font-semibold">{{ role.libelle }}</span> : {{ missions[role.value] }}</li>
+                {% endfor %}
+            </ul>
+            <p class="mt-3 text-pretty text-encre/80">L'organisation ne fait pas partie des équipes. Cette édition rejoindra ton historique à la fin de la jam.</p>
+            <div class="mt-5 flex flex-wrap gap-3">
+                {% if is_granted('ROLE_ADMIN') %}
+                    <twig:ui:bouton :href="path('app_admin')" icone="lucide:shield">Administration</twig:ui:bouton>
+                {% endif %}
+                <twig:ui:bouton :href="path('app_planning')" :variante="is_granted('ROLE_ADMIN') ? 'secondaire' : 'principal'" icone="lucide:calendar-days">Planning</twig:ui:bouton>
+            </div>
+        {% elseif equipe %}
             <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-center gap-4">
                     <twig:equipe:logo :equipe="equipe"/>
                     <div class="min-w-0">
                         <p class="truncate font-titre text-xl uppercase">{{ equipe.nom }}</p>
-                        <p class="text-encre/80">{{ equipe.chef is same as(app.user) ? 'Chef d\'équipe' : 'Membre' }} · {{ equipe.membres|length }}/{{ constant('App\\Entity\\Equipe::TAILLE_MAX') }}</p>
+                        <p class="text-encre/80">{{ equipe.chef is same as(app.user) ? 'Chef d\'équipe' : 'Membre' }}, {{ equipe.membres|length }}/{{ constant('App\\Entity\\Equipe::TAILLE_MAX') }} membres</p>
                     </div>
                 </div>
                 <twig:jam:coequipiers :utilisateurs="equipe.membres|filter(m => m is not same as(app.user))"/>

@@ -21,8 +21,8 @@
 
     <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p>
-            <span class="font-semibold">{{ equipe.nom }}</span>
-            <span class="text-encre/80"> · {{ participation.estChef ? 'Chef d\'équipe' : 'Membre' }}</span>
+            <span class="block font-semibold">{{ equipe.nom }}</span>
+            <span class="block text-encre/80">{{ participation.estChef ? 'Chef d\'équipe' : 'Membre' }}</span>
         </p>
         <twig:jam:coequipiers :utilisateurs="participation.coequipiers"/>
     </div>

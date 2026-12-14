@@ -1,0 +1,9 @@
+{% props annee %}
+
+<article aria-labelledby="jam-{{ annee.annee }}" {{ attributes.defaults({class: 'rounded-charte border border-encre/15 p-5 sm:p-6'}) }}>
+    <h3 id="jam-{{ annee.annee }}" class="text-xl leading-tight">Édition {{ annee.annee }}</h3>
+    {% if annee.edition.theme %}
+        <p class="mt-1 text-encre/80">Thème : {{ annee.edition.theme }}</p>
+    {% endif %}
+    <p class="mt-4 text-pretty">Tu faisais partie de l'organisation, {{ annee.enTantQue }}.</p>
+</article>

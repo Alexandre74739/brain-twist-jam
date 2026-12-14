@@ -38,8 +38,8 @@
             <li><twig:compte:lien_menu route="app_profil" icone="lucide:user-round">Mon profil</twig:compte:lien_menu></li>
             {% if is_granted('ROLE_PARTICIPANT') %}
                 <li><twig:compte:lien_menu route="app_profil_equipe" icone="lucide:users">Mon équipe</twig:compte:lien_menu></li>
-                <li><twig:compte:lien_menu route="app_profil_jams" icone="lucide:gamepad-2">Mes jams</twig:compte:lien_menu></li>
             {% endif %}
+            <li><twig:compte:lien_menu route="app_profil_jams" icone="lucide:gamepad-2">Mes jams</twig:compte:lien_menu></li>
         </ul>
 
         <hr class="mx-4 border-encre/15">

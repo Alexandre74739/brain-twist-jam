@@ -57,7 +57,7 @@
             </div>
 
             <div class="mt-12 grid gap-6 lg:grid-cols-5 lg:gap-8">
-                <section aria-labelledby="profil-informations" class="rounded-charte border border-encre/15 bg-white p-6 sm:p-8 {{ is_granted('ROLE_PARTICIPANT') ? 'lg:col-span-3' : 'lg:col-span-5' }}">
+                <section aria-labelledby="profil-informations" class="rounded-charte border border-encre/15 bg-white p-6 sm:p-8 lg:col-span-3">
                     <h2 id="profil-informations" class="text-2xl leading-tight">Mes informations</h2>
                     <ul class="mt-6 divide-y divide-encre/15">
                         {% for info in [
@@ -78,16 +78,16 @@
                     </ul>
                 </section>
 
-                {% if is_granted('ROLE_PARTICIPANT') %}
-                    <nav aria-label="Ma participation" class="grid content-start gap-6 lg:col-span-2">
+                <nav aria-label="Ma participation" class="grid content-start gap-6 lg:col-span-2">
+                    {% if is_granted('ROLE_PARTICIPANT') %}
                         <twig:ui:carte_lien :href="path('app_profil_equipe')" icone="lucide:users" titre="Mon équipe">
                             Crée ton équipe, rejoins-en une ou gère tes coéquipiers.
                         </twig:ui:carte_lien>
-                        <twig:ui:carte_lien :href="path('app_profil_jams')" icone="lucide:gamepad-2" titre="Mes jams">
-                            Retrouve tes éditions, tes équipes et vos récompenses.
-                        </twig:ui:carte_lien>
-                    </nav>
-                {% endif %}
+                    {% endif %}
+                    <twig:ui:carte_lien :href="path('app_profil_jams')" icone="lucide:gamepad-2" titre="Mes jams">
+                        {{ is_granted('ROLE_PARTICIPANT') ? 'Retrouve tes éditions, tes équipes et vos récompenses.' : 'Retrouve ton rôle cette année et toutes tes éditions passées.' }}
+                    </twig:ui:carte_lien>
+                </nav>
             </div>
         </div>
     </section>
