@@ -20,6 +20,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final readonly class GestionEquipe
 {
+    private const string ORGANISATION = 'Tu fais partie de l\'organisation de la jam : tu ne peux pas faire partie d\'une équipe.';
     private const array ZONES_COMPOSITION = [ZoneEquipe::Entete, ZoneEquipe::Membres, ZoneEquipe::Quitter, ZoneEquipe::Inviter];
 
     public function __construct(
@@ -34,6 +35,9 @@ final readonly class GestionEquipe
 
     public function creer(Utilisateur $fondateur, Equipe $equipe): void
     {
+        if (!$fondateur->estParticipant()) {
+            throw new ActionEquipeImpossible(self::ORGANISATION);
+        }
         if (null !== $fondateur->getEquipe()) {
             throw new ActionEquipeImpossible('Tu fais déjà partie d\'une équipe.');
         }
@@ -108,6 +112,9 @@ final readonly class GestionEquipe
         }
         if ($equipe->estComplete()) {
             throw new ActionEquipeImpossible(\sprintf('L\'équipe %s est déjà complète.', $equipe->getNom()));
+        }
+        if (!$demandeur->estParticipant()) {
+            throw new ActionEquipeImpossible(self::ORGANISATION);
         }
         if (!$demandeur->estVerifie()) {
             throw new ActionEquipeImpossible('Confirme ton adresse e-mail avant de demander à rejoindre une équipe.');
@@ -219,6 +226,9 @@ final readonly class GestionEquipe
 
         try {
             if (null !== $cible) {
+                if (!$membre->estParticipant()) {
+                    throw new ActionEquipeImpossible(\sprintf('%s fait partie de l\'organisation et ne peut pas rejoindre d\'équipe.', $membre->getPseudo()));
+                }
                 $this->equipes->verrouiller($cible);
                 if ($this->equipes->compterMembres($cible) >= Equipe::TAILLE_MAX) {
                     throw new ActionEquipeImpossible(\sprintf('L\'équipe %s est déjà complète.', $cible->getNom()));
@@ -267,6 +277,9 @@ final readonly class GestionEquipe
 
         try {
             $this->entityManager->refresh($nouveau, LockMode::PESSIMISTIC_WRITE);
+            if (!$nouveau->estParticipant()) {
+                throw new ActionEquipeImpossible(\sprintf('%s fait partie de l\'organisation et ne peut pas rejoindre d\'équipe.', $nouveau->getPseudo()));
+            }
             if (null !== $nouveau->getEquipe()) {
                 throw new ActionEquipeImpossible($dejaEquipe);
             }
