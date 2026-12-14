@@ -11,9 +11,9 @@ use App\Equipe\GestionEquipe;
 use App\Form\ChangementMotDePasseAdminType;
 use App\Form\RolesUtilisateurType;
 use App\Form\UtilisateurAdminType;
+use App\Jam\HistoriqueJams;
 use App\Profil\GestionCompte;
 use App\Repository\EquipeRepository;
-use App\Repository\ParticipationRepository;
 use App\Repository\UtilisateurRepository;
 use App\Security\Role;
 use Doctrine\ORM\EntityManagerInterface;
@@ -106,7 +106,7 @@ final class UtilisateurController extends AbstractController
         Request $request,
         #[MapEntity(mapping: ['pseudo' => 'pseudo'])] Utilisateur $utilisateur,
         #[CurrentUser] Utilisateur $admin,
-        ParticipationRepository $participations,
+        HistoriqueJams $historique,
         EntityManagerInterface $entityManager,
         GestionEquipe $gestionEquipe,
         GestionCompte $gestionCompte,
@@ -158,7 +158,7 @@ final class UtilisateurController extends AbstractController
 
         return $this->render('admin/utilisateur/fiche.html.twig', [
             'utilisateur' => $utilisateur,
-            'historique' => $participations->historique($utilisateur),
+            'historique' => $historique->de($utilisateur),
             'informations' => $informations,
             'equipe_choisie' => $informations->get('equipe')->getData(),
             'roles' => $roles,
