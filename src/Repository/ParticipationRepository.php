@@ -21,7 +21,7 @@ class ParticipationRepository extends ServiceEntityRepository
             ->join('p.equipeEdition', 'e')
             ->join('e.edition', 'ed')
             ->join('e.participations', 'autres')
-            ->join('autres.utilisateur', 'u')
+            ->leftJoin('autres.utilisateur', 'u')
             ->where('p.utilisateur = :utilisateur')
             ->setParameter('utilisateur', $utilisateur)
             ->orderBy('ed.annee', 'DESC')

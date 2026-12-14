@@ -1,11 +1,19 @@
 {% props utilisateurs %}
 
 {% if utilisateurs is not empty %}
-    <ul {{ attributes.defaults({class: 'flex -space-x-2'}) }} aria-label="Coéquipiers : {{ utilisateurs|map(u => u.pseudo)|join(', ') }}">
+    <ul {{ attributes.defaults({class: 'flex -space-x-2'}) }} aria-label="Coéquipiers : {{ utilisateurs|map(u => u ? u.pseudo : 'compte supprimé')|join(', ') }}">
         {% for utilisateur in utilisateurs %}
-            <li title="{{ utilisateur.pseudo }}">
-                <twig:ui:avatar :utilisateur="utilisateur" taille="sm" class="ring-2 ring-white"/>
-            </li>
+            {% if utilisateur %}
+                <li title="{{ utilisateur.pseudo }}">
+                    <twig:ui:avatar :utilisateur="utilisateur" taille="sm" class="ring-2 ring-white"/>
+                </li>
+            {% else %}
+                <li title="Compte supprimé">
+                    <span aria-hidden="true" class="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-encre/15 text-encre/80 ring-2 ring-white">
+                        {{ ux_icon('lucide:user-round', {class: 'size-5'}) }}
+                    </span>
+                </li>
+            {% endif %}
         {% endfor %}
     </ul>
 {% endif %}

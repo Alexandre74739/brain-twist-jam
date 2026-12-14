@@ -6,14 +6,18 @@ use App\Repository\ParticipationRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ParticipationRepository::class)]
+#[ORM\UniqueConstraint(columns: ['utilisateur_id', 'equipe_edition_id'])]
 class Participation
 {
     #[ORM\Id]
-    #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    private Utilisateur $utilisateur;
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
 
-    #[ORM\Id]
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    private ?Utilisateur $utilisateur;
+
     #[ORM\ManyToOne(inversedBy: 'participations')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private EquipeEdition $equipeEdition;
@@ -28,7 +32,12 @@ class Participation
         $this->estChef = $estChef;
     }
 
-    public function getUtilisateur(): Utilisateur
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getUtilisateur(): ?Utilisateur
     {
         return $this->utilisateur;
     }
@@ -51,7 +60,7 @@ class Participation
     public function getCoequipiers(): array
     {
         return $this->equipeEdition->getParticipations()
-            ->filter(fn (self $participation) => $participation->utilisateur !== $this->utilisateur)
+            ->filter(fn (self $participation) => $participation !== $this)
             ->map(static fn (self $participation) => $participation->utilisateur)
             ->getValues();
     }
