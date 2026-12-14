@@ -148,14 +148,26 @@ class UtilisateurRepository extends ServiceEntityRepository implements PasswordU
     {
         $requete = $this->requeteAdmin($filtre->texte())->select('u.id');
 
-        match ($filtre->statutChoisi()) {
-            'non-confirmes' => $requete->andWhere('u.est_verifie = false'),
-            'sans-equipe' => $requete->andWhere('u.equipe_id IS NULL'),
-            'participant' => $requete->andWhere('jsonb_array_length(CAST(u.roles AS jsonb)) = 0'),
-            null => null,
-            default => $requete->andWhere('CAST(u.roles AS jsonb) @> CAST(:role AS jsonb)')
-                ->setParameter('role', json_encode([$filtre->roleChoisi()->value], \JSON_THROW_ON_ERROR)),
-        };
+        if ($filtre->estChoisi('non-confirmes')) {
+            $requete->andWhere('u.est_verifie = false');
+        }
+        if ($filtre->estChoisi('sans-equipe')) {
+            $requete->andWhere('u.equipe_id IS NULL');
+        }
+
+        $profils = [];
+        foreach ($filtre->profilsChoisis() as $profil) {
+            $role = FiltreUtilisateurs::role($profil);
+            if (null === $role) {
+                $profils[] = 'jsonb_array_length(CAST(u.roles AS jsonb)) = 0';
+                continue;
+            }
+            $profils[] = \sprintf('CAST(u.roles AS jsonb) @> CAST(:role_%s AS jsonb)', $profil);
+            $requete->setParameter('role_'.$profil, json_encode([$role->value], \JSON_THROW_ON_ERROR));
+        }
+        if ([] !== $profils) {
+            $requete->andWhere('('.implode(' OR ', $profils).')');
+        }
 
         $total = (int) $this->getEntityManager()->getConnection()
             ->executeQuery(\sprintf('SELECT COUNT(*) FROM (%s) resultats', $requete->getSQL()), $requete->getParameters(), $requete->getParameterTypes())

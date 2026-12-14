@@ -4,7 +4,7 @@ const DELAI = 300;
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
-    static targets = ["formulaire", "champ", "resultats"];
+    static targets = ["formulaire", "champ", "resultats", "tous", "option"];
 
     disconnect() {
         clearTimeout(this.minuteur);
@@ -12,9 +12,22 @@ export default class extends Controller {
     }
 
     filtrer(event) {
-        if (event.target !== this.champTarget) {
-            this.charger(this.urlFiltres());
+        if (event.target === this.champTarget) {
+            return;
         }
+        if (this.hasTousTarget) {
+            this.synchroniserTous(event.target);
+        }
+        this.charger(this.urlFiltres());
+    }
+
+    synchroniserTous(caseModifiee) {
+        if (caseModifiee === this.tousTarget) {
+            this.optionTargets.forEach((option) => (option.checked = false));
+        }
+        this.tousTarget.checked = !this.optionTargets.some(
+            (option) => option.checked,
+        );
     }
 
     saisir(event) {
@@ -44,6 +57,9 @@ export default class extends Controller {
         this.formulaireTarget
             .querySelectorAll('input[type=radio][value=""]')
             .forEach((tous) => (tous.checked = true));
+        if (this.hasTousTarget) {
+            this.tousTarget.checked = true;
+        }
         this.charger(this.urlFiltres());
     }
 
@@ -66,7 +82,7 @@ export default class extends Controller {
         );
         for (const [nom, valeur] of new FormData(this.formulaireTarget)) {
             if (String(valeur).trim() !== "") {
-                url.searchParams.set(nom, String(valeur).trim());
+                url.searchParams.append(nom, String(valeur).trim());
             }
         }
         return url;

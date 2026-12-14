@@ -11,7 +11,11 @@
 
 {% macro puce_statut(valeur, libelles, icones, filtre, classes) %}
     <label class="{{ classes }}">
-        <input type="radio" name="statut" value="{{ valeur }}" class="sr-only" {{ (filtre.statutChoisi ?? '') == valeur ? 'checked' }}>
+        {% if valeur == '' %}
+            <input type="checkbox" class="sr-only" {{ filtre.statutsChoisis is empty ? 'checked' }} data-filtres-equipes-target="tous">
+        {% else %}
+            <input type="checkbox" name="statut[]" value="{{ valeur }}" class="sr-only" {{ filtre.estChoisi(valeur) ? 'checked' }} data-filtres-equipes-target="option">
+        {% endif %}
         {{ ux_icon(icones[valeur], {class: 'size-4 shrink-0', 'aria-hidden': 'true'}) }}
         {{ libelles[valeur] }}
     </label>
@@ -90,7 +94,7 @@
                         {{ ux_icon(filtre.estActif ? 'lucide:search' : 'lucide:users', {class: 'size-7', 'aria-hidden': 'true'}) }}
                     </span>
                     <p class="mt-4 font-titre text-xl uppercase">{{ filtre.estActif ? 'Personne ne correspond' : 'Aucun compte' }}</p>
-                    <p class="mt-1 max-w-sm text-pretty text-encre/80">{{ filtre.estActif ? 'Essaie une autre recherche ou un autre statut.' : 'Personne ne s\'est encore inscrit.' }}</p>
+                    <p class="mt-1 max-w-sm text-pretty text-encre/80">{{ filtre.estActif ? 'Essaie une autre recherche ou d\'autres filtres.' : 'Personne ne s\'est encore inscrit.' }}</p>
                 </div>
             {% else %}
                 <ul class="mt-4 divide-y divide-encre/15 overflow-hidden rounded-charte border border-encre/15 bg-white">
