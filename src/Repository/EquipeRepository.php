@@ -62,18 +62,6 @@ class EquipeRepository extends ServiceEntityRepository
         ));
     }
 
-    public function listerDernieres(int $nombre): array
-    {
-        $ids = $this->createQueryBuilder('e')
-            ->select('e.id')
-            ->orderBy('e.creeLe', 'DESC')
-            ->setMaxResults($nombre)
-            ->getQuery()
-            ->getSingleColumnResult();
-
-        return $this->chargerAvecMembres(array_map('intval', $ids));
-    }
-
     public function rechercherPourChoix(string $recherche, int $decalage, int $nombre): array
     {
         $requete = $this->createQueryBuilder('e')

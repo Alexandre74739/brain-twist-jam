@@ -1,6 +1,6 @@
 <article aria-labelledby="synthese-{{ module.name|lower }}" class="flex h-full flex-col overflow-hidden rounded-charte border border-encre/15 bg-white">
     <header>
-        <a href="{{ module.route ? path(module.route) : '#' }}" class="group/entete flex items-center gap-3 border-b border-encre/15 py-3 pr-4 pl-5 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none">
+        <a href="{{ path(module.route) }}" class="group/entete flex items-center gap-3 border-b border-encre/15 py-3 pr-4 pl-5 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none">
             <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-charte bg-bleu-twist text-encre">
                 {{ ux_icon(module.icone, {class: 'size-5', 'aria-hidden': 'true'}) }}
             </span>

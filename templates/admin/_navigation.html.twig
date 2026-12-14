@@ -53,7 +53,7 @@
             {% for module in enum_cases('App\\Admin\\ModuleAdmin') %}
                 <li>
                     <a
-                        href="{{ module.route ? path(module.route) : '#' }}"
+                        href="{{ path(module.route) }}"
                         class="flex items-center gap-3 rounded-charte px-3 py-3 font-semibold whitespace-nowrap transition-colors hover:bg-bleu-twist/10 aria-[current=page]:bg-bleu-twist/10 lg:py-2.5"
                         {% if module.estActif(app.current_route) %}aria-current="page"{% endif %}
                         data-action="tiroir#fermer"

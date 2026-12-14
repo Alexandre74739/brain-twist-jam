@@ -204,54 +204,6 @@
                     </ul>
                 {% endblock %}
             {% endembed %}
-
-            {% embed 'admin/_synthese.html.twig' with {
-                module: constant('App\\Admin\\ModuleAdmin::Partenaires'),
-                titre_liste: 'Comptes partenaires',
-            } %}
-                {% block contenu %}
-                    <ul class="grid gap-1">
-                        {% for utilisateur in liste_partenaires %}
-                            <li><a href="{{ path('app_admin_utilisateur', {pseudo: utilisateur.pseudo}) }}" class="-mx-2 flex items-center gap-3 rounded-charte px-2 py-1.5 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none">
-                                <twig:ui:avatar :utilisateur="utilisateur" taille="sm"/>
-                                <span class="min-w-0 grow">
-                                    <span class="block truncate font-semibold">{{ utilisateur.pseudo }}</span>
-                                    <span class="block truncate text-sm text-encre/80">{{ utilisateur.prenom }} {{ utilisateur.nom }}</span>
-                                </span>
-                                <span class="shrink-0 rounded-badge bg-encre/5 px-2 py-1 text-sm font-semibold">Partenaire</span>
-                            </a></li>
-                        {% else %}
-                            <li class="text-encre/80">Aucun compte partenaire pour l'instant.</li>
-                        {% endfor %}
-                    </ul>
-                {% endblock %}
-            {% endembed %}
-
-            {% embed 'admin/_synthese.html.twig' with {
-                module: constant('App\\Admin\\ModuleAdmin::Jeux'),
-                titre_liste: 'Dernières équipes'
-            } %}
-                {% block contenu %}
-                    <ul class="grid gap-1">
-                        {% for equipe in dernieres_equipes %}
-                            <li><a href="{{ path('app_equipe_fiche', {slug: equipe.slug}) }}" class="-mx-2 flex items-center gap-3 rounded-charte px-2 py-1.5 transition-colors hover:bg-bleu-twist/10 motion-reduce:transition-none">
-                                <twig:equipe:logo :equipe="equipe" class="size-10! text-base!"/>
-                                <span class="min-w-0 grow">
-                                    <span class="block truncate font-semibold">{{ equipe.nom }}</span>
-                                    <span class="block text-sm text-encre/80">{{ equipe.nombreMembres }}/{{ constant('App\\Entity\\Equipe::TAILLE_MAX') }} membres</span>
-                                </span>
-                                {% if equipe.estComplete %}
-                                    <span class="shrink-0 rounded-badge border border-encre/15 px-2 py-1 text-sm font-semibold">Complète</span>
-                                {% elseif equipe.recrute %}
-                                    <span class="shrink-0 rounded-badge bg-encre px-2 py-1 text-sm font-semibold text-papier">Recrute</span>
-                                {% endif %}
-                            </a></li>
-                        {% else %}
-                            <li class="text-encre/80">Aucune équipe pour l'instant.</li>
-                        {% endfor %}
-                    </ul>
-                {% endblock %}
-            {% endembed %}
         </div>
     </section>
 {% endblock %}
