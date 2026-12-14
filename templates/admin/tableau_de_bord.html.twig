@@ -26,7 +26,7 @@
         <h2 id="tdb-ensemble" class="text-2xl leading-tight">Vue d'ensemble</h2>
         <p class="mt-1 text-encre/80">L'édition en cours, ce qui manque encore et le rythme des inscriptions.</p>
 
-        <div class="mt-5 grid gap-5 xl:grid-cols-2">
+        <div class="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-2">
             {% if edition %}
                 {{ include('admin/edition/_carte.html.twig', {nombre: nombre_evenements}) }}
             {% else %}
@@ -137,7 +137,7 @@
         <h2 id="tdb-synthese" class="text-2xl leading-tight">Synthèse par menu</h2>
         <p class="mt-1 text-encre/80">L'essentiel de chaque partie de l'administration.</p>
 
-        <div class="mt-5 grid gap-5 xl:grid-cols-2">
+        <div class="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-2">
             {% embed 'admin/_synthese.html.twig' with {
                 module: constant('App\\Admin\\ModuleAdmin::Editions'),
                 titre_liste: edition ? 'Édition ' ~ edition.annee : 'Aucune édition en cours',
