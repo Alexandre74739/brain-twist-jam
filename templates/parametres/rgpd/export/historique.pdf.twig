@@ -2,15 +2,19 @@
 {% if historique is empty %}
     <p class="vide">Aucune édition terminée pour l'instant.</p>
 {% else %}
-    {% for participation in historique %}
-        {% set equipe = participation.equipeEdition %}
+    {% for annee in historique %}
         <table style="page-break-inside: avoid;">
-            <tr><th>Édition</th><td>{{ equipe.edition.annee }}{% if equipe.edition.theme %} · thème « {{ equipe.edition.theme }} »{% endif %}</td></tr>
-            <tr><th>Équipe</th><td>{{ equipe.nom }}</td></tr>
-            <tr><th>Rôle</th><td>{{ participation.estChef ? 'Chef d\'équipe' : 'Membre' }}</td></tr>
-            <tr><th>Classement</th><td>{{ equipe.classement ? equipe.classement ~ (equipe.classement == 1 ? 're' : 'e') ~ ' place' : '—' }}</td></tr>
-            <tr><th>Badges</th><td>{{ equipe.badges ? equipe.badges|map(b => b.libelle)|join(', ') : '—' }}</td></tr>
-            <tr><th>Page itch.io</th><td>{{ equipe.lienItch ?? '—' }}</td></tr>
+            <tr><th>Édition</th><td>{{ annee.annee }}{% if annee.edition.theme %}, thème « {{ annee.edition.theme }} »{% endif %}</td></tr>
+            {% if annee.estOrganisation %}
+                <tr><th>Rôle</th><td>Organisation, {{ annee.enTantQue }}</td></tr>
+            {% else %}
+                {% set equipe = annee.participation.equipeEdition %}
+                <tr><th>Équipe</th><td>{{ equipe.nom }}</td></tr>
+                <tr><th>Rôle</th><td>{{ annee.participation.estChef ? 'Chef d\'équipe' : 'Membre' }}</td></tr>
+                <tr><th>Classement</th><td>{{ equipe.classement ? equipe.classement ~ (equipe.classement == 1 ? 're' : 'e') ~ ' place' : 'Aucun' }}</td></tr>
+                <tr><th>Badges</th><td>{{ equipe.badges ? equipe.badges|map(b => b.libelle)|join(', ') : 'Aucun' }}</td></tr>
+                <tr><th>Page itch.io</th><td>{{ equipe.lienItch ?? 'Aucune' }}</td></tr>
+            {% endif %}
         </table>
     {% endfor %}
 {% endif %}
