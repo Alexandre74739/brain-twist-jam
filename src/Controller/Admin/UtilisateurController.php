@@ -5,11 +5,13 @@ namespace App\Controller\Admin;
 use App\Admin\AttributionRoles;
 use App\Admin\CreationCompte;
 use App\Admin\FiltreUtilisateurs;
+use App\Admin\SuppressionCompteAdmin;
 use App\Entity\Utilisateur;
 use App\Equipe\ActionEquipeImpossible;
 use App\Equipe\GestionEquipe;
 use App\Form\ChangementMotDePasseAdminType;
 use App\Form\RolesUtilisateurType;
+use App\Form\SuppressionCompteType;
 use App\Form\UtilisateurAdminType;
 use App\Jam\HistoriqueJams;
 use App\Profil\ExportDonnees;
@@ -21,6 +23,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -165,6 +168,7 @@ final class UtilisateurController extends AbstractController
             'equipe_choisie' => $informations->get('equipe')->getData(),
             'roles' => $roles,
             'mot_de_passe' => $motDePasse,
+            'suppression' => SuppressionCompteAdmin::estPossible($utilisateur) ? $this->formulaireSuppression($utilisateur) : null,
         ], new Response(status: $informations->isSubmitted() || $roles->isSubmitted() || $motDePasse?->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
@@ -181,6 +185,33 @@ final class UtilisateurController extends AbstractController
         return $reponse;
     }
 
+    #[Route('/@{pseudo}/supprimer', name: 'app_admin_utilisateur_supprimer', methods: ['POST'])]
+    public function supprimer(
+        Request $request,
+        #[MapEntity(mapping: ['pseudo' => 'pseudo'])] Utilisateur $utilisateur,
+        SuppressionCompteAdmin $suppression,
+    ): Response {
+        if (!SuppressionCompteAdmin::estPossible($utilisateur)) {
+            throw $this->createAccessDeniedException('Le compte d\'un admin ne peut pas être supprimé.');
+        }
+
+        $formulaire = $this->formulaireSuppression($utilisateur);
+        $formulaire->handleRequest($request);
+
+        if (!$formulaire->isSubmitted() || !$formulaire->isValid()) {
+            $this->addFlash('erreur', (string) ($formulaire->getErrors(true)->current()?->getMessage() ?? 'Recopie le pseudo du compte pour confirmer la suppression.'));
+
+            return $this->redirect($this->generateUrl('app_admin_utilisateur', ['pseudo' => $utilisateur->getPseudo()]).'#utilisateur-suppression', Response::HTTP_SEE_OTHER);
+        }
+
+        $pseudo = $utilisateur->getPseudo();
+        $this->addFlash('succes', $suppression->supprimer($utilisateur)
+            ? \sprintf('Le compte de %s est supprimé. Un e-mail l\'en a informé.', $pseudo)
+            : \sprintf('Le compte de %s est supprimé, mais l\'e-mail pour l\'en informer n\'a pas pu partir.', $pseudo));
+
+        return $this->redirectToRoute('app_admin_utilisateurs', status: Response::HTTP_SEE_OTHER);
+    }
+
     #[Route('/@{pseudo}/confirmer', name: 'app_admin_utilisateur_confirmer', methods: ['POST'])]
     #[IsCsrfTokenValid('confirmer-utilisateur', tokenKey: '_token')]
     public function confirmer(#[MapEntity(mapping: ['pseudo' => 'pseudo'])] Utilisateur $utilisateur, EntityManagerInterface $entityManager): Response
@@ -190,5 +221,14 @@ final class UtilisateurController extends AbstractController
         $this->addFlash('succes', \sprintf('L\'e-mail de %s est confirmé.', $utilisateur->getPseudo()));
 
         return $this->redirectToRoute('app_admin_utilisateur', ['pseudo' => $utilisateur->getPseudo()], Response::HTTP_SEE_OTHER);
+    }
+
+    private function formulaireSuppression(Utilisateur $utilisateur): FormInterface
+    {
+        return $this->createForm(SuppressionCompteType::class, options: [
+            'action' => $this->generateUrl('app_admin_utilisateur_supprimer', ['pseudo' => $utilisateur->getPseudo()]),
+            'pseudo' => (string) $utilisateur->getPseudo(),
+            'admin' => true,
+        ]);
     }
 }

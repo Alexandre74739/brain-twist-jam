@@ -203,4 +203,45 @@
             </div>
         </section>
 
+        <section id="utilisateur-suppression" aria-labelledby="utilisateur-suppression-titre" class="scroll-mt-28 rounded-charte border border-rose/40 bg-white p-6 sm:scroll-mt-32 sm:p-8">
+            <div class="flex items-start gap-4">
+                <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-charte bg-rose text-papier">
+                    {{ ux_icon('lucide:user-x', {class: 'size-6', 'aria-hidden': 'true'}) }}
+                </span>
+                <div class="min-w-0">
+                    <h2 id="utilisateur-suppression-titre" class="text-2xl leading-tight">Supprimer le compte</h2>
+                    <p class="mt-1 text-pretty text-encre/80">
+                        {% if suppression %}
+                            La suppression est immédiate et définitive. {{ utilisateur.pseudo }} reçoit un e-mail pour en être informé.
+                        {% else %}
+                            Le compte d'un admin ne peut pas être supprimé depuis l'administration. Retire d'abord son rôle admin si nécessaire.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            {% if suppression %}
+                <div class="mt-5 grid max-w-2xl gap-5 md:pl-15">
+                    <ul class="grid gap-2">
+                        {% for element in ['Le compte et ses informations personnelles', 'La photo de profil', 'Les accès par e-mail et par Google', 'Les invitations et demandes d\'équipe en attente'] %}
+                            <li class="flex items-start gap-3">
+                                {{ ux_icon('lucide:x', {class: 'mt-0.5 size-5 shrink-0 text-rose', 'aria-hidden': 'true'}) }}
+                                {{ element }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <p class="text-pretty text-encre/80">Ses messages, documents et participations passées restent visibles par ses coéquipiers, sans son nom ni son pseudo.</p>
+
+                    {{ form_start(suppression, {attr: {novalidate: 'novalidate', class: 'grid gap-1.5', 'data-controller': 'envoi', 'data-action': 'submit->envoi#patienter pageshow@window->envoi#reactiver'}}) }}
+                        {{ form_errors(suppression) }}
+                        {{ form_label(suppression.confirmation) }}
+                        <div class="flex flex-col gap-3 sm:flex-row">
+                            {{ form_widget(suppression.confirmation, {attr: {class: 'min-w-0 sm:flex-1'}}) }}
+                            <twig:ui:bouton type="submit" icone="lucide:trash-2" class="shrink-0 whitespace-normal text-center leading-tight bg-encre text-papier hover:bg-[color-mix(in_srgb,var(--encre),white_15%)]">Supprimer le compte</twig:ui:bouton>
+                        </div>
+                        {{ form_errors(suppression.confirmation) }}
+                    {{ form_end(suppression) }}
+                </div>
+            {% endif %}
+        </section>
 {% endblock %}
