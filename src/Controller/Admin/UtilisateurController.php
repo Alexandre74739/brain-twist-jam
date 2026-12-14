@@ -12,6 +12,7 @@ use App\Form\ChangementMotDePasseAdminType;
 use App\Form\RolesUtilisateurType;
 use App\Form\UtilisateurAdminType;
 use App\Jam\HistoriqueJams;
+use App\Profil\ExportDonnees;
 use App\Profil\GestionCompte;
 use App\Repository\EquipeRepository;
 use App\Repository\UtilisateurRepository;
@@ -20,6 +21,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
@@ -164,6 +166,19 @@ final class UtilisateurController extends AbstractController
             'roles' => $roles,
             'mot_de_passe' => $motDePasse,
         ], new Response(status: $informations->isSubmitted() || $roles->isSubmitted() || $motDePasse?->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
+    }
+
+    #[Route('/@{pseudo}/export', name: 'app_admin_utilisateur_export', methods: ['GET'])]
+    public function export(#[MapEntity(mapping: ['pseudo' => 'pseudo'])] Utilisateur $utilisateur, ExportDonnees $exportDonnees): Response
+    {
+        $reponse = new Response($exportDonnees->genererPdf($utilisateur, parAdmin: true), Response::HTTP_OK, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, \sprintf('brain-twist-jam-donnees-%d.pdf', $utilisateur->getId())),
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+        $reponse->headers->set('Cache-Control', 'no-store, private');
+
+        return $reponse;
     }
 
     #[Route('/@{pseudo}/confirmer', name: 'app_admin_utilisateur_confirmer', methods: ['POST'])]

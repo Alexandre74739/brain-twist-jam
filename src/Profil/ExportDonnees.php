@@ -24,7 +24,7 @@ final readonly class ExportDonnees
         private string $cheminLogo,
     ) {}
 
-    public function genererPdf(Utilisateur $utilisateur): string
+    public function genererPdf(Utilisateur $utilisateur, bool $parAdmin = false): string
     {
         $photo = $this->photos->trouverPour($utilisateur);
 
@@ -34,6 +34,7 @@ final readonly class ExportDonnees
             'logo' => $this->enDataUri((string) file_get_contents($this->cheminLogo), 'image/png'),
             'photo' => null === $photo ? null : $this->enDataUri($photo->getContenu(), $photo->getTypeMime()),
             'historique' => $this->historique->de($utilisateur),
+            'par_admin' => $parAdmin,
             'demandes' => $this->demandes->envoyeesPar($utilisateur),
             'invitations' => $this->invitations->recuesPar($utilisateur),
         ]);
