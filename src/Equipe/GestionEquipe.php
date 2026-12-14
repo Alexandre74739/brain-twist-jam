@@ -270,6 +270,16 @@ final readonly class GestionEquipe
         }
     }
 
+    public function exclure(Utilisateur $utilisateur): ?string
+    {
+        $nomEquipe = $utilisateur->getEquipe()?->getNom();
+        $this->affecter($utilisateur, null);
+        $this->retirerSollicitations($utilisateur);
+        $this->entityManager->flush();
+
+        return $nomEquipe;
+    }
+
     private function integrer(Utilisateur $nouveau, Equipe $equipe, string $dejaEquipe): void
     {
         $connexion = $this->entityManager->getConnection();

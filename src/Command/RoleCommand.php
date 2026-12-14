@@ -2,9 +2,9 @@
 
 namespace App\Command;
 
+use App\Admin\AttributionRoles;
 use App\Repository\UtilisateurRepository;
 use App\Security\Role;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\Argument;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
@@ -15,7 +15,7 @@ final readonly class RoleCommand
 {
     public function __construct(
         private UtilisateurRepository $utilisateurs,
-        private EntityManagerInterface $entityManager,
+        private AttributionRoles $attribution,
     ) {}
 
     public function __invoke(
@@ -40,13 +40,11 @@ final readonly class RoleCommand
             return 1;
         }
 
-        if ($retirer) {
-            $utilisateur->retirerRole($roleVise);
-        } else {
-            $utilisateur->ajouterRole($roleVise);
-        }
-
-        $this->entityManager->flush();
+        $roles = array_filter(
+            Role::cases(),
+            static fn (Role $role) => $role === $roleVise ? !$retirer : $utilisateur->aLeRole($role),
+        );
+        $equipeQuittee = $this->attribution->attribuer($utilisateur, $roles);
 
         $io->success(\sprintf(
             '%s : rôle %s %s.',
@@ -54,6 +52,10 @@ final readonly class RoleCommand
             $roleVise->libelle(),
             $retirer ? 'retiré' : 'attribué',
         ));
+
+        if (null !== $equipeQuittee) {
+            $io->note(\sprintf('%s a quitté l\'équipe %s.', $utilisateur->getPseudo(), $equipeQuittee));
+        }
 
         return 0;
     }

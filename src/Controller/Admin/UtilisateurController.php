@@ -2,6 +2,7 @@
 
 namespace App\Controller\Admin;
 
+use App\Admin\AttributionRoles;
 use App\Admin\CreationCompte;
 use App\Admin\FiltreUtilisateurs;
 use App\Entity\Utilisateur;
@@ -109,6 +110,7 @@ final class UtilisateurController extends AbstractController
         EntityManagerInterface $entityManager,
         GestionEquipe $gestionEquipe,
         GestionCompte $gestionCompte,
+        AttributionRoles $attribution,
     ): Response {
         $informations = $this->createForm(UtilisateurAdminType::class, $utilisateur);
         $informations->handleRequest($request);
@@ -132,14 +134,10 @@ final class UtilisateurController extends AbstractController
         $roles->handleRequest($request);
 
         if ($roles->isSubmitted() && $roles->isValid()) {
-            $choisis = $roles->get('roles')->getData();
-
-            foreach (Role::cases() as $role) {
-                \in_array($role, $choisis, true) ? $utilisateur->ajouterRole($role) : $utilisateur->retirerRole($role);
-            }
-
-            $entityManager->flush();
-            $this->addFlash('succes', \sprintf('Les rôles de %s sont à jour.', $utilisateur->getPseudo()));
+            $equipeQuittee = $attribution->attribuer($utilisateur, $roles->get('roles')->getData());
+            $this->addFlash('succes', null === $equipeQuittee
+                ? \sprintf('Les rôles de %s sont à jour.', $utilisateur->getPseudo())
+                : \sprintf('Les rôles de %s sont à jour. Ce compte ne fait plus partie de l\'équipe %s.', $utilisateur->getPseudo(), $equipeQuittee));
 
             return $this->redirectToRoute('app_admin_utilisateur', ['pseudo' => $utilisateur->getPseudo()], Response::HTTP_SEE_OTHER);
         }
