@@ -5,9 +5,13 @@ namespace App\Jam;
 use App\Entity\Edition;
 use App\Entity\EquipeEdition;
 use App\Entity\Participation;
+use App\Entity\RoleEdition;
 use App\Repository\EditionRepository;
 use App\Repository\EquipeEditionRepository;
 use App\Repository\EquipeRepository;
+use App\Repository\RoleEditionRepository;
+use App\Repository\UtilisateurRepository;
+use App\Security\Role;
 use Doctrine\ORM\EntityManagerInterface;
 
 final readonly class ArchivageJam
@@ -17,6 +21,8 @@ final readonly class ArchivageJam
         private EquipeRepository $equipes,
         private EditionRepository $editions,
         private EquipeEditionRepository $equipesEdition,
+        private UtilisateurRepository $utilisateurs,
+        private RoleEditionRepository $rolesEdition,
     ) {}
 
     public function archiver(int $annee, ?string $theme): int
@@ -43,6 +49,7 @@ final readonly class ArchivageJam
             ++$archivees;
         }
 
+        $this->archiverRoles($edition);
         $this->entityManager->flush();
 
         return $archivees;
@@ -60,5 +67,18 @@ final readonly class ArchivageJam
         $this->entityManager->flush();
 
         return true;
+    }
+
+    private function archiverRoles(Edition $edition): void
+    {
+        $dejaArchives = $this->rolesEdition->dejaArchives($edition);
+
+        foreach ($this->utilisateurs->listerOrganisation() as $utilisateur) {
+            foreach (Role::cases() as $role) {
+                if ($utilisateur->aLeRole($role) && !\in_array(RoleEditionRepository::cle($utilisateur, $role), $dejaArchives, true)) {
+                    $this->entityManager->persist(new RoleEdition($utilisateur, $edition, $role));
+                }
+            }
+        }
     }
 }

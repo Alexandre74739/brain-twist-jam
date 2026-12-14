@@ -200,6 +200,15 @@ class UtilisateurRepository extends ServiceEntityRepository implements PasswordU
         return $requete;
     }
 
+    public function listerOrganisation(): array
+    {
+        $ids = $this->getEntityManager()->getConnection()->fetchFirstColumn(
+            \sprintf('SELECT id FROM %s WHERE jsonb_array_length(CAST(roles AS jsonb)) > 0', $this->getClassMetadata()->getTableName()),
+        );
+
+        return [] === $ids ? [] : $this->findBy(['id' => array_map('intval', $ids)]);
+    }
+
     public function rechercherInvitables(string $recherche, Equipe $equipe, int $nombre, int $decalage = 0): array
     {
         $motif = addcslashes(mb_strtolower(trim($recherche)), '%_\\').'%';
