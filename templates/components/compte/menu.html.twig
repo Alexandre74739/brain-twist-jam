@@ -2,8 +2,8 @@
 
 <div
     {{ attributes.defaults({class: 'relative'}) }}
-    data-controller="menu-compte"
-    data-action="keydown@window->menu-compte#fermerAvecEchap click@window->menu-compte#fermerAuClicExterieur focusout->menu-compte#fermerSiFocusSort"
+    data-controller="menu"
+    data-action="keydown@window->menu#fermerAvecEchap click@window->menu#fermerAuClicExterieur focusout->menu#fermerSiFocusSort"
 >
     <button
         type="button"
@@ -11,8 +11,8 @@
         title="{{ utilisateur.pseudo }}"
         aria-expanded="false"
         aria-controls="menu-compte"
-        data-menu-compte-target="bouton"
-        data-action="menu-compte#basculer"
+        data-menu-target="bouton"
+        data-action="menu#basculer"
     >
         <twig:ui:avatar :utilisateur="utilisateur" class="transition-colors group-hover/avatar:bg-(--violet-sombre)"/>
         <span class="sr-only">Menu du compte ({{ utilisateur.pseudo }})</span>
@@ -21,7 +21,7 @@
     <div
         id="menu-compte"
         hidden
-        data-menu-compte-target="panneau"
+        data-menu-target="panneau"
         class="absolute top-full -right-13 mt-3 w-[min(18rem,calc(100vw-1.5rem))] overflow-hidden rounded-charte border border-encre/15 bg-papier shadow-[0_8px_30px_-6px_color-mix(in_srgb,var(--encre)_28%,transparent)] sm:-right-14 lg:right-0"
     >
         <div class="flex items-center gap-3 p-4">

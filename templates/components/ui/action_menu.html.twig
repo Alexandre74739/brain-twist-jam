@@ -1,0 +1,9 @@
+{% props icone, danger = false, type = 'button' %}
+
+<button
+    type="{{ type }}"
+    {{ attributes.defaults({class: 'flex w-full cursor-pointer items-center gap-3 rounded-charte px-3 py-2 text-left font-semibold whitespace-nowrap transition-colors motion-reduce:transition-none ' ~ (danger ? 'text-rose hover:bg-rose/10' : 'hover:bg-bleu-twist/10')}) }}
+>
+    {{ ux_icon(icone, {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
+    {% block content %}{% endblock %}
+</button>

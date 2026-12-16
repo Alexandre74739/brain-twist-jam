@@ -1,0 +1,28 @@
+{% props id, libelle, icone = 'lucide:ellipsis-vertical', cote = 'droite', contour = false %}
+
+<div
+    {{ attributes.defaults({class: 'relative'}) }}
+    data-controller="menu"
+    data-action="keydown@window->menu#fermerAvecEchap click@window->menu#fermerAuClicExterieur focusout->menu#fermerSiFocusSort"
+>
+    <button
+        type="button"
+        class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full {{ contour ? 'border border-dashed border-encre/30' }} text-encre/70 transition-colors hover:bg-encre/10 hover:text-encre aria-expanded:bg-encre/10 aria-expanded:text-encre motion-reduce:transition-none"
+        aria-expanded="false"
+        aria-controls="{{ id }}"
+        data-menu-target="bouton"
+        data-action="menu#basculer"
+    >
+        {{ ux_icon(icone, {class: 'size-5', 'aria-hidden': 'true'}) }}
+        <span class="sr-only">{{ libelle }}</span>
+    </button>
+
+    <div
+        id="{{ id }}"
+        hidden
+        data-menu-target="panneau"
+        class="absolute top-full {{ cote == 'gauche' ? 'left-0' : 'right-0' }} z-20 mt-1 min-w-52 rounded-charte border border-encre/15 bg-papier p-1.5 shadow-[0_8px_30px_-6px_color-mix(in_srgb,var(--encre)_28%,transparent)]"
+    >
+        {% block content %}{% endblock %}
+    </div>
+</div>
