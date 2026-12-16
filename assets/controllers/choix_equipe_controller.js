@@ -102,10 +102,13 @@ export default class extends Controller {
             }
             const html = await reponse.text();
             if (decalage === 0) {
+                const aucune = this.hasAucuneTarget ? this.aucuneTarget : null;
                 this.optionTargets
-                    .filter((option) => option !== this.aucuneTarget)
+                    .filter((option) => option !== aucune)
                     .forEach((option) => option.remove());
-                this.aucuneTarget.hidden = texte !== "";
+                if (aucune) {
+                    aucune.hidden = texte !== "";
+                }
             } else {
                 this.listeTarget.querySelector("[data-suite]")?.remove();
             }
