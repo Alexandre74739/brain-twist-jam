@@ -1,0 +1,98 @@
+{% extends 'legal/page.html.twig' %}
+
+{% block title %}Règlement · Brain Twist Jam{% endblock %}
+{% block description %}Règlement de la Brain Twist Jam : participation, équipes, création du jeu, rendu sur itch.io, votes du jury, respect entre participants et droits sur les jeux.{% endblock %}
+
+{% block titre_page %}Règlement de la jam{% endblock %}
+{% block mise_a_jour %}décembre 2026{% endblock %}
+
+{% block contenu %}
+    <section>
+        <p>
+            Ce règlement s'applique à toutes les équipes, de l'inscription à l'annonce des résultats. En participant à la
+            Brain Twist Jam, tu l'acceptes. Une question sur une règle ? Pose-la sur le
+            <a href="{{ lien_discord }}" target="_blank" rel="noopener">Discord<span class="sr-only"> (nouvel onglet)</span></a>.
+        </p>
+    </section>
+
+    <section>
+        <h2>Qui peut participer</h2>
+        <p>
+            La Brain Twist Jam est gratuite et ouverte à tout le monde à partir de 15 ans : étudiants, salariés, freelances ou
+            autodidactes, de Grenoble ou d'ailleurs. Tout le monde concourt avec les mêmes règles.
+        </p>
+        <ul>
+            <li>Il te faut un compte sur ce site, à ton nom. Un compte par personne.</li>
+            <li>Les membres de l'organisation, du jury et les partenaires ne font partie d'aucune équipe : ils ne concourent pas.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Les équipes</h2>
+        <p>Tu participes seul ou en équipe, jusqu'à {{ constant('App\\Entity\\Equipe::TAILLE_MAX') }} personnes.</p>
+        <ul>
+            <li>Tu ne fais partie que d'une seule équipe par édition. Même seul, il te faut une équipe sur le site pour déposer ton jeu.</li>
+            <li>La composition est libre : plusieurs écoles, plusieurs spécialités, étudiants et non-étudiants.</li>
+            <li>Chaque membre contribue vraiment au jeu, et l'équipe répond de tout ce qu'elle publie sur sa fiche.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>La création du jeu</h2>
+        <p>
+            Le jeu est créé pendant les deux semaines de la jam, à partir du thème révélé le jour du lancement. Tu peux préparer
+            tes outils avant, pas ton jeu.
+        </p>
+        <ul>
+            <li>Trois twists tombent en cours de route, sur le site et sur le Discord au même moment. Ton jeu intègre le thème et les trois twists.</li>
+            <li>Le moteur, le langage et les logiciels sont libres.</li>
+            <li>Les ressources que tu n'as pas créées (sons, polices, images, code) sont permises si leur licence le permet. Cite-les sur la page itch.io de ton jeu, avec leur auteur et leur licence.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Le rendu</h2>
+        <p>
+            Ton jeu est publié sur itch.io avant la fin du compte à rebours, et le lien de sa page est renseigné sur la fiche de
+            ton équipe. Les dates exactes sont dans le <a href="{{ path('app_planning') }}">planning</a>.
+        </p>
+        <ul>
+            <li>La page itch.io présente le jeu, ses contrôles et les plateformes où il tourne.</li>
+            <li>Le jeu doit se lancer : un jeu qui ne démarre pas ne peut être ni joué, ni noté.</li>
+            <li>Après l'heure limite, plus aucune modification jusqu'aux résultats. Le jury joue la version déposée à temps.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Les votes et les récompenses</h2>
+        <p>
+            Pendant la semaine qui suit le rendu, le jury joue à chaque jeu, du premier au dernier. Il regarde le plaisir de jeu,
+            la créativité, l'ambiance, les rendus de chaque profil et la façon dont les trois twists ont été intégrés.
+        </p>
+        <ul>
+            <li>Les trois meilleurs jeux montent sur le podium. Hors podium, des badges saluent un vrai point fort.</li>
+            <li>Une seule récompense par jeu : podium et badges ne se cumulent pas.</li>
+            <li>Les décisions du jury sont définitives. Les lauréats sont publiés dans le <a href="{{ path('app_palmares') }}">palmarès</a>.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Le respect entre participants</h2>
+        <p>Sur le site comme sur le Discord, on reste bienveillant. On critique un jeu, jamais une personne.</p>
+        <ul>
+            <li>Les propos haineux, le harcèlement et les contenus choquants sont interdits, dans les jeux comme dans les échanges.</li>
+            <li>Un seul commentaire principal par personne et par jeu : les réponses servent à prolonger la discussion.</li>
+            <li>L'organisation peut supprimer un message, retirer un jeu de la compétition ou exclure une personne qui ne respecte pas ces règles.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Les droits sur ton jeu</h2>
+        <p>Ton jeu reste la propriété de ton équipe. Tu peux continuer à le développer, le publier ailleurs ou le vendre après la jam.</p>
+        <p>
+            En participant, tu autorises l'organisation et ses partenaires à montrer son nom, ses visuels et des extraits de
+            gameplay pour parler de la jam, toujours en citant ton équipe. Tes données personnelles sont traitées comme l'explique
+            la <a href="{{ path('app_confidentialite') }}">politique de confidentialité</a>.
+        </p>
+    </section>
+{% endblock %}
