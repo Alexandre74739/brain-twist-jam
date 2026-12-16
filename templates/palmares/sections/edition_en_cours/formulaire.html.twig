@@ -1,0 +1,38 @@
+<section aria-labelledby="ajout-titre" class="mt-8 rounded-charte border border-encre/15 bg-white">
+    <div class="px-6 pt-6 sm:px-8 sm:pt-8">
+        <h3 id="ajout-titre" class="text-xl leading-tight">Ajouter un lauréat</h3>
+        {% if not publie %}
+            <p class="mt-1 text-pretty text-encre/80">
+                Les participants verront le palmarès
+                {% if edition.resultatsLe %}
+                    à partir du <time datetime="{{ edition.resultatsLe|date('c') }}">{{ edition.resultatsLe|format_datetime(pattern: "d MMMM y 'à' HH'h'mm", locale: 'fr', timezone: 'Europe/Paris') }}</time>.
+                {% else %}
+                    dès que la date des résultats sera fixée.
+                {% endif %}
+            </p>
+        {% endif %}
+    </div>
+    {{ form_start(formulaire, {attr: {novalidate: 'novalidate', class: 'grid gap-8 p-6 sm:p-8'}}) }}
+        <div role="group" aria-labelledby="groupe-laureat" class="flex max-w-xl flex-col gap-1.5">
+            <p id="groupe-laureat" class="font-semibold">Équipe</p>
+            {{ include('admin/utilisateur/_choix_equipe.html.twig', {champ: formulaire.equipe, utilisateur: null, url_options: path('app_palmares_equipes'), avec_aucune: false, groupe: 'groupe-laureat'}) }}
+        </div>
+
+        <fieldset class="flex flex-col gap-3">
+            <legend class="mb-1.5 font-semibold">Récompense</legend>
+            {% for podium in [true, false] %}
+                <div class="flex flex-wrap gap-3">
+                    {% for choix in formulaire.recompense|filter(c => (c.vars.value in ['premier', 'deuxieme', 'troisieme']) == podium) %}
+                        <label class="inline-flex cursor-pointer items-center gap-2 rounded-charte border border-encre/15 bg-white px-3 py-2 font-semibold transition-colors hover:border-encre/40 has-checked:border-violet has-checked:bg-violet/10 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-bleu-twist motion-reduce:transition-none">
+                            {{ form_widget(choix, {attr: {class: 'accent-violet'}}) }}
+                            {{ choix.vars.label }}
+                        </label>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            {{ form_errors(formulaire.recompense) }}
+        </fieldset>
+
+        <twig:ui:bouton type="submit" class="justify-self-start">Ajouter au palmarès</twig:ui:bouton>
+    {{ form_end(formulaire) }}
+</section>

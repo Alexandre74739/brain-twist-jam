@@ -1,0 +1,26 @@
+{% set niveau_carte = niveau == 'h3' ? 'h4' : 'h5' %}
+
+<div class="mt-14">
+    <{{ niveau }} class="text-2xl leading-tight sm:text-3xl">Les badges</{{ niveau }}>
+    <ul class="mt-8 flex flex-wrap justify-center gap-4 sm:gap-6"{% if gestion %} data-controller="modale"{% endif %}>
+        {% for laureat in laureats %}
+            {% set badge = laureat.recompense.badge %}
+            {% set id = 'laureat-badge-' ~ laureat.id %}
+            {% set numero = loop.index %}
+            <li class="w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]">
+                <twig:ui:carte
+                    aria-labelledby="{{ id }}"
+                    class="badge-succes flex h-full flex-col items-center gap-4 bg-white px-5 pt-8 pb-5 text-center"
+                >
+                    {{ include('home/sections/recompenses/medaillon.html.twig', {badge: badge, numero: numero, taille: 'size-28', taille_icone: 'size-14'}) }}
+                    <{{ niveau_carte }} id="{{ id }}" class="font-titre text-xl leading-tight text-balance uppercase">{{ badge.libelle }}</{{ niveau_carte }}>
+                    <p class="text-lg font-semibold text-pretty wrap-break-word">{{ laureat.nom }}</p>
+                    {{ include('palmares/sections/recompenses/equipe.html.twig', {classe: 'mt-auto'}) }}
+                </twig:ui:carte>
+                {% if gestion %}
+                    {{ include('palmares/sections/recompenses/retrait.html.twig') }}
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+</div>

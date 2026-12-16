@@ -1,0 +1,12 @@
+<section aria-labelledby="passees-titre" class="mt-20 sm:mt-28">
+    <h2 id="passees-titre" class="text-[1.75rem] leading-[1.05] text-balance sm:text-4xl">{{ edition ? 'Les éditions précédentes' : 'Toutes les éditions' }}</h2>
+    {% for passee in passees %}
+        <section aria-labelledby="edition-{{ passee.edition.annee }}" class="mt-12 border-t border-encre/15 pt-10">
+            <h3 id="edition-{{ passee.edition.annee }}" class="text-2xl leading-tight sm:text-3xl">Édition {{ passee.edition.annee }}</h3>
+            {% if passee.edition.theme %}
+                <p class="mt-2 text-lg">Thème&nbsp;: {{ passee.edition.theme }}</p>
+            {% endif %}
+            {{ include('palmares/sections/recompenses.html.twig', {laureats: passee.laureats, gestion: false, niveau: 'h4'}) }}
+        </section>
+    {% endfor %}
+</section>

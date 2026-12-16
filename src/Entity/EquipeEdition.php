@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Jam\Badge;
+use App\Jam\Recompense;
 use App\Repository\EquipeEditionRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -81,6 +82,11 @@ class EquipeEdition
     public function getClassement(): ?int
     {
         return $this->classement;
+    }
+
+    public function getRecompense(): ?Recompense
+    {
+        return Recompense::depuis($this->classement, $this->getBadges());
     }
 
     public function getParticipations(): Collection

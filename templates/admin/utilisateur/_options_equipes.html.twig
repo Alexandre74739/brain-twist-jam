@@ -6,7 +6,7 @@
         id="choix-equipe-option-{{ equipe.id }}"
         role="option"
         aria-selected="false"
-        {% if resultat.membres >= constant('App\\Entity\\Equipe::TAILLE_MAX') and not est_actuelle %}aria-disabled="true"{% endif %}
+        {% if (laureat ?? false) ? resultat.membres == 0 : (resultat.membres >= constant('App\\Entity\\Equipe::TAILLE_MAX') and not est_actuelle) %}aria-disabled="true"{% endif %}
         class="{{ option }}"
         data-choix-equipe-target="option"
         data-valeur="{{ equipe.id }}"

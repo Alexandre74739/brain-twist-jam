@@ -3,6 +3,7 @@
 namespace App\Jam;
 
 use App\Entity\Edition;
+use App\Entity\Equipe;
 use App\Entity\EquipeEdition;
 use App\Entity\Participation;
 use App\Entity\RoleEdition;
@@ -39,13 +40,7 @@ final readonly class ArchivageJam
                 continue;
             }
 
-            $equipeEdition = new EquipeEdition($edition, $equipe->getNom(), $equipe->getLienItch());
-            $this->entityManager->persist($equipeEdition);
-
-            foreach ($equipe->getMembres() as $membre) {
-                $this->entityManager->persist(new Participation($membre, $equipeEdition, $membre === $equipe->getChef()));
-            }
-
+            $this->creer($edition, $equipe);
             ++$archivees;
         }
 
@@ -53,6 +48,11 @@ final readonly class ArchivageJam
         $this->entityManager->flush();
 
         return $archivees;
+    }
+
+    public function archiverEquipe(Edition $edition, Equipe $equipe): EquipeEdition
+    {
+        return $this->equipesEdition->trouverParNom($edition, $equipe->getNom()) ?? $this->creer($edition, $equipe);
     }
 
     public function recompenser(int $annee, string $nomEquipe, array $badges, ?int $classement): bool
@@ -67,6 +67,18 @@ final readonly class ArchivageJam
         $this->entityManager->flush();
 
         return true;
+    }
+
+    private function creer(Edition $edition, Equipe $equipe): EquipeEdition
+    {
+        $equipeEdition = new EquipeEdition($edition, $equipe->getNom(), $equipe->getLienItch());
+        $this->entityManager->persist($equipeEdition);
+
+        foreach ($equipe->getMembres() as $membre) {
+            $this->entityManager->persist(new Participation($membre, $equipeEdition, $membre === $equipe->getChef()));
+        }
+
+        return $equipeEdition;
     }
 
     private function archiverRoles(Edition $edition): void

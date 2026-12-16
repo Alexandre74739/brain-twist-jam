@@ -1,0 +1,26 @@
+{% set membres = laureat.participations|map(p => p.utilisateur) %}
+
+<div class="flex flex-col items-center gap-1 {{ classe ?? '' }}">
+    {% if membres is not empty %}
+        <twig:jam:coequipiers :utilisateurs="membres" class="flex justify-center -space-x-2"/>
+    {% endif %}
+    {% if laureat.lienItch %}
+        <a href="{{ laureat.lienItch }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 font-semibold text-violet underline-offset-4 hover:underline">
+            Jouer au jeu<span class="sr-only"> de {{ laureat.nom }} sur itch.io (nouvel onglet)</span>
+            {{ ux_icon('lucide:arrow-up-right', {class: 'size-5 shrink-0', 'aria-hidden': 'true'}) }}
+        </a>
+    {% endif %}
+    {% if gestion %}
+        {% set id = 'retirer-laureat-' ~ laureat.id %}
+        <button
+            type="button"
+            class="inline-flex min-h-11 cursor-pointer items-center font-semibold text-encre/75 underline underline-offset-4 transition-colors hover:text-rose motion-reduce:transition-none"
+            aria-haspopup="dialog"
+            aria-controls="{{ id }}"
+            data-action="modale#ouvrir"
+            data-modale-id-param="{{ id }}"
+        >
+            Retirer<span class="sr-only"> {{ laureat.nom }} du palmarès</span>
+        </button>
+    {% endif %}
+</div>

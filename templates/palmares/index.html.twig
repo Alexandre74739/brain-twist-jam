@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Palmarès · Brain Twist Jam{% endblock %}
+
+{% block body %}
+    <div class="px-5 pt-10 pb-20 sm:px-8 sm:pt-14 sm:pb-28 lg:px-12">
+        <div class="mx-auto max-w-6xl">
+            <div>
+                <h1 class="text-[1.75rem] leading-[1.05] text-balance sm:text-4xl lg:text-5xl">Le palmarès de la jam</h1>
+                <div class="mt-5 max-w-[65ch] space-y-4 text-lg text-pretty sm:text-xl">
+                    <p>Deux semaines de création, trois twists encaissés, et un jury qui joue à chaque jeu. Voici les équipes qui sont sorties du lot.</p>
+                    <p>Trois jeux montent sur le podium, cinq badges saluent un vrai point fort. Leurs jeux restent jouables sur itch.io&nbsp;: lance-toi, c'est le meilleur moyen de préparer ta prochaine jam.</p>
+                </div>
+            </div>
+
+            {% if edition %}
+                {{ include('palmares/sections/edition_en_cours.html.twig') }}
+            {% endif %}
+
+            {% if passees is not empty %}
+                {{ include('palmares/sections/editions_passees.html.twig') }}
+            {% elseif not edition %}
+                <twig:ui:etat_vide icone="lucide:trophy" titre="Pas encore de palmarès" class="mt-16">
+                    Les premières équipes récompensées apparaîtront ici à l'annonce des résultats.
+                </twig:ui:etat_vide>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% set marches = [
+    {place: 2, icone: 'game-icons:podium-second', marche: 'h-24 bg-encre sm:h-32'},
+    {place: 1, icone: 'game-icons:podium-winner', marche: 'h-36 bg-violet sm:h-48'},
+    {place: 3, icone: 'game-icons:podium-third', marche: 'h-16 bg-encre sm:h-24'},
+] %}
+
+<div class="mt-10">
+    <{{ niveau }} class="text-2xl leading-tight sm:text-3xl">Le podium</{{ niveau }}>
+    <ol class="mt-8 grid grid-cols-3 items-end gap-2 border-b-4 border-encre sm:gap-4" aria-label="Le podium"{% if gestion %} data-controller="modale"{% endif %}>
+        {% for marche in marches %}
+            {% set laureat = laureats|filter(l => l.classement == marche.place)|first %}
+            <li class="flex min-w-0 flex-col items-center text-center">
+                {{ ux_icon(marche.icone, {class: 'size-12 text-violet sm:size-16', 'aria-hidden': 'true'}) }}
+                <p class="mt-2 font-titre text-sm text-encre/75 uppercase sm:text-base">{{ marche.place }}{{ marche.place == 1 ? 're' : 'e' }} place</p>
+                {% if laureat %}
+                    <p class="mt-1 font-titre text-lg leading-tight text-balance uppercase wrap-break-word sm:text-2xl">{{ laureat.nom }}</p>
+                    {{ include('palmares/sections/recompenses/equipe.html.twig', {classe: 'mt-3'}) }}
+                    {% if gestion %}
+                        {{ include('palmares/sections/recompenses/retrait.html.twig') }}
+                    {% endif %}
+                {% else %}
+                    <p class="mt-1 text-lg text-encre/60">{{ gestion ? 'À attribuer' : 'Non attribuée' }}</p>
+                {% endif %}
+                <div class="mt-4 flex w-full items-start justify-center rounded-t-charte pt-3 text-papier sm:pt-4 {{ marche.marche }}" aria-hidden="true">
+                    <span class="font-titre text-5xl leading-none sm:text-7xl">{{ marche.place }}</span>
+                </div>
+            </li>
+        {% endfor %}
+    </ol>
+</div>

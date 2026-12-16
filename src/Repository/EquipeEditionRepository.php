@@ -23,4 +23,33 @@ class EquipeEditionRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleColumnResult();
     }
+
+    public function trouverParNom(Edition $edition, string $nom): ?EquipeEdition
+    {
+        return $this->findOneBy(['edition' => $edition, 'nom' => $nom]);
+    }
+
+    /**
+     * @return list<EquipeEdition>
+     */
+    public function listerLaureats(?Edition $edition = null, ?Edition $exclue = null): array
+    {
+        $requete = $this->createQueryBuilder('e')
+            ->addSelect('ed', 'p', 'u')
+            ->join('e.edition', 'ed')
+            ->leftJoin('e.participations', 'p')
+            ->leftJoin('p.utilisateur', 'u')
+            ->where('e.classement IS NOT NULL OR e.badges > 0')
+            ->orderBy('ed.annee', 'DESC')
+            ->addOrderBy('e.nom', 'ASC');
+
+        if (null !== $edition) {
+            $requete->andWhere('e.edition = :edition')->setParameter('edition', $edition);
+        }
+        if (null !== $exclue) {
+            $requete->andWhere('e.edition != :exclue')->setParameter('exclue', $exclue);
+        }
+
+        return $requete->getQuery()->getResult();
+    }
 }

@@ -1,0 +1,29 @@
+{% set id = 'retirer-laureat-' ~ laureat.id %}
+
+<dialog
+    id="{{ id }}"
+    aria-labelledby="{{ id }}-titre"
+    aria-describedby="{{ id }}-texte"
+    class="modale mx-0 mt-auto mb-0 w-full max-w-none overflow-hidden rounded-t-2xl border-0 bg-papier p-0 text-left text-encre sm:m-auto sm:max-w-lg sm:rounded-xl"
+    data-modale-target="detail"
+    data-action="click->modale#fermerSurFond cancel->modale#annuler"
+>
+    <div class="px-6 py-8 sm:px-8">
+        <div class="flex items-center gap-4">
+            <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-charte bg-rose text-papier">
+                {{ ux_icon('lucide:trash-2', {class: 'size-6', 'aria-hidden': 'true'}) }}
+            </span>
+            <h2 id="{{ id }}-titre" class="text-2xl leading-tight text-balance">Retirer ce lauréat&nbsp;?</h2>
+        </div>
+
+        <p id="{{ id }}-texte" class="mt-5 text-pretty">
+            <strong>{{ laureat.nom }}</strong> perd «&nbsp;{{ laureat.recompense.libelle }}&nbsp;» et sort du palmarès. Tu pourras attribuer cette récompense à une autre équipe.
+        </p>
+
+        <form method="post" action="{{ path('app_palmares_retirer', {id: laureat.id}) }}" class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap-reverse sm:justify-end">
+            <input type="hidden" name="_token" value="{{ csrf_token('retirer-laureat') }}">
+            <twig:ui:bouton variante="secondaire" class="w-full sm:w-auto" data-action="modale#fermer" autofocus>Annuler</twig:ui:bouton>
+            <twig:ui:bouton type="submit" icone="lucide:trash-2" class="w-full bg-rose hover:bg-(--rose-sombre) sm:w-auto">Retirer</twig:ui:bouton>
+        </form>
+    </div>
+</dialog>

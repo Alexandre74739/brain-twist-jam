@@ -1,0 +1,11 @@
+{% set gestion = gestion ?? false %}
+{% set niveau = niveau ?? 'h3' %}
+{% set podium = laureats|filter(l => l.recompense.estPodium) %}
+{% set badges = laureats|filter(l => not l.recompense.estPodium) %}
+
+{% if podium is not empty %}
+    {{ include('palmares/sections/recompenses/podium.html.twig', {laureats: podium}) }}
+{% endif %}
+{% if badges is not empty %}
+    {{ include('palmares/sections/recompenses/badges.html.twig', {laureats: badges}) }}
+{% endif %}
