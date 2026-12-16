@@ -35,7 +35,8 @@
                                 method="post"
                                 action="{{ path('app_actu_supprimer', {slug: actu.slug, retour: retour_admin ? 'admin' : null}) }}"
                                 data-controller="confirmation"
-                                data-confirmation-message-value="Supprimer l'actu « {{ actu.titre }} » ?"
+                                data-confirmation-titre-value="Supprimer l'actu ?"
+                                data-confirmation-message-value="« {{ actu.titre }} » disparaît des actus. Cette action est définitive."
                                 data-action="submit->confirmation#confirmer"
                             >
                                 <input type="hidden" name="_token" value="{{ csrf_token('supprimer-actu') }}">

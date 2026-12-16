@@ -47,7 +47,8 @@
                                         method="post"
                                         action="{{ path('app_equipe_document_supprimer', {id: document.id}) }}"
                                         data-controller="confirmation"
-                                        data-confirmation-message-value="Supprimer « {{ document.nomFichier }} » pour toute l'équipe ?"
+                                        data-confirmation-titre-value="Supprimer le document ?"
+                                        data-confirmation-message-value="« {{ document.nomFichier }} » sera supprimé pour toute l'équipe. Cette action est définitive."
                                         data-action="submit->confirmation#confirmer"
                                     >
                                         <input type="hidden" name="_token" value="{{ csrf_token('supprimer-document') }}">

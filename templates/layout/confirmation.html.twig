@@ -1,0 +1,26 @@
+<div id="confirmation" data-controller="modale">
+    <dialog
+        id="confirmation-dialogue"
+        aria-labelledby="confirmation-dialogue-titre"
+        aria-describedby="confirmation-dialogue-texte"
+        class="modale mx-0 mt-auto mb-0 w-full max-w-none overflow-hidden rounded-t-2xl border-0 bg-papier p-0 text-encre sm:m-auto sm:max-w-lg sm:rounded-xl"
+        data-modale-target="detail"
+        data-action="click->modale#fermerSurFond cancel->modale#annuler"
+    >
+        <div class="px-6 py-8 sm:px-8">
+            <div class="flex items-center gap-4">
+                <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-charte bg-rose text-papier">
+                    {{ ux_icon('lucide:trash-2', {class: 'size-6', 'aria-hidden': 'true'}) }}
+                </span>
+                <h2 id="confirmation-dialogue-titre" class="text-2xl leading-tight text-balance" data-confirmation-titre></h2>
+            </div>
+
+            <p id="confirmation-dialogue-texte" class="mt-5 text-pretty" data-confirmation-texte></p>
+
+            <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap-reverse sm:justify-end">
+                <twig:ui:bouton variante="secondaire" class="w-full sm:w-auto" data-action="modale#fermer" autofocus>Annuler</twig:ui:bouton>
+                <twig:ui:bouton icone="lucide:trash-2" class="w-full bg-rose hover:bg-(--rose-sombre) sm:w-auto" data-confirmation-valider><span data-confirmation-libelle></span></twig:ui:bouton>
+            </div>
+        </div>
+    </dialog>
+</div>

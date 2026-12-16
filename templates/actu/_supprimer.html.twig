@@ -3,7 +3,9 @@
     method="post"
     action="{{ path('app_actu_supprimer', {slug: actu.slug, retour: retour|default(null)}) }}"
     data-controller="confirmation"
-    data-confirmation-message-value="{{ refus ? 'Refuser' : 'Supprimer' }} l'actu « {{ actu.titre }} » ?"
+    data-confirmation-titre-value="{{ refus ? 'Refuser' : 'Supprimer' }} l'actu ?"
+    data-confirmation-message-value="{{ refus ? '« ' ~ actu.titre ~ ' » ne sera pas publiée et sera supprimée. Cette action est définitive.' : '« ' ~ actu.titre ~ ' » disparaît des actus. Cette action est définitive.' }}"
+    data-confirmation-action-value="{{ refus ? 'Refuser' : 'Supprimer' }}"
     data-action="submit->confirmation#confirmer"
 >
     <input type="hidden" name="_token" value="{{ csrf_token('supprimer-actu') }}">

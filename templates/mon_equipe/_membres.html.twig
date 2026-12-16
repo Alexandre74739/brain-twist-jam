@@ -51,7 +51,9 @@
                             method="post"
                             action="{{ path('app_equipe_retirer', {id: membre.id}) }}"
                             data-controller="confirmation"
-                            data-confirmation-message-value="Retirer {{ membre.pseudo }} de l'équipe ?"
+                            data-confirmation-titre-value="Retirer ce membre ?"
+                            data-confirmation-message-value="{{ membre.pseudo }} quitte l'équipe et perd l'accès à la discussion et aux documents. Pour revenir, il faudra l'inviter à nouveau."
+                            data-confirmation-action-value="Retirer"
                             data-action="submit->confirmation#confirmer"
                         >
                             <input type="hidden" name="_token" value="{{ csrf_token('retirer-membre') }}">

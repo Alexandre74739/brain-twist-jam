@@ -38,7 +38,8 @@
                                         method="post"
                                         action="{{ path('app_equipe_commentaire_supprimer', {id: commentaire.id}) }}"
                                         data-controller="confirmation"
-                                        data-confirmation-message-value="{{ reponse ? 'Supprimer cette réponse ?' : 'Supprimer ce commentaire et ses réponses ?' }}"
+                                        data-confirmation-titre-value="{{ reponse ? 'Supprimer cette réponse ?' : 'Supprimer ce commentaire ?' }}"
+                                        data-confirmation-message-value="{{ reponse ? 'Elle disparaît du fil pour tout le monde. Cette action est définitive.' : 'Il disparaît du fil avec toutes ses réponses. Cette action est définitive.' }}"
                                         data-action="submit->confirmation#confirmer"
                                     >
                                         <input type="hidden" name="_token" value="{{ csrf_token('supprimer-commentaire') }}">
