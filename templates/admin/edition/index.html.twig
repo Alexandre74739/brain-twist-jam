@@ -26,33 +26,6 @@
             {% endfor %}
         </ul>
 
-        {% if pages > 1 %}
-            {% set case = 'inline-flex size-11 items-center justify-center rounded-charte font-titre' %}
-            <nav aria-label="Pages" class="mt-10 flex flex-wrap items-center justify-center gap-2">
-                {% if page > 1 %}
-                    <a href="{{ path('app_admin_editions', {page: page - 1}) }}" class="{{ case }} border border-encre/15 bg-white transition-colors hover:border-encre/40">
-                        {{ ux_icon('lucide:chevron-left', {class: 'size-5', 'aria-hidden': 'true'}) }}
-                        <span class="sr-only">Page précédente</span>
-                    </a>
-                {% endif %}
-                {% for numero in 1..pages %}
-                    {% if not (numero == 1 or numero == pages or (numero - page)|abs <= 1) %}
-                        {% if numero == 2 or numero == pages - 1 %}
-                            <span class="{{ case }}" aria-hidden="true">…</span>
-                        {% endif %}
-                    {% elseif numero == page %}
-                        <span aria-current="page" class="{{ case }} bg-violet text-papier">{{ numero }}</span>
-                    {% else %}
-                        <a href="{{ path('app_admin_editions', {page: numero}) }}" class="{{ case }} border border-encre/15 bg-white transition-colors hover:border-encre/40">{{ numero }}</a>
-                    {% endif %}
-                {% endfor %}
-                {% if page < pages %}
-                    <a href="{{ path('app_admin_editions', {page: page + 1}) }}" class="{{ case }} border border-encre/15 bg-white transition-colors hover:border-encre/40">
-                        {{ ux_icon('lucide:chevron-right', {class: 'size-5', 'aria-hidden': 'true'}) }}
-                        <span class="sr-only">Page suivante</span>
-                    </a>
-                {% endif %}
-            </nav>
-        {% endif %}
+        <twig:ui:pagination :page="page" :pages="pages" route="app_admin_editions"/>
     </section>
 {% endblock %}

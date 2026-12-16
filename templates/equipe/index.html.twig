@@ -113,26 +113,22 @@
                 </div>
 
                 {% if equipes is empty %}
-                    <div class="mt-4 flex flex-col items-center rounded-charte border border-encre/15 bg-white px-6 py-14 text-center">
-                        <span class="inline-flex size-14 items-center justify-center rounded-full bg-bleu-twist text-encre">
-                            {{ ux_icon(filtre.estActif ? 'lucide:search' : 'lucide:users', {class: 'size-7', 'aria-hidden': 'true'}) }}
-                        </span>
-                        <h2 class="mt-5 text-xl">{{ filtre.estActif ? 'Personne ne correspond' : 'Aucune équipe pour l\'instant' }}</h2>
-                        <p class="mt-2 max-w-[45ch] text-pretty text-encre/80">
-                            {% if filtre.estActif %}
-                                Essaie un autre nom ou retire un filtre.
-                            {% elseif app.user.equipe %}
-                                Ton équipe est la seule inscrite pour le moment.
-                            {% else %}
-                                Lance la tienne et invite tes coéquipiers&nbsp;: elle sera la première de la liste.
-                            {% endif %}
-                        </p>
+                    <twig:ui:etat_vide :icone="filtre.estActif ? 'lucide:search' : 'lucide:users'" :titre="filtre.estActif ? 'Personne ne correspond' : 'Aucune équipe pour l\'instant'" class="mt-4">
                         {% if filtre.estActif %}
-                            <twig:ui:bouton :href="path('app_equipes')" variante="secondaire" class="mt-6" data-action="filtres-equipes#effacer">Effacer les filtres</twig:ui:bouton>
-                        {% elseif is_granted('ROLE_PARTICIPANT') and not app.user.equipe %}
-                            <twig:ui:bouton :href="path('app_profil_equipe')" icone="lucide:plus" class="mt-6">Créer mon équipe</twig:ui:bouton>
+                            Essaie un autre nom ou retire un filtre.
+                        {% elseif app.user.equipe %}
+                            Ton équipe est la seule inscrite pour le moment.
+                        {% else %}
+                            Lance la tienne et invite tes coéquipiers&nbsp;: elle sera la première de la liste.
                         {% endif %}
-                    </div>
+                        {% block actions %}
+                            {% if filtre.estActif %}
+                                <twig:ui:bouton :href="path('app_equipes')" variante="secondaire" class="mt-6" data-action="filtres-equipes#effacer">Effacer les filtres</twig:ui:bouton>
+                            {% elseif is_granted('ROLE_PARTICIPANT') and not app.user.equipe %}
+                                <twig:ui:bouton :href="path('app_profil_equipe')" icone="lucide:plus" class="mt-6">Créer mon équipe</twig:ui:bouton>
+                            {% endif %}
+                        {% endblock %}
+                    </twig:ui:etat_vide>
                 {% else %}
                     <h2 class="sr-only">Liste des équipes</h2>
                     <ul class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -146,34 +142,7 @@
                         {% endfor %}
                     </ul>
 
-                    {% if pages > 1 %}
-                        {% set case = 'inline-flex size-11 items-center justify-center rounded-charte font-titre' %}
-                        <nav aria-label="Pages" class="mt-10 flex flex-wrap items-center justify-center gap-2">
-                            {% if filtre.page > 1 %}
-                                <a href="{{ path('app_equipes', filtre.parametres(filtre.page - 1)) }}" class="{{ case }} border border-encre/15 bg-white transition-colors hover:border-encre/40" data-action="filtres-equipes#paginer">
-                                    {{ ux_icon('lucide:chevron-left', {class: 'size-5', 'aria-hidden': 'true'}) }}
-                                    <span class="sr-only">Page précédente</span>
-                                </a>
-                            {% endif %}
-                            {% for numero in 1..pages %}
-                                {% if not (numero == 1 or numero == pages or (numero - filtre.page)|abs <= 1) %}
-                                    {% if numero == 2 or numero == pages - 1 %}
-                                        <span class="{{ case }}" aria-hidden="true">…</span>
-                                    {% endif %}
-                                {% elseif numero == filtre.page %}
-                                    <span aria-current="page" class="{{ case }} bg-violet text-papier">{{ numero }}</span>
-                                {% else %}
-                                    <a href="{{ path('app_equipes', filtre.parametres(numero)) }}" class="{{ case }} border border-encre/15 bg-white transition-colors hover:border-encre/40" data-action="filtres-equipes#paginer">{{ numero }}</a>
-                                {% endif %}
-                            {% endfor %}
-                            {% if filtre.page < pages %}
-                                <a href="{{ path('app_equipes', filtre.parametres(filtre.page + 1)) }}" class="{{ case }} border border-encre/15 bg-white transition-colors hover:border-encre/40" data-action="filtres-equipes#paginer">
-                                    {{ ux_icon('lucide:chevron-right', {class: 'size-5', 'aria-hidden': 'true'}) }}
-                                    <span class="sr-only">Page suivante</span>
-                                </a>
-                            {% endif %}
-                        </nav>
-                    {% endif %}
+                    <twig:ui:pagination :page="filtre.page" :pages="pages" route="app_equipes" :parametres="filtre.parametres(1)" action="filtres-equipes#paginer"/>
                 {% endif %}
             </div>
         </div>

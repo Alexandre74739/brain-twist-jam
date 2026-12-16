@@ -129,34 +129,7 @@
                     {% endfor %}
                 </ul>
 
-                {% if pages > 1 %}
-                    {% set case = 'inline-flex size-11 items-center justify-center rounded-charte font-titre' %}
-                    <nav aria-label="Pages" class="mt-10 flex flex-wrap items-center justify-center gap-2">
-                        {% if filtre.page > 1 %}
-                            <a href="{{ path('app_admin_utilisateurs', filtre.parametres(filtre.page - 1)) }}" class="{{ case }} border border-encre/15 bg-white transition-colors hover:border-encre/40" data-action="filtres-equipes#paginer">
-                                {{ ux_icon('lucide:chevron-left', {class: 'size-5', 'aria-hidden': 'true'}) }}
-                                <span class="sr-only">Page précédente</span>
-                            </a>
-                        {% endif %}
-                        {% for numero in 1..pages %}
-                            {% if not (numero == 1 or numero == pages or (numero - filtre.page)|abs <= 1) %}
-                                {% if numero == 2 or numero == pages - 1 %}
-                                    <span class="{{ case }}" aria-hidden="true">…</span>
-                                {% endif %}
-                            {% elseif numero == filtre.page %}
-                                <span aria-current="page" class="{{ case }} bg-violet text-papier">{{ numero }}</span>
-                            {% else %}
-                                <a href="{{ path('app_admin_utilisateurs', filtre.parametres(numero)) }}" class="{{ case }} border border-encre/15 bg-white transition-colors hover:border-encre/40" data-action="filtres-equipes#paginer">{{ numero }}</a>
-                            {% endif %}
-                        {% endfor %}
-                        {% if filtre.page < pages %}
-                            <a href="{{ path('app_admin_utilisateurs', filtre.parametres(filtre.page + 1)) }}" class="{{ case }} border border-encre/15 bg-white transition-colors hover:border-encre/40" data-action="filtres-equipes#paginer">
-                                {{ ux_icon('lucide:chevron-right', {class: 'size-5', 'aria-hidden': 'true'}) }}
-                                <span class="sr-only">Page suivante</span>
-                            </a>
-                        {% endif %}
-                    </nav>
-                {% endif %}
+                <twig:ui:pagination :page="filtre.page" :pages="pages" route="app_admin_utilisateurs" :parametres="filtre.parametres(1)" action="filtres-equipes#paginer"/>
             {% endif %}
         </div>
     </section>

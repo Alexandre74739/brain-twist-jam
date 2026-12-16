@@ -1,0 +1,32 @@
+{% props page, pages, route, parametres = {}, action = null %}
+
+{% set case = 'inline-flex size-11 items-center justify-center rounded-charte font-titre' %}
+{% set lien = case ~ ' border border-encre/15 bg-white transition-colors hover:border-encre/40' %}
+
+{% if pages > 1 %}
+    <nav aria-label="Pages" {{ attributes.defaults({class: 'mt-10 flex flex-wrap items-center justify-center gap-2'}) }}>
+        {% if page > 1 %}
+            <a href="{{ path(route, parametres|merge({page: page - 1 > 1 ? page - 1 : null})|filter(v => v is not null)) }}" class="{{ lien }}"{% if action %} data-action="{{ action }}"{% endif %}>
+                {{ ux_icon('lucide:chevron-left', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                <span class="sr-only">Page précédente</span>
+            </a>
+        {% endif %}
+        {% for numero in 1..pages %}
+            {% if not (numero == 1 or numero == pages or (numero - page)|abs <= 1) %}
+                {% if numero == 2 or numero == pages - 1 %}
+                    <span class="{{ case }}" aria-hidden="true">…</span>
+                {% endif %}
+            {% elseif numero == page %}
+                <span aria-current="page" class="{{ case }} bg-violet text-papier">{{ numero }}</span>
+            {% else %}
+                <a href="{{ path(route, parametres|merge({page: numero > 1 ? numero : null})|filter(v => v is not null)) }}" class="{{ lien }}"{% if action %} data-action="{{ action }}"{% endif %}>{{ numero }}</a>
+            {% endif %}
+        {% endfor %}
+        {% if page < pages %}
+            <a href="{{ path(route, parametres|merge({page: page + 1})) }}" class="{{ lien }}"{% if action %} data-action="{{ action }}"{% endif %}>
+                {{ ux_icon('lucide:chevron-right', {class: 'size-5', 'aria-hidden': 'true'}) }}
+                <span class="sr-only">Page suivante</span>
+            </a>
+        {% endif %}
+    </nav>
+{% endif %}

@@ -1,0 +1,10 @@
+{% props icone, titre, niveau = 'h2' %}
+
+<div {{ attributes.defaults({class: 'flex flex-col items-center rounded-charte border border-encre/15 bg-white px-6 py-14 text-center'}) }}>
+    <span class="inline-flex size-14 items-center justify-center rounded-full bg-bleu-twist text-encre">
+        {{ ux_icon(icone, {class: 'size-7', 'aria-hidden': 'true'}) }}
+    </span>
+    <{{ niveau }} class="mt-5 text-xl">{{ titre }}</{{ niveau }}>
+    <p class="mt-2 max-w-[45ch] text-pretty text-encre/80">{% block content %}{% endblock %}</p>
+    {% block actions %}{% endblock %}
+</div>
