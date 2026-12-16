@@ -67,7 +67,7 @@ final class EnTetesSecurite
             "default-src 'self'",
             "script-src 'self' 'nonce-".$nonce."'",
             "style-src 'self' 'unsafe-inline'",
-            "img-src 'self' data: https://lh3.googleusercontent.com",
+            "img-src 'self' data: https://lh3.googleusercontent.com https://img.itch.zone",
             "font-src 'self'",
             "connect-src 'self' https://*.backblazeb2.com https://*.ably.io wss://*.ably.io https://*.ably.net wss://*.ably.net https://*.ably-realtime.com wss://*.ably-realtime.com",
             "form-action 'self'",

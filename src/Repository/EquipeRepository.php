@@ -62,6 +62,17 @@ class EquipeRepository extends ServiceEntityRepository
         ));
     }
 
+    public function listerJeuxAActualiser(int $nombre): array
+    {
+        return $this->createQueryBuilder('e')
+            ->where('e.lienItch IS NOT NULL')
+            ->orderBy('CASE WHEN e.jeuActualiseLe IS NULL THEN 0 ELSE 1 END')
+            ->addOrderBy('e.jeuActualiseLe')
+            ->setMaxResults($nombre)
+            ->getQuery()
+            ->getResult();
+    }
+
     public function rechercherPourChoix(string $recherche, int $decalage, int $nombre): array
     {
         $requete = $this->createQueryBuilder('e')

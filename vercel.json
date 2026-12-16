@@ -21,6 +21,10 @@
         {
             "path": "/taches/nettoyer-documents",
             "schedule": "30 4 * * *"
+        },
+        {
+            "path": "/taches/actualiser-jeux",
+            "schedule": "0 5 * * *"
         }
     ]
 }

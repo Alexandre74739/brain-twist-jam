@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Equipe\NettoyageDocuments;
+use App\Jeu\ActualisationJeux;
 use App\Profil\PurgeComptes;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -30,6 +31,14 @@ final class TacheController extends AbstractController
         $this->verifierSecret($request);
 
         return $this->repondre($nettoyage->nettoyer());
+    }
+
+    #[Route('/taches/actualiser-jeux', name: 'app_tache_actualiser_jeux', methods: ['GET'])]
+    public function actualiserJeux(Request $request, ActualisationJeux $actualisation): JsonResponse
+    {
+        $this->verifierSecret($request);
+
+        return $this->repondre($actualisation->actualiserLesPlusAnciens());
     }
 
     private function verifierSecret(Request $request): void

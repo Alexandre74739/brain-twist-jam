@@ -6,6 +6,7 @@ use App\Entity\DemandeEquipe;
 use App\Entity\Equipe;
 use App\Entity\InvitationEquipe;
 use App\Entity\Utilisateur;
+use App\Jeu\ActualisationJeux;
 use App\Repository\DemandeEquipeRepository;
 use App\Repository\EquipeRepository;
 use App\Repository\InvitationEquipeRepository;
@@ -31,6 +32,7 @@ final readonly class GestionEquipe
         private MailerInterface $mailer,
         private UrlGeneratorInterface $urlGenerator,
         private ActualisationEquipe $actualisation,
+        private ActualisationJeux $jeux,
     ) {}
 
     public function creer(Utilisateur $fondateur, Equipe $equipe): void
@@ -41,6 +43,8 @@ final readonly class GestionEquipe
         if (null !== $fondateur->getEquipe()) {
             throw new ActionEquipeImpossible('Tu fais déjà partie d\'une équipe.');
         }
+
+        $this->jeux->siNecessaire($equipe);
 
         $this->entityManager->wrapInTransaction(function () use ($fondateur, $equipe): void {
             $this->entityManager->persist($equipe);
@@ -53,6 +57,7 @@ final readonly class GestionEquipe
 
     public function enregistrer(Equipe $equipe): void
     {
+        $this->jeux->siNecessaire($equipe);
         $this->entityManager->flush();
         $this->actualisation->signaler($equipe, ZoneEquipe::Entete, ZoneEquipe::Informations, ZoneEquipe::Quitter, ZoneEquipe::Inviter);
     }

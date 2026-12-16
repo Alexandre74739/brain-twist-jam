@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Equipe\Specialite;
 use App\Equipe\TypeImage;
+use App\Jeu\JeuItch;
 use App\Repository\EquipeRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -45,6 +46,15 @@ class Equipe
     #[Assert\Url(message: 'Ce lien n\'est pas valide.', requireTld: true)]
     #[Assert\Regex(pattern: '#^https://[a-z0-9-]+\.itch\.io(/\S*)?\z#i', message: 'Indique un lien itch.io, par exemple https://ton-equipe.itch.io/ton-jeu.')]
     private ?string $lienItch = null;
+
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $jeuItch = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $jeuActualiseLe = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $misEnAvantLe = null;
 
     #[ORM\Column]
     private \DateTimeImmutable $creeLe;
@@ -136,7 +146,58 @@ class Equipe
     public function setLienItch(?string $lienItch): static
     {
         $lienItch = null === $lienItch ? null : trim($lienItch);
-        $this->lienItch = '' === $lienItch ? null : $lienItch;
+        $lienItch = '' === $lienItch ? null : $lienItch;
+
+        if ($lienItch !== $this->lienItch) {
+            $this->jeuItch = null;
+            $this->jeuActualiseLe = null;
+        }
+
+        $this->lienItch = $lienItch;
+
+        return $this;
+    }
+
+    public function getJeu(): ?JeuItch
+    {
+        return null === $this->jeuItch ? null : JeuItch::depuisTableau($this->jeuItch);
+    }
+
+    public function getJeuActualiseLe(): ?\DateTimeImmutable
+    {
+        return $this->jeuActualiseLe;
+    }
+
+    public function jeuAActualiser(): bool
+    {
+        return null !== $this->lienItch && null === $this->jeuActualiseLe;
+    }
+
+    public function actualiserJeu(?JeuItch $jeu): static
+    {
+        $this->jeuItch = $jeu?->versTableau();
+        $this->jeuActualiseLe = new \DateTimeImmutable();
+
+        if (null === $jeu) {
+            $this->misEnAvantLe = null;
+        }
+
+        return $this;
+    }
+
+    public function getMisEnAvantLe(): ?\DateTimeImmutable
+    {
+        return $this->misEnAvantLe;
+    }
+
+    public function isMisEnAvant(): bool
+    {
+        return null !== $this->misEnAvantLe;
+    }
+
+    public function mettreEnAvant(bool $misEnAvant): static
+    {
+        $this->misEnAvantLe = $misEnAvant ? ($this->misEnAvantLe ?? new \DateTimeImmutable()) : null;
 
         return $this;
     }
