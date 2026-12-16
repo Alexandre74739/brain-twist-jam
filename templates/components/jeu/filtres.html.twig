@@ -1,0 +1,42 @@
+{% props filtre %}
+
+<form
+    method="get"
+    action="{{ path('app_jeux') }}"
+    role="search"
+    aria-label="Filtrer les jeux"
+    {{ attributes.defaults({class: 'sticky top-[5.75rem] z-30 overflow-hidden rounded-charte border border-encre/15 bg-white sm:top-[7.25rem] lg:flex lg:items-center'}) }}
+    data-filtres-equipes-target="formulaire"
+    data-action="change->filtres-equipes#filtrer input->filtres-equipes#saisir submit->filtres-equipes#envoyer"
+>
+    <div class="relative min-w-0 p-3 lg:grow">
+        <label for="filtre-jeu" class="sr-only">Nom du jeu ou de l'équipe</label>
+        {{ ux_icon('lucide:search', {class: 'pointer-events-none absolute top-1/2 left-6 size-5 -translate-y-1/2 text-encre/60', 'aria-hidden': 'true'}) }}
+        <input type="search" id="filtre-jeu" name="q" value="{{ filtre.recherche }}" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Rechercher" class="champ min-h-11 pl-10" data-filtres-equipes-target="champ">
+    </div>
+
+    <div class="min-w-0 px-3 pb-3 lg:shrink-0 lg:py-3 lg:pl-0">
+        <div
+            class="-mx-3 flex gap-2 overflow-x-auto pb-0.5 [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none] after:block after:w-1 after:shrink-0 after:content-[''] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:[mask-image:none] sm:after:hidden lg:flex-nowrap"
+            data-controller="defilement-horizontal"
+            data-action="pointerdown->defilement-horizontal#appuyer pointermove->defilement-horizontal#deplacer pointerup->defilement-horizontal#relacher pointercancel->defilement-horizontal#relacher click->defilement-horizontal#cliquer:capture"
+        >
+            <fieldset class="contents">
+                <legend class="sr-only">Genres, plusieurs choix possibles</legend>
+                <div class="sticky left-0 z-10 flex shrink-0 items-stretch gap-2 bg-white pl-3 sm:static sm:pl-0">
+                    <twig:ui:puce_choix :coche="filtre.genresChoisis is empty" :donnees="{'filtres-equipes-target': 'tous'}">Tous</twig:ui:puce_choix>
+                    <span class="mx-1 w-px shrink-0 bg-encre/15" aria-hidden="true"></span>
+                    <span class="pointer-events-none absolute inset-y-0 left-full w-8 backdrop-blur-[2px] [background:linear-gradient(to_right,white,transparent)] [mask-image:linear-gradient(to_right,black,transparent)] sm:hidden" aria-hidden="true"></span>
+                </div>
+                {% for genre in enum_cases('App\\Jeu\\Genre') %}
+                    <twig:ui:puce_choix name="genres[]" :value="genre.value" :coche="filtre.aChoisi(genre)" :donnees="{'filtres-equipes-target': 'option'}">{{ genre.libelle }}</twig:ui:puce_choix>
+                {% endfor %}
+            </fieldset>
+
+            <span class="mx-1 w-px shrink-0 self-stretch bg-encre/15" aria-hidden="true"></span>
+
+            <twig:ui:puce_choix name="selection" :coche="filtre.selection">Sélection du jury</twig:ui:puce_choix>
+        </div>
+    </div>
+    <button type="submit" class="sr-only">Filtrer</button>
+</form>

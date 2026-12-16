@@ -5,6 +5,8 @@ namespace App\Repository;
 use App\Entity\Equipe;
 use App\Entity\Utilisateur;
 use App\Equipe\FiltreEquipes;
+use App\Jeu\FiltreJeux;
+use App\Jeu\Genre;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\LockMode;
@@ -60,6 +62,63 @@ class EquipeRepository extends ServiceEntityRepository
             "SELECT to_char(cree_le AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Paris', 'YYYY-MM-DD'), COUNT(*) FROM equipe WHERE cree_le >= :depuis GROUP BY 1 ORDER BY 1",
             ['depuis' => null === $depuis ? '1970-01-01' : $depuis->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s')],
         ));
+    }
+
+    public function listerJeuxMisEnAvant(): array
+    {
+        return $this->createQueryBuilder('e')
+            ->where('e.jeuItch IS NOT NULL')
+            ->andWhere('e.misEnAvantLe IS NOT NULL')
+            ->orderBy('e.misEnAvantLe', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function rechercherJeux(FiltreJeux $filtre, int $parPage): array
+    {
+        $requete = $this->getEntityManager()->getConnection()->createQueryBuilder()
+            ->select('e.id')
+            ->from('equipe', 'e')
+            ->where('e.jeu_itch IS NOT NULL');
+
+        if (!$filtre->estActif()) {
+            $requete->andWhere('e.mis_en_avant_le IS NULL');
+        }
+        if ('' !== $filtre->recherche()) {
+            $requete->andWhere("(LOWER(e.nom) LIKE :motif OR LOWER(e.jeu_itch->>'titre') LIKE :motif)")
+                ->setParameter('motif', '%'.addcslashes(mb_strtolower($filtre->recherche()), '%_\\').'%');
+        }
+        if ([] !== $filtre->genresChoisis()) {
+            $requete->andWhere("jsonb_exists_any(CAST(e.jeu_itch AS jsonb)->'genres', CAST(:genres AS text[]))")
+                ->setParameter('genres', '{'.implode(',', array_map(static fn (Genre $genre) => $genre->value, $filtre->genresChoisis())).'}');
+        }
+        if ($filtre->selection) {
+            $requete->andWhere('e.mis_en_avant_le IS NOT NULL');
+        }
+        $total = (int) (clone $requete)->select('COUNT(*)')->executeQuery()->fetchOne();
+
+        $ids = $requete
+            ->orderBy("LOWER(e.jeu_itch->>'titre')")
+            ->addOrderBy('e.id')
+            ->setFirstResult(($filtre->page - 1) * $parPage)
+            ->setMaxResults($parPage)
+            ->executeQuery()
+            ->fetchFirstColumn();
+
+        if ([] === $ids) {
+            return ['equipes' => [], 'total' => $total];
+        }
+
+        $equipes = $this->createQueryBuilder('e')
+            ->where('e.id IN (:ids)')
+            ->setParameter('ids', array_map('intval', $ids), ArrayParameterType::INTEGER)
+            ->getQuery()
+            ->getResult();
+
+        $positions = array_flip(array_map('intval', $ids));
+        usort($equipes, static fn (Equipe $a, Equipe $b) => $positions[$a->getId()] <=> $positions[$b->getId()]);
+
+        return ['equipes' => $equipes, 'total' => $total];
     }
 
     public function listerJeuxAActualiser(int $nombre): array

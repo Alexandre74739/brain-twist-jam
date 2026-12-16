@@ -1,0 +1,6 @@
+{% props name = null, value = '1', coche = false, donnees = {} %}
+
+<label {{ attributes.defaults({class: 'relative inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-charte border border-encre/15 bg-white px-3.5 font-semibold whitespace-nowrap transition-colors select-none hover:border-encre/40 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-bleu-twist has-checked:border-encre has-checked:bg-encre has-checked:text-papier lg:h-11 motion-reduce:transition-none'}) }}>
+    <input type="checkbox"{% if name %} name="{{ name }}" value="{{ value }}"{% endif %} class="peer sr-only" {{ coche ? 'checked' }}{% for cle, valeur in donnees %} data-{{ cle }}="{{ valeur }}"{% endfor %}>
+    {% block content %}{% endblock %}
+</label>

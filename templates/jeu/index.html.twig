@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Les jeux vidéo de la jam · Brain Twist Jam{% endblock %}
+{% block description %}Joue aux jeux vidéo créés pendant la Brain Twist Jam, la game jam inter-écoles de Grenoble : la sélection du jury, puis tous les jeux des équipes sur itch.io, à trier par genre.{% endblock %}
+
+{% set accueil = not filtre.estActif and filtre.page == 1 %}
+
+{% block body %}
+    <section aria-labelledby="jeux-titre" class="px-5 pt-10 pb-20 sm:px-8 sm:pt-14 sm:pb-28 lg:px-12" data-controller="filtres-equipes commentaires-jeu">
+        <div class="mx-auto max-w-6xl">
+            <div>
+                <h1 id="jeux-titre" class="text-[1.75rem] leading-[1.05] text-balance sm:text-4xl lg:text-5xl">Les jeux vidéo de la jam</h1>
+                <p class="mt-3 max-w-[54ch] text-lg text-pretty">
+                    Tous les jeux vidéo créés par les équipes de la game jam inter-écoles de Grenoble, à jouer sur itch.io. Découvre d'abord la sélection du jury et de l'organisation, puis explore les autres jeux par genre.
+                </p>
+            </div>
+
+            <twig:jeu:filtres :filtre="filtre" class="mt-10"/>
+
+            <div id="resultats-jeux" class="mt-8 scroll-mt-48 transition-opacity aria-busy:opacity-50 motion-reduce:transition-none" data-filtres-equipes-target="resultats" aria-busy="false">
+                {% if accueil and selection is empty and total == 0 %}
+                    <twig:ui:etat_vide icone="lucide:gamepad-2" titre="Aucun jeu pour l'instant">
+                        Les jeux apparaissent ici dès qu'une équipe ajoute le lien de sa page itch.io.
+                        {% block actions %}
+                            {% if app.user and app.user.equipe %}
+                                <twig:ui:bouton :href="path('app_profil_equipe') ~ '#informations'" variante="secondaire" class="mt-6">Ajouter notre page itch.io</twig:ui:bouton>
+                            {% endif %}
+                        {% endblock %}
+                    </twig:ui:etat_vide>
+                {% else %}
+                    {% if accueil and selection is not empty %}
+                        <section aria-labelledby="selection-titre">
+                            <h2 id="selection-titre" class="text-2xl leading-tight sm:text-3xl">La sélection</h2>
+                            <twig:jeu:grille :equipes="selection" :commentaires="commentaires" :reactions="reactions" :commentees="commentees" :badge="false"/>
+                        </section>
+                    {% endif %}
+
+                    <section aria-labelledby="catalogue-titre" class="{{ accueil and selection is not empty ? 'mt-14' }}">
+                        <div class="flex min-h-11 flex-wrap items-center justify-between gap-3">
+                            <h2 id="catalogue-titre" class="{{ filtre.estActif ? 'font-texte text-base font-semibold normal-case' : 'text-2xl leading-tight sm:text-3xl' }}" aria-live="polite">
+                                {% if filtre.estActif %}
+                                    {{ total == 0 ? 'Aucun jeu trouvé' : total ~ ' jeu' ~ (total > 1 ? 'x' : '') ~ ' trouvé' ~ (total > 1 ? 's' : '') }}
+                                {% else %}
+                                    {{ selection is not empty ? 'Tous les autres jeux' : 'Tous les jeux' }}
+                                {% endif %}
+                            </h2>
+                            {% if filtre.estActif %}
+                                <a href="{{ path('app_jeux') }}" class="inline-flex items-center gap-1.5 font-semibold text-violet underline-offset-4 hover:underline" data-action="filtres-equipes#effacer">
+                                    {{ ux_icon('lucide:x', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                                    Effacer les filtres
+                                </a>
+                            {% elseif total > 0 %}
+                                <p class="font-semibold">{{ total }} jeu{{ total > 1 ? 'x' }}{% if pages > 1 %}<span class="font-normal text-encre/80">, page {{ filtre.page }} sur {{ pages }}</span>{% endif %}</p>
+                            {% endif %}
+                        </div>
+
+                        {% if jeux is empty and filtre.estActif %}
+                            <twig:ui:etat_vide icone="lucide:search" titre="Aucun jeu ne correspond" niveau="h3" class="mt-4">
+                                Essaie un autre mot ou retire un filtre.
+                                {% block actions %}
+                                    <twig:ui:bouton :href="path('app_jeux')" variante="secondaire" class="mt-6" data-action="filtres-equipes#effacer">Effacer les filtres</twig:ui:bouton>
+                                {% endblock %}
+                            </twig:ui:etat_vide>
+                        {% elseif jeux is not empty %}
+                            <twig:jeu:grille :equipes="jeux" :commentaires="commentaires" :reactions="reactions" :commentees="commentees"/>
+
+                            <twig:ui:pagination :page="filtre.page" :pages="pages" route="app_jeux" :parametres="filtre.parametres(1)" action="filtres-equipes#paginer"/>
+                        {% endif %}
+                    </section>
+                {% endif %}
+            </div>
+        </div>
+
+        <template data-commentaires-jeu-target="modele">
+            <twig:jeu:panneau_commentaires/>
+        </template>
+    </section>
+{% endblock %}

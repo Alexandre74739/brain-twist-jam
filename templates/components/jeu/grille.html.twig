@@ -1,0 +1,7 @@
+{% props equipes, commentaires = {}, reactions = {}, commentees = [], badge = true %}
+
+<ul {{ attributes.defaults({class: 'mt-6 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4'}) }}>
+    {% for equipe in equipes %}
+        <li class="grid"><twig:jeu:carte :equipe="equipe" :badge="badge" :commentaires="commentaires[equipe.id] ?? 0" :reactions="reactions[equipe.id] ?? []" :commente="equipe.id in commentees"/></li>
+    {% endfor %}
+</ul>
