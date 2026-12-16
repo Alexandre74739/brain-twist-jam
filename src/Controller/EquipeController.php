@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\CommentaireEquipe;
 use App\Entity\DemandeEquipe;
 use App\Entity\Equipe;
 use App\Entity\InvitationEquipe;
@@ -10,10 +11,13 @@ use App\Equipe\ActionEquipeImpossible;
 use App\Equipe\FiltreEquipes;
 use App\Equipe\GestionEquipe;
 use App\Equipe\Specialite;
+use App\Form\CommentaireEquipeType;
 use App\Form\DemandeEquipeType;
+use App\Repository\CommentaireEquipeRepository;
 use App\Repository\DemandeEquipeRepository;
 use App\Repository\EquipeRepository;
 use App\Repository\InvitationEquipeRepository;
+use App\Security\CommentaireEquipeVoter;
 use App\Security\Role;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
@@ -23,6 +27,7 @@ use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
@@ -33,11 +38,13 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class EquipeController extends AbstractController
 {
     public const int PAR_PAGE = 12;
+    private const string DEJA_COMMENTE = 'Tu as déjà commenté ce jeu. Modifie ton commentaire ou réponds à ceux des autres.';
 
     public function __construct(
         private readonly EquipeRepository $equipes,
         private readonly DemandeEquipeRepository $demandes,
         private readonly InvitationEquipeRepository $invitations,
+        private readonly CommentaireEquipeRepository $commentaires,
     ) {}
 
     #[Route('', name: 'app_equipes', methods: ['GET'])]
@@ -120,7 +127,104 @@ final class EquipeController extends AbstractController
         return $this->redirect($this->generateUrl('app_equipe_fiche', ['slug' => $equipe->getSlug()]).'#jury', Response::HTTP_SEE_OTHER);
     }
 
-    private function afficherFiche(Equipe $equipe, Utilisateur $utilisateur, ?FormInterface $formulaire = null): Response
+    #[Route('/{slug}/commentaires', name: 'app_equipe_commentaires', requirements: ['slug' => Requirement::ASCII_SLUG], methods: ['GET'])]
+    public function commentaires(string $slug): Response
+    {
+        return $this->filCommentaires($this->equipe($slug));
+    }
+
+    #[Route('/{slug}/commentaires', name: 'app_equipe_commenter', requirements: ['slug' => Requirement::ASCII_SLUG], methods: ['POST'])]
+    public function commenter(
+        string $slug,
+        Request $request,
+        #[CurrentUser] Utilisateur $utilisateur,
+        EntityManagerInterface $entityManager,
+        RateLimiterFactoryInterface $commentaireEquipeLimiter,
+    ): Response {
+        $equipe = $this->equipe($slug);
+        $formulaire = $this->formulaireCommentaire($equipe);
+        $formulaire->handleRequest($request);
+
+        $idCible = (int) $formulaire->get('repondA')->getData();
+        $cible = 0 === $idCible ? null : $this->commentaires->findOneBy(['id' => $idCible, 'equipe' => $equipe]);
+
+        if (0 !== $idCible && null === $cible) {
+            throw $this->createNotFoundException('Ce commentaire n\'existe plus.');
+        }
+
+        $ajax = $request->isXmlHttpRequest();
+
+        if (null === $cible && $this->commentaires->aDejaCommente($equipe, $utilisateur)) {
+            return $this->signalerCommentaire($ajax, $equipe, null, 'erreur', self::DEJA_COMMENTE);
+        }
+
+        if (!$formulaire->isSubmitted() || !$formulaire->isValid()) {
+            $erreur = $formulaire->getErrors(true)->current()?->getMessage() ?? 'Ton message n\'a pas pu être publié.';
+
+            if ($ajax) {
+                return $this->filCommentaires($equipe, null === $cible ? $formulaire : null, ['type' => 'erreur', 'texte' => $erreur], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+            if (null === $cible) {
+                return $this->afficherFiche($equipe, $utilisateur, formulaireCommentaire: $formulaire);
+            }
+
+            $this->addFlash('erreur', $erreur);
+
+            return $this->retourCommentaires($equipe, $cible);
+        }
+
+        if (!$commentaireEquipeLimiter->create((string) $utilisateur->getId())->consume()->isAccepted()) {
+            return $this->signalerCommentaire($ajax, $equipe, $cible, 'erreur', 'Tu publies beaucoup de messages. Patiente une minute.');
+        }
+
+        $commentaire = new CommentaireEquipe($equipe, $utilisateur, $formulaire->get('contenu')->getData(), $cible);
+        $entityManager->persist($commentaire);
+
+        try {
+            $entityManager->flush();
+        } catch (UniqueConstraintViolationException) {
+            return $this->signalerCommentaire($ajax, $equipe, null, 'erreur', self::DEJA_COMMENTE);
+        }
+
+        return $this->signalerCommentaire($ajax, $equipe, $commentaire, 'succes', null === $cible ? 'Ton commentaire est publié.' : 'Ta réponse est publiée.');
+    }
+
+    #[Route('/commentaires/{id}/modifier', name: 'app_equipe_commentaire_modifier', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
+    #[IsGranted(CommentaireEquipeVoter::MODIFIER, 'commentaire')]
+    public function modifierCommentaire(CommentaireEquipe $commentaire, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $equipe = $commentaire->getEquipe();
+        $formulaire = $this->formulaireCommentaire($equipe);
+        $formulaire->handleRequest($request);
+        $ajax = $request->isXmlHttpRequest();
+
+        if (!$formulaire->isSubmitted() || !$formulaire->isValid()) {
+            $erreur = $formulaire->getErrors(true)->current()?->getMessage() ?? 'Ton message n\'a pas pu être modifié.';
+
+            return $ajax
+                ? $this->filCommentaires($equipe, message: ['type' => 'erreur', 'texte' => $erreur], statut: Response::HTTP_UNPROCESSABLE_ENTITY)
+                : $this->signalerCommentaire(false, $equipe, $commentaire, 'erreur', $erreur);
+        }
+
+        $commentaire->modifier($formulaire->get('contenu')->getData());
+        $entityManager->flush();
+
+        return $this->signalerCommentaire($ajax, $equipe, $commentaire, 'succes', 'Ton message est modifié.');
+    }
+
+    #[Route('/commentaires/{id}/supprimer', name: 'app_equipe_commentaire_supprimer', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
+    #[IsGranted(CommentaireEquipeVoter::SUPPRIMER, 'commentaire')]
+    #[IsCsrfTokenValid('supprimer-commentaire', tokenKey: '_token')]
+    public function supprimerCommentaire(CommentaireEquipe $commentaire, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $equipe = $commentaire->getEquipe();
+        $parent = $commentaire->getParent();
+        $entityManager->remove($commentaire);
+        $entityManager->flush();
+        return $this->signalerCommentaire($request->isXmlHttpRequest(), $equipe, $parent, 'succes', null === $parent ? 'Le commentaire et ses réponses sont supprimés.' : 'La réponse est supprimée.');
+    }
+
+    private function afficherFiche(Equipe $equipe, Utilisateur $utilisateur, ?FormInterface $formulaire = null, ?FormInterface $formulaireCommentaire = null): Response
     {
         $demande = $this->demandes->trouver($equipe, $utilisateur);
         $invitation = $this->invitations->findOneBy(['equipe' => $equipe, 'invite' => $utilisateur]);
@@ -142,7 +246,9 @@ final class EquipeController extends AbstractController
             'demande' => $demande,
             'invitation' => $invitation,
             'formulaire' => 'formulaire' === $etat ? ($formulaire ?? $this->formulaireDemande($equipe))->createView() : null,
-        ], new Response(status: null !== $formulaire ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
+            'commentaires' => $this->commentaires->listerPour($equipe),
+            'formulaire_commentaire' => ($formulaireCommentaire ?? $this->formulaireCommentaire($equipe))->createView(),
+        ], new Response(status: null !== $formulaire || null !== $formulaireCommentaire ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
     private function formulaireDemande(Equipe $equipe): FormInterface
@@ -150,6 +256,41 @@ final class EquipeController extends AbstractController
         return $this->createForm(DemandeEquipeType::class, options: [
             'action' => $this->generateUrl('app_equipe_demander', ['slug' => $equipe->getSlug()]),
         ]);
+    }
+
+    private function formulaireCommentaire(Equipe $equipe): FormInterface
+    {
+        return $this->createForm(CommentaireEquipeType::class, options: [
+            'action' => $this->generateUrl('app_equipe_commenter', ['slug' => $equipe->getSlug()]).'#commentaires',
+        ]);
+    }
+
+    private function signalerCommentaire(bool $ajax, Equipe $equipe, ?CommentaireEquipe $commentaire, string $type, string $texte): Response
+    {
+        if ($ajax) {
+            return $this->filCommentaires($equipe, message: ['type' => $type, 'texte' => $texte]);
+        }
+
+        $this->addFlash($type, $texte);
+
+        return $this->retourCommentaires($equipe, $commentaire);
+    }
+
+    private function filCommentaires(Equipe $equipe, ?FormInterface $formulaire = null, ?array $message = null, int $statut = Response::HTTP_OK): Response
+    {
+        return $this->render('equipe/_fil_commentaires.html.twig', [
+            'equipe' => $equipe,
+            'commentaires' => $this->commentaires->listerPour($equipe),
+            'formulaire_commentaire' => ($formulaire ?? $this->formulaireCommentaire($equipe))->createView(),
+            'message_fil' => $message,
+        ], new Response(status: $statut));
+    }
+
+    private function retourCommentaires(Equipe $equipe, ?CommentaireEquipe $commentaire): Response
+    {
+        $ancre = null === $commentaire ? 'commentaires' : 'commentaire-'.$commentaire->getId();
+
+        return $this->redirect($this->generateUrl('app_equipe_fiche', ['slug' => $equipe->getSlug()]).'#'.$ancre, Response::HTTP_SEE_OTHER);
     }
 
     private function equipe(string $slug): Equipe

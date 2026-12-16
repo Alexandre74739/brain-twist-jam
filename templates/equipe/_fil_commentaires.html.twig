@@ -1,0 +1,128 @@
+{% macro badge(auteur, equipe) %}
+    {% if auteur is null %}
+    {% elseif auteur.aLeRole(enum('App\\Security\\Role').Admin) %}
+        <span class="rounded-badge bg-violet px-1.5 py-0.5 text-xs font-semibold text-papier">Organisation</span>
+    {% elseif auteur.aLeRole(enum('App\\Security\\Role').Jury) %}
+        <span class="rounded-badge bg-violet px-1.5 py-0.5 text-xs font-semibold text-papier">Jury</span>
+    {% elseif auteur.equipe and auteur.equipe.id == equipe.id %}
+        <span class="rounded-badge bg-bleu-twist px-1.5 py-0.5 text-xs font-semibold text-encre">Équipe</span>
+    {% endif %}
+{% endmacro %}
+
+{% macro message(commentaire, equipe, reponse) %}
+    {% set auteur = commentaire.auteur %}
+    <article id="commentaire-{{ commentaire.id }}" class="scroll-mt-32 flex gap-3">
+        {% if auteur %}
+            <twig:ui:avatar :utilisateur="auteur" :taille="reponse ? 'sm' : 'md'" class="shrink-0"/>
+        {% else %}
+            <span class="inline-flex {{ reponse ? 'size-10' : 'size-11' }} shrink-0 items-center justify-center rounded-full bg-encre/10" aria-hidden="true"></span>
+        {% endif %}
+
+        <div class="min-w-0 grow" data-controller="commentaire">
+            <div class="rounded-charte bg-encre/5 px-4 py-3" data-action="contextmenu->commentaire#ouvrirMenu">
+                <div class="flex items-start gap-2">
+                    <p class="flex min-w-0 grow flex-wrap items-center gap-x-2 gap-y-1">
+                        <span class="truncate font-semibold">{{ auteur ? auteur.pseudo : 'Compte supprimé' }}</span>
+                        {{ _self.badge(auteur, equipe) }}
+                    </p>
+                    <twig:ui:menu :id="'menu-commentaire-' ~ commentaire.id" :libelle="'Actions sur le message de ' ~ (auteur ? auteur.pseudo : 'un compte supprimé')" class="-my-1.5 -mr-2 shrink-0">
+                        <ul>
+                            {% if is_granted('COMMENTAIRE_MODIFIER', commentaire) %}
+                                <li><twig:ui:action_menu icone="lucide:pencil" data-action="menu#fermer commentaire#modifier">Modifier</twig:ui:action_menu></li>
+                            {% endif %}
+                            <li><twig:ui:action_menu icone="lucide:reply" data-action="menu#fermer commentaire#repondre">Répondre</twig:ui:action_menu></li>
+                            {% if is_granted('COMMENTAIRE_SUPPRIMER', commentaire) %}
+                                <li><hr class="mx-1.5 my-1.5 border-encre/15"></li>
+                                <li>
+                                    <form
+                                        method="post"
+                                        action="{{ path('app_equipe_commentaire_supprimer', {id: commentaire.id}) }}"
+                                        data-controller="confirmation"
+                                        data-confirmation-message-value="{{ reponse ? 'Supprimer cette réponse ?' : 'Supprimer ce commentaire et ses réponses ?' }}"
+                                        data-action="submit->confirmation#confirmer"
+                                    >
+                                        <input type="hidden" name="_token" value="{{ csrf_token('supprimer-commentaire') }}">
+                                        <twig:ui:action_menu icone="lucide:trash-2" type="submit" :danger="true">Supprimer</twig:ui:action_menu>
+                                    </form>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </twig:ui:menu>
+                </div>
+                <p class="mt-1 max-w-[70ch] text-pretty whitespace-pre-line wrap-break-word" data-commentaire-target="texte">
+                    {%- if commentaire.reponseA %}<span class="font-semibold text-violet">@{{ commentaire.reponseA.pseudo }}</span> {% endif -%}
+                    {{ commentaire.contenu }}
+                </p>
+                {% if is_granted('COMMENTAIRE_MODIFIER', commentaire) %}
+                    <form method="post" action="{{ path('app_equipe_commentaire_modifier', {id: commentaire.id}) }}" class="mt-2 grid gap-2" hidden data-commentaire-target="formulaire" data-action="keydown->commentaire#annulerAvecEchap">
+                        <input type="hidden" name="commentaire_equipe[_token]" data-controller="csrf-protection" value="csrf-token">
+                        <label for="modification-{{ commentaire.id }}" class="sr-only">Modifier ton message</label>
+                        <textarea id="modification-{{ commentaire.id }}" name="commentaire_equipe[contenu]" rows="3" maxlength="{{ constant('App\\Form\\CommentaireEquipeType::LONGUEUR_MAX') }}" required class="champ" data-commentaire-target="champ">{{ commentaire.contenu }}</textarea>
+                        <div class="flex flex-wrap gap-2">
+                            <twig:ui:bouton type="submit" taille="sm">Enregistrer</twig:ui:bouton>
+                            <twig:ui:bouton variante="secondaire" taille="sm" data-action="commentaire#annuler">Annuler</twig:ui:bouton>
+                        </div>
+                    </form>
+                {% endif %}
+            </div>
+
+            <details class="group/reponse mt-1" data-commentaire-target="reponse">
+                <summary class="flex cursor-pointer list-none items-center gap-3 px-1 text-sm [&::-webkit-details-marker]:hidden">
+                    <time datetime="{{ commentaire.ecritLe|date('c') }}" class="text-encre/70">{{ commentaire.ecritLe|format_datetime('medium', 'short', locale: 'fr', timezone: 'Europe/Paris') }}</time>
+                    {% if commentaire.modifieLe %}
+                        <span class="text-encre/70">Modifié</span>
+                    {% endif %}
+                    <span class="font-semibold text-violet underline-offset-4 hover:underline">Répondre</span>
+                </summary>
+                <form method="post" action="{{ path('app_equipe_commenter', {slug: equipe.slug}) }}" class="mt-2 grid gap-2">
+                    <input type="hidden" name="commentaire_equipe[_token]" data-controller="csrf-protection" value="csrf-token">
+                    <input type="hidden" name="commentaire_equipe[repondA]" value="{{ commentaire.id }}">
+                    <label for="reponse-{{ commentaire.id }}" class="sr-only">Ta réponse à {{ auteur ? auteur.pseudo : 'ce message' }}</label>
+                    <textarea id="reponse-{{ commentaire.id }}" data-commentaire-target="champReponse" name="commentaire_equipe[contenu]" rows="2" maxlength="{{ constant('App\\Form\\CommentaireEquipeType::LONGUEUR_MAX') }}" required class="champ" placeholder="{{ auteur and reponse ? 'Répondre à @' ~ auteur.pseudo ~ '…' : 'Écris ta réponse…' }}"></textarea>
+                    <twig:ui:bouton type="submit" taille="sm" class="justify-self-start">Publier la réponse</twig:ui:bouton>
+                </form>
+            </details>
+        </div>
+    </article>
+{% endmacro %}
+
+{% import _self as fil %}
+
+{% set moi = app.user ? app.user.id : null %}
+{% set mon_commentaire = commentaires|filter(c => c.auteur and c.auteur.id == moi)|first %}
+{% set nombre_messages = commentaires|reduce((n, c) => n + 1 + c.reponses|length, 0) %}
+{% set j_ai_ecrit = mon_commentaire or commentaires|filter(c => c.reponses|filter(r => r.auteur and r.auteur.id == moi)|length > 0)|length > 0 %}
+
+<div hidden data-etat-fil data-nombre="{{ nombre_messages }}" data-commente="{{ j_ai_ecrit ? 'true' : 'false' }}"></div>
+
+{% if message_fil ?? null %}
+    <div hidden data-message-fil data-type="{{ message_fil.type }}" data-texte="{{ message_fil.texte }}"></div>
+{% endif %}
+
+{% if formulaire_commentaire and not mon_commentaire %}
+    {{ form_start(formulaire_commentaire, {attr: {novalidate: 'novalidate', class: 'grid gap-3', 'data-controller': 'envoi', 'data-action': 'submit->envoi#patienter pageshow@window->envoi#reactiver'}}) }}
+        {{ form_errors(formulaire_commentaire) }}
+        {{ form_row(formulaire_commentaire.contenu) }}
+        {{ form_widget(formulaire_commentaire.repondA) }}
+        <twig:ui:bouton type="submit" icone="lucide:send" class="justify-self-start disabled:cursor-wait disabled:opacity-60">Publier le commentaire</twig:ui:bouton>
+    {{ form_end(formulaire_commentaire) }}
+{% endif %}
+
+{% if commentaires is empty %}
+    <p class="mt-2 text-encre/80">Aucun commentaire pour l'instant.</p>
+{% else %}
+    <ul class="{{ formulaire_commentaire and not mon_commentaire ? 'mt-8' : 'mt-2' }} grid gap-6">
+        {% for commentaire in commentaires %}
+            <li>
+                {{ fil.message(commentaire, equipe, false) }}
+                {% if commentaire.reponses is not empty %}
+                    <ul class="mt-3 ml-5 grid gap-3 border-l-2 border-encre/10 pl-4 sm:ml-14 sm:pl-5" aria-label="Réponses">
+                        {% for reponse in commentaire.reponses %}
+                            <li>{{ fil.message(reponse, equipe, true) }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
