@@ -23,7 +23,9 @@ use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[IsGranted('ROLE_USER')]
@@ -95,6 +97,27 @@ final class EquipeController extends AbstractController
         }
 
         return $this->retourFiche($equipe);
+    }
+
+    #[Route('/{slug}/mise-en-avant', name: 'app_equipe_mise_en_avant', requirements: ['slug' => Requirement::ASCII_SLUG], methods: ['POST'])]
+    #[IsGranted(Role::Jury->value)]
+    #[IsCsrfTokenValid('mise-en-avant', tokenKey: '_token')]
+    public function mettreEnAvant(string $slug, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $equipe = $this->equipe($slug);
+        $misEnAvant = $request->request->getBoolean('mis_en_avant');
+
+        if ($misEnAvant && null === $equipe->getJeu()) {
+            $this->addFlash('erreur', 'Ce jeu n\'a pas encore de page itch.io lisible : il ne peut pas être mis en avant.');
+        } else {
+            $equipe->mettreEnAvant($misEnAvant);
+            $entityManager->flush();
+            $this->addFlash('succes', $misEnAvant
+                ? \sprintf('Le jeu de %s est mis en avant sur la page Jeux.', $equipe->getNom())
+                : \sprintf('Le jeu de %s n\'est plus mis en avant.', $equipe->getNom()));
+        }
+
+        return $this->redirect($this->generateUrl('app_equipe_fiche', ['slug' => $equipe->getSlug()]).'#jury', Response::HTTP_SEE_OTHER);
     }
 
     private function afficherFiche(Equipe $equipe, Utilisateur $utilisateur, ?FormInterface $formulaire = null): Response

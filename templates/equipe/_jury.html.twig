@@ -1,0 +1,40 @@
+{% set jeu = equipe.jeu %}
+
+{% embed 'parametres/sections/section.html.twig' with {id: 'jury', titre: 'Jury et organisation', icone: 'lucide:gamepad-2', description: 'Visible seulement par le jury et les admins.'} %}
+    {% block contenu %}
+        {% if not equipe.lienItch %}
+            <p class="text-pretty text-encre/80">L'équipe n'a pas encore ajouté de page itch.io. Son jeu apparaîtra sur la page Jeux dès qu'elle l'aura fait.</p>
+        {% else %}
+            {% if jeu %}
+                <a href="{{ equipe.lienItch }}" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-4 rounded-charte border border-encre/15 bg-papier p-3 transition-colors hover:border-encre/40">
+                    {% if jeu.couverture %}
+                        <img src="{{ jeu.couverture }}" alt="" width="315" height="250" loading="lazy" referrerpolicy="no-referrer" class="aspect-[315/250] w-24 shrink-0 rounded-charte object-cover">
+                    {% endif %}
+                    <span class="min-w-0">
+                        <span class="block truncate font-titre uppercase">{{ jeu.titre }}</span>
+                        <span class="block text-sm text-encre/80 group-hover:underline">Ouvrir sur itch.io</span>
+                    </span>
+                </a>
+
+                <p class="mt-4 text-pretty">
+                    {% if equipe.misEnAvant %}
+                        Mis en avant depuis le {{ equipe.misEnAvantLe|format_date('long', locale: 'fr', timezone: 'Europe/Paris') }}.
+                    {% else %}
+                        Ce jeu n'est pas mis en avant sur la page Jeux.
+                    {% endif %}
+                </p>
+                <form method="post" action="{{ path('app_equipe_mise_en_avant', {slug: equipe.slug}) }}" class="mt-4">
+                    <input type="hidden" name="_token" value="{{ csrf_token('mise-en-avant') }}">
+                    <input type="hidden" name="mis_en_avant" value="{{ equipe.misEnAvant ? '0' : '1' }}">
+                    <twig:ui:bouton type="submit" :variante="equipe.misEnAvant ? 'secondaire' : 'principal'" class="w-full">
+                        {{ equipe.misEnAvant ? 'Retirer de la sélection' : 'Mettre en avant' }}
+                    </twig:ui:bouton>
+                </form>
+            {% else %}
+                <p class="text-pretty text-encre/80">
+                    La page itch.io de l'équipe n'a pas pu être lue. Le lien doit mener à la page d'un jeu publié, par exemple https://equipe.itch.io/mon-jeu.
+                </p>
+            {% endif %}
+        {% endif %}
+    {% endblock %}
+{% endembed %}
