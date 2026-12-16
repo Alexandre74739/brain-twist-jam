@@ -1,0 +1,132 @@
+{% props equipe, resume %}
+
+{% set donnees = resume|filter(r => r.nombre > 0) %}
+{% set total = donnees|reduce((somme, r) => somme + r.nombre, 0) %}
+{% set mienne = (resume|filter(r => r.mienne)|first).reaction ?? null %}
+{% set defaut = enum('App\\Jeu\\Reaction').Jaime %}
+
+<form
+    id="reactions-equipe-{{ equipe.id }}"
+    method="post"
+    action="{{ path('app_equipe_reagir', {slug: equipe.slug}) }}"
+    {{ attributes.defaults({class: '@container flex min-w-0 items-center gap-1'}) }}
+    data-controller="reactions"
+    data-action="submit->reactions#envoyer click@window->reactions#fermerAuClicExterieur keydown@window->reactions#fermerAvecEchap"
+>
+    <input type="hidden" name="_token" value="{{ csrf_token('reagir') }}">
+
+    <div
+        class="relative z-10"
+        data-reactions-zone="bouton"
+        data-action="mouseenter->reactions#survoler mouseleave->reactions#quitter"
+    >
+        <button
+            type="submit"
+            name="reaction"
+            value="{{ (mienne ?? defaut).value }}"
+            aria-pressed="{{ mienne ? 'true' : 'false' }}"
+            aria-describedby="aide-reactions-{{ equipe.id }}"
+            class="-ml-2 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-charte px-2 font-semibold transition-colors select-none [-webkit-touch-callout:none] hover:bg-encre/5 {{ mienne ? mienne.classeTexte : 'text-encre/80' }} motion-reduce:transition-none"
+            data-reactions-target="bouton"
+            data-action="pointerdown->reactions#appuyer pointerup->reactions#relacher pointerleave->reactions#relacher click->reactions#cliquer keydown->reactions#clavier contextmenu->reactions#bloquerMenu"
+        >
+            {% if mienne %}
+                <span class="inline-flex size-5 items-center justify-center rounded-full {{ mienne.classesPastille }}" aria-hidden="true">{{ ux_icon(mienne.icone, {class: 'size-3'}) }}</span>
+            {% else %}
+                {{ ux_icon(defaut.icone, {class: 'size-5', 'aria-hidden': 'true'}) }}
+            {% endif %}
+            {% if total > 0 %}<span>{{ total }}</span>{% endif %}
+            <span class="sr-only">{{ mienne ? 'Ta réaction : ' ~ mienne.libelle ~ ', retirer' : 'J\'aime' }}{{ total > 0 ? ', ' ~ total ~ ' réaction' ~ (total > 1 ? 's') }}</span>
+        </button>
+        <span id="aide-reactions-{{ equipe.id }}" class="sr-only">Flèche haut pour choisir une autre réaction</span>
+
+        <div
+            role="group"
+            aria-label="Choisir une réaction"
+            hidden
+            class="absolute bottom-full left-0 mb-2 flex gap-1 rounded-full border border-encre/10 bg-white p-1.5 shadow-[0_8px_30px_-6px_color-mix(in_srgb,var(--encre)_35%,transparent)]"
+            data-reactions-target="palette"
+            data-action="keydown->reactions#naviguer"
+        >
+            {% for reaction in enum_cases('App\\Jeu\\Reaction') %}
+                <button
+                    type="submit"
+                    name="reaction"
+                    value="{{ reaction.value }}"
+                    title="{{ reaction.libelle }}"
+                    aria-pressed="{{ reaction == mienne ? 'true' : 'false' }}"
+                    class="group/option relative inline-flex size-10 cursor-pointer items-center justify-center rounded-full {{ reaction.classesPastille }} transition-transform duration-150 hover:-translate-y-1 hover:scale-115 focus-visible:-translate-y-1 focus-visible:scale-115 aria-pressed:ring-3 aria-pressed:ring-offset-2 aria-pressed:ring-encre/25 motion-reduce:transition-none"
+                    data-reactions-target="option"
+                    tabindex="-1"
+                >
+                    {{ ux_icon(reaction.icone, {class: 'size-5', 'aria-hidden': 'true'}) }}
+                    <span class="pointer-events-none absolute bottom-full mb-2 hidden rounded-badge bg-encre px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-papier group-hover/option:block group-focus-visible/option:block">{{ reaction.libelle }}</span>
+                    <span class="sr-only">{{ reaction.libelle }}{{ reaction == mienne ? ', retirer' }}</span>
+                </button>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% block content %}{% endblock %}
+
+    <div
+        class="relative z-10 ml-auto hidden @[11rem]:block"
+        data-reactions-zone="pile"
+        data-controller="menu"
+        data-action="keydown@window->menu#fermerAvecEchap click@window->menu#fermerAuClicExterieur focusout->menu#fermerSiFocusSort"
+    >
+        {% if donnees is not empty %}
+            <button
+                type="button"
+                class="-mr-1 flex cursor-pointer rounded-full p-1 transition-colors hover:bg-encre/5 aria-expanded:bg-encre/5 motion-reduce:transition-none"
+                aria-expanded="false"
+                aria-controls="detail-reactions-{{ equipe.id }}"
+                data-menu-target="bouton"
+                data-action="menu#basculer"
+            >
+                <span class="flex -space-x-1.5" aria-hidden="true">
+                    {% for r in donnees|slice(0, 4) %}
+                        <span class="inline-flex size-6 items-center justify-center rounded-full ring-2 ring-white {{ r.reaction.classesPastille }}">{{ ux_icon(r.reaction.icone, {class: 'size-3.5'}) }}</span>
+                    {% endfor %}
+                </span>
+                <span class="sr-only">Voir le détail des réactions</span>
+            </button>
+
+            <div
+                id="detail-reactions-{{ equipe.id }}"
+                hidden
+                data-menu-target="panneau"
+                class="absolute right-0 bottom-full z-30 mb-2 w-56 rounded-charte border border-encre/15 bg-papier p-2 shadow-[0_8px_30px_-6px_color-mix(in_srgb,var(--encre)_28%,transparent)]"
+            >
+                <div class="flex items-center justify-between gap-2 pb-1 pl-2">
+                    <p class="text-sm font-semibold text-encre/80">{{ total }} réaction{{ total > 1 ? 's' }}</p>
+                    <button type="button" class="inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-encre/70 transition-colors hover:bg-encre/10 hover:text-encre motion-reduce:transition-none" data-action="menu#fermer">
+                        {{ ux_icon('lucide:x', {class: 'size-4', 'aria-hidden': 'true'}) }}
+                        <span class="sr-only">Fermer le détail</span>
+                    </button>
+                </div>
+                <ul>
+                    {% for r in donnees %}
+                        <li>
+                            <button
+                                type="submit"
+                                name="reaction"
+                                value="{{ r.reaction.value }}"
+                                aria-pressed="{{ r.mienne ? 'true' : 'false' }}"
+                                class="flex w-full cursor-pointer items-center gap-3 rounded-charte px-2 py-1.5 text-left transition-colors hover:bg-bleu-twist/10 aria-pressed:bg-encre/5 motion-reduce:transition-none"
+                            >
+                                <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full {{ r.reaction.classesPastille }}" aria-hidden="true">{{ ux_icon(r.reaction.icone, {class: 'size-4'}) }}</span>
+                                <span class="grow font-semibold">
+                                    {{ r.reaction.libelle }}
+                                    {% if r.mienne %}<span class="block text-xs font-normal text-encre/70">Ta réaction</span>{% endif %}
+                                </span>
+                                <span class="font-semibold tabular-nums text-encre/80">{{ r.nombre }}</span>
+                                <span class="sr-only">, {{ r.mienne ? 'retirer ma réaction' : (mienne ? 'remplacer ma réaction par celle-ci' : 'réagir avec celle-ci') }}</span>
+                            </button>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    </div>
+</form>

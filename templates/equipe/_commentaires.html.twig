@@ -4,10 +4,12 @@
             {{ ux_icon('lucide:message-square-text', {class: 'size-6', 'aria-hidden': 'true'}) }}
         </span>
         <div class="min-w-0">
-            <h2 id="commentaires-titre" class="text-2xl leading-tight">Commentaires</h2>
-            <p class="mt-1 text-pretty text-encre/80">Laisse ton avis sur le jeu. Les retours du jury et de l'organisation apparaissent en premier.</p>
+            <h2 id="commentaires-titre" class="text-2xl leading-tight">Réactions et commentaires</h2>
+            <p class="mt-1 text-pretty text-encre/80">Réagis au jeu et laisse ton avis. Les retours du jury et de l'organisation apparaissent en premier.</p>
         </div>
     </div>
+
+    <twig:jeu:reactions :equipe="equipe" :resume="reactions" class="mt-6 border-b border-encre/15 pb-6"/>
 
     <div class="mt-6 transition-opacity aria-busy:opacity-60 motion-reduce:transition-none" data-controller="commentaires-jeu" data-commentaires-jeu-contenu data-action="submit->commentaires-jeu#envoyer">
         {{ include('equipe/_fil_commentaires.html.twig') }}

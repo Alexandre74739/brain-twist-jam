@@ -13,10 +13,12 @@ use App\Equipe\GestionEquipe;
 use App\Equipe\Specialite;
 use App\Form\CommentaireEquipeType;
 use App\Form\DemandeEquipeType;
+use App\Jeu\Reaction;
 use App\Repository\CommentaireEquipeRepository;
 use App\Repository\DemandeEquipeRepository;
 use App\Repository\EquipeRepository;
 use App\Repository\InvitationEquipeRepository;
+use App\Repository\ReactionEquipeRepository;
 use App\Security\CommentaireEquipeVoter;
 use App\Security\Role;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -45,6 +47,7 @@ final class EquipeController extends AbstractController
         private readonly DemandeEquipeRepository $demandes,
         private readonly InvitationEquipeRepository $invitations,
         private readonly CommentaireEquipeRepository $commentaires,
+        private readonly ReactionEquipeRepository $reactions,
     ) {}
 
     #[Route('', name: 'app_equipes', methods: ['GET'])]
@@ -212,6 +215,24 @@ final class EquipeController extends AbstractController
         return $this->signalerCommentaire($ajax, $equipe, $commentaire, 'succes', 'Ton message est modifié.');
     }
 
+    #[Route('/{slug}/reactions', name: 'app_equipe_reagir', requirements: ['slug' => Requirement::ASCII_SLUG], methods: ['POST'])]
+    #[IsCsrfTokenValid('reagir', tokenKey: '_token')]
+    public function reagir(string $slug, Request $request, #[CurrentUser] Utilisateur $utilisateur): Response
+    {
+        $equipe = $this->equipe($slug);
+        $reaction = Reaction::tryFrom($request->request->getString('reaction')) ?? throw $this->createNotFoundException('Cette réaction n\'existe pas.');
+        $this->reactions->choisir($equipe, $utilisateur, $reaction);
+
+        if ($request->isXmlHttpRequest()) {
+            return $this->render('jeu/_reactions.html.twig', [
+                'equipe' => $equipe,
+                'resume' => $this->reactions->resumer($equipe, $utilisateur),
+            ]);
+        }
+
+        return $this->redirect($this->generateUrl('app_equipe_fiche', ['slug' => $equipe->getSlug()]).'#reactions-equipe-'.$equipe->getId(), Response::HTTP_SEE_OTHER);
+    }
+
     #[Route('/commentaires/{id}/supprimer', name: 'app_equipe_commentaire_supprimer', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
     #[IsGranted(CommentaireEquipeVoter::SUPPRIMER, 'commentaire')]
     #[IsCsrfTokenValid('supprimer-commentaire', tokenKey: '_token')]
@@ -248,6 +269,7 @@ final class EquipeController extends AbstractController
             'formulaire' => 'formulaire' === $etat ? ($formulaire ?? $this->formulaireDemande($equipe))->createView() : null,
             'commentaires' => $this->commentaires->listerPour($equipe),
             'formulaire_commentaire' => ($formulaireCommentaire ?? $this->formulaireCommentaire($equipe))->createView(),
+            'reactions' => $this->reactions->resumer($equipe, $utilisateur),
         ], new Response(status: null !== $formulaire || null !== $formulaireCommentaire ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
