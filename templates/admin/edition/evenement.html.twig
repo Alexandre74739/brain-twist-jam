@@ -17,19 +17,7 @@
             <div class="flex items-center justify-between gap-4 border-b border-encre/15 px-6 py-4 sm:px-8">
                 <h2 id="evenement-formulaire" class="text-xl leading-tight">Planning {{ edition.annee }}</h2>
                 {% if evenement.id %}
-                    <form
-                        method="post"
-                        action="{{ path('app_admin_evenement_supprimer', {annee: edition.annee, id: evenement.id}) }}"
-                        data-controller="confirmation"
-                        data-confirmation-message-value="Supprimer cet événement du planning ?"
-                        data-action="submit->confirmation#confirmer"
-                    >
-                        <input type="hidden" name="_token" value="{{ csrf_token('supprimer-evenement') }}">
-                        <button type="submit" class="inline-flex size-10 cursor-pointer items-center justify-center rounded-charte transition-colors hover:bg-rose/10 hover:text-rose" title="Supprimer l'événement">
-                            {{ ux_icon('lucide:trash-2', {class: 'size-5', 'aria-hidden': 'true'}) }}
-                            <span class="sr-only">Supprimer l'événement</span>
-                        </button>
-                    </form>
+                    {{ include('admin/edition/_supprimer_evenement.html.twig') }}
                 {% endif %}
             </div>
 

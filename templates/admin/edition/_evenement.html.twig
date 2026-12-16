@@ -42,19 +42,7 @@
             {{ ux_icon('lucide:pencil', {class: 'size-5', 'aria-hidden': 'true'}) }}
             <span class="sr-only">Modifier « {{ evenement.titre }} »</span>
         </a>
-        <form
-            method="post"
-            action="{{ path('app_admin_evenement_supprimer', {annee: evenement.edition.annee, id: evenement.id}) }}"
-            data-controller="confirmation"
-            data-confirmation-message-value="Supprimer l'événement « {{ evenement.titre }} » ?"
-            data-action="submit->confirmation#confirmer"
-        >
-            <input type="hidden" name="_token" value="{{ csrf_token('supprimer-evenement') }}">
-            <button type="submit" class="inline-flex size-10 cursor-pointer items-center justify-center rounded-charte transition-colors hover:bg-rose/10 hover:text-rose" title="Supprimer">
-                {{ ux_icon('lucide:trash-2', {class: 'size-5', 'aria-hidden': 'true'}) }}
-                <span class="sr-only">Supprimer « {{ evenement.titre }} »</span>
-            </button>
-        </form>
+        {{ include('admin/edition/_supprimer_evenement.html.twig') }}
     </div>
     {% endif %}
 </article>

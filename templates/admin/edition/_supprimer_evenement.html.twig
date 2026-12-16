@@ -1,0 +1,43 @@
+{% set suppression = 'supprimer-evenement-' ~ evenement.id %}
+<div data-controller="modale">
+    <button
+        type="button"
+        class="inline-flex size-10 cursor-pointer items-center justify-center rounded-charte transition-colors hover:bg-rose/10 hover:text-rose"
+        title="Supprimer"
+        aria-haspopup="dialog"
+        aria-controls="{{ suppression }}"
+        data-action="modale#ouvrir"
+        data-modale-id-param="{{ suppression }}"
+    >
+        {{ ux_icon('lucide:trash-2', {class: 'size-5', 'aria-hidden': 'true'}) }}
+        <span class="sr-only">Supprimer « {{ evenement.titre }} »</span>
+    </button>
+
+    <dialog
+        id="{{ suppression }}"
+        aria-labelledby="{{ suppression }}-titre"
+        aria-describedby="{{ suppression }}-texte"
+        class="modale mx-0 mt-auto mb-0 w-full max-w-none overflow-hidden rounded-t-2xl border-0 bg-papier p-0 text-left text-encre sm:m-auto sm:max-w-lg sm:rounded-xl"
+        data-modale-target="detail"
+        data-action="click->modale#fermerSurFond cancel->modale#annuler"
+    >
+        <div class="px-6 py-8 sm:px-8">
+            <div class="flex items-center gap-4">
+                <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-charte bg-rose text-papier">
+                    {{ ux_icon('lucide:trash-2', {class: 'size-6', 'aria-hidden': 'true'}) }}
+                </span>
+                <h2 id="{{ suppression }}-titre" class="text-2xl leading-tight text-balance">Supprimer l'événement&nbsp;?</h2>
+            </div>
+
+            <p id="{{ suppression }}-texte" class="mt-5 text-pretty">
+                <strong>{{ evenement.titre }}</strong> disparaît du planning des participants. Cette action est définitive.
+            </p>
+
+            <form method="post" action="{{ path('app_admin_evenement_supprimer', {annee: evenement.edition.annee, id: evenement.id}) }}" class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap-reverse sm:justify-end">
+                <input type="hidden" name="_token" value="{{ csrf_token('supprimer-evenement') }}">
+                <twig:ui:bouton variante="secondaire" class="w-full sm:w-auto" data-action="modale#fermer" autofocus>Annuler</twig:ui:bouton>
+                <twig:ui:bouton type="submit" icone="lucide:trash-2" class="w-full bg-rose hover:bg-(--rose-sombre) sm:w-auto">Supprimer</twig:ui:bouton>
+            </form>
+        </div>
+    </dialog>
+</div>
