@@ -45,9 +45,6 @@
                             method="post"
                             action="{{ path('app_admin_utilisateur_confirmer', {pseudo: utilisateur.pseudo}) }}"
                             class="mt-4"
-                            data-controller="confirmation"
-                            data-confirmation-message-value="Confirmer l'e-mail {{ utilisateur.email }} sans passer par le lien envoyé ?"
-                            data-action="submit->confirmation#confirmer"
                         >
                             <input type="hidden" name="_token" value="{{ csrf_token('confirmer-utilisateur') }}">
                             <twig:ui:bouton type="submit" variante="secondaire" taille="sm" icone="lucide:mail-check">Confirmer l'e-mail</twig:ui:bouton>
