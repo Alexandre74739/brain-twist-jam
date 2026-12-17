@@ -6,6 +6,7 @@
         <title>{% block title %}Brain Twist Jam · Game jam inter-écoles à Grenoble, mars-avril 2027{% endblock %}</title>
         <meta name="description" content="{% block description %}La Brain Twist Jam est la game jam inter-écoles de Grenoble : deux semaines pour créer un jeu vidéo, seul ou en équipe, entre mars et avril 2027. Préinscriptions ouvertes.{% endblock %}">
         <meta name="theme-color" content="#F6F4EF">
+        <twig:ui:partage :titre="block('title')" :description="block('description')"/>
         <script nonce="{{ app.request.attributes.get('csp_nonce') }}">
             document.documentElement.classList.add("js");
             setTimeout(function () {
