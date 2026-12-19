@@ -8,6 +8,7 @@ use App\Form\EditionType;
 use App\Form\EvenementPlanningType;
 use App\Planning\TypeEvenement;
 use App\Repository\EditionRepository;
+use App\Repository\EquipeEditionRepository;
 use App\Repository\EvenementPlanningRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -33,6 +34,7 @@ final class EditionController extends AbstractController
     public function index(
         EditionRepository $editions,
         EvenementPlanningRepository $evenements,
+        EquipeEditionRepository $equipes,
         #[MapQueryParameter] int $page = 1,
     ): Response {
         $pages = max(1, (int) ceil($editions->count() / self::PAR_PAGE));
@@ -43,6 +45,7 @@ final class EditionController extends AbstractController
             'page' => $page,
             'pages' => $pages,
             'nombres_evenements' => $evenements->compterParEdition(),
+            'nombres_equipes' => $equipes->compterParEdition(),
             'maintenant' => new \DateTimeImmutable(),
         ]);
     }
@@ -97,6 +100,23 @@ final class EditionController extends AbstractController
     {
         $editions->definirEnCours($edition);
         $this->addFlash('succes', \sprintf('L\'édition %d est maintenant l\'édition en cours.', $edition->getAnnee()));
+
+        return $this->redirectToRoute('app_admin_editions', status: Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/{annee}/supprimer', name: 'app_admin_edition_supprimer', methods: ['POST'])]
+    #[IsCsrfTokenValid('supprimer-edition', tokenKey: '_token')]
+    public function supprimer(#[MapEntity(id: 'annee')] Edition $edition): Response
+    {
+        if ($edition->isEnCours()) {
+            $this->addFlash('erreur', 'L\'édition en cours ne peut pas être supprimée : passe d\'abord une autre édition en cours.');
+
+            return $this->redirectToRoute('app_admin_editions', status: Response::HTTP_SEE_OTHER);
+        }
+
+        $this->entityManager->remove($edition);
+        $this->entityManager->flush();
+        $this->addFlash('succes', \sprintf('L\'édition %d est supprimée.', $edition->getAnnee()));
 
         return $this->redirectToRoute('app_admin_editions', status: Response::HTTP_SEE_OTHER);
     }

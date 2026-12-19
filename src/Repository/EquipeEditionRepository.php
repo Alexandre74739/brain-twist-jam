@@ -24,6 +24,17 @@ class EquipeEditionRepository extends ServiceEntityRepository
             ->getSingleColumnResult();
     }
 
+    public function compterParEdition(): array
+    {
+        $lignes = $this->createQueryBuilder('e')
+            ->select('IDENTITY(e.edition) AS annee', 'COUNT(e.id) AS nombre')
+            ->groupBy('e.edition')
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_column($lignes, 'nombre', 'annee');
+    }
+
     public function trouverParNom(Edition $edition, string $nom): ?EquipeEdition
     {
         return $this->findOneBy(['edition' => $edition, 'nom' => $nom]);

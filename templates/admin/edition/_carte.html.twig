@@ -1,4 +1,5 @@
 {% set nombre = nombre ?? 0 %}
+{% set equipes = equipes ?? 0 %}
 
 <article class="relative flex h-full flex-col overflow-hidden rounded-charte border border-encre/15 bg-white transition-[translate,box-shadow,border-color] duration-300 has-[a:hover]:-translate-y-0.5 has-[a:hover]:border-encre/40 has-[a:hover]:shadow-[0_8px_30px_-6px_color-mix(in_srgb,var(--encre)_28%,transparent)] has-[a:focus-visible]:-translate-y-0.5 has-[a:focus-visible]:border-encre/40 has-[a:focus-visible]:shadow-[0_8px_30px_-6px_color-mix(in_srgb,var(--encre)_28%,transparent)] motion-reduce:transition-none">
     <div class="px-6 pt-5 pb-6 {{ edition.enCours ? 'bg-violet text-papier' : 'bg-encre text-papier' }}">
@@ -27,10 +28,13 @@
                 {{ nombre }} événement{{ nombre > 1 ? 's' : '' }}
             </p>
             {% if not edition.enCours %}
-                <form method="post" action="{{ path('app_admin_edition_en_cours', {annee: edition.annee}) }}" class="relative z-10">
-                    <input type="hidden" name="_token" value="{{ csrf_token('edition-en-cours') }}">
-                    <twig:ui:bouton type="submit" variante="secondaire" taille="sm">Définir en cours</twig:ui:bouton>
-                </form>
+                <div class="relative z-10 flex items-center gap-1">
+                    <form method="post" action="{{ path('app_admin_edition_en_cours', {annee: edition.annee}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('edition-en-cours') }}">
+                        <twig:ui:bouton type="submit" variante="secondaire" taille="sm">Définir en cours</twig:ui:bouton>
+                    </form>
+                    {{ include('admin/edition/_supprimer_edition.html.twig') }}
+                </div>
             {% endif %}
         </div>
     </div>

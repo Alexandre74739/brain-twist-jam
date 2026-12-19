@@ -22,7 +22,7 @@
                 </a>
             </li>
             {% for edition in editions %}
-                <li>{{ include('admin/edition/_carte.html.twig', {nombre: nombres_evenements[edition.annee] ?? 0}) }}</li>
+                <li>{{ include('admin/edition/_carte.html.twig', {nombre: nombres_evenements[edition.annee] ?? 0, equipes: nombres_equipes[edition.annee] ?? 0}) }}</li>
             {% endfor %}
         </ul>
 
