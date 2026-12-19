@@ -80,11 +80,12 @@
             {% endfor %}
         </ul>
 
+        {% set dates = edition_jam().dates ?? null %}
         <twig:ui:bandeau
             id="about-cta-titre"
             niveau="h3"
             titre="La game jam inter-⁠écoles de Grenoble"
-            texte="Deux semaines, en mars et avril 2027, pour créer un jeu vidéo entre écoles grenobloises. Seul ou à quatre, dev, design ou marketing : prépare-toi à trois twists."
+            :texte="'Deux semaines' ~ (dates ? ', ' ~ dates) ~ ', pour créer un jeu vidéo entre écoles grenobloises. Seul ou à quatre, dev, design ou marketing : prépare-toi à trois twists.'"
             :href="path('app_register')"
             libelle="Je me préinscris"
             class="mt-14 lg:mt-20"

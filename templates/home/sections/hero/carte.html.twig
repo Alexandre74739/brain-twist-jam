@@ -12,7 +12,8 @@
                         La game jam de Grenoble
                     </h1>
                     <p data-entree-target="element" class="mx-auto mt-6 max-w-[60ch] text-lg sm:text-xl lg:mx-0">
-                        Pendant deux semaines, entre mars et avril 2027, les écoles de l'agglomération grenobloise
+                        {% set periode = edition_jam().periode ?? null %}
+                        Pendant deux semaines{{ periode ? ', en ' ~ periode }}, les écoles de l'agglomération grenobloise
                         se retrouvent pour créer des jeux vidéo, seul ou à quatre. Dev, design ou marketing, tu as ta
                         place : le thème tombe au lancement, puis trois défis viennent bousculer ton projet.
                     </p>

@@ -3,8 +3,8 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Brain Twist Jam · Game jam inter-écoles à Grenoble, mars-avril 2027{% endblock %}</title>
-        <meta name="description" content="{% block description %}La Brain Twist Jam est la game jam inter-écoles de Grenoble : deux semaines pour créer un jeu vidéo, seul ou en équipe, entre mars et avril 2027. Préinscriptions ouvertes.{% endblock %}">
+        <title>{% block title %}{% set periode = edition_jam().periode ?? null %}Brain Twist Jam · Game jam inter-écoles à Grenoble{{ periode ? ', ' ~ periode }}{% endblock %}</title>
+        <meta name="description" content="{% block description %}{% set dates = edition_jam().dates ?? null %}La Brain Twist Jam est la game jam inter-écoles de Grenoble : deux semaines pour créer un jeu vidéo, seul ou en équipe{{ dates ? ', ' ~ dates }}. Préinscriptions ouvertes.{% endblock %}">
         <meta name="theme-color" content="#F6F4EF">
         <twig:ui:partage :titre="block('title')" :description="block('description')"/>
         <script nonce="{{ app.request.attributes.get('csp_nonce') }}">

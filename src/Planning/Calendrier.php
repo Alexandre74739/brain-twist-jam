@@ -4,6 +4,7 @@ namespace App\Planning;
 
 use App\Entity\Edition;
 use App\Entity\EvenementPlanning;
+use App\Jam\CalendrierJam;
 use App\Repository\EditionRepository;
 use App\Repository\EvenementPlanningRepository;
 use Psr\Clock\ClockInterface;
@@ -11,7 +12,6 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 final readonly class Calendrier
 {
-    private const int JOURS_CREATION = 14;
     private const int JOURS_VOTES = 7;
 
     private \DateTimeZone $fuseau;
@@ -49,7 +49,7 @@ final readonly class Calendrier
             return new Planning($edition, $maintenant, null, null, [], [], null, false);
         }
 
-        $rendu = $edition->getRenduLe()?->setTimezone($this->fuseau) ?? $lancement->modify('+'.self::JOURS_CREATION.' days');
+        $rendu = $edition->getRenduLe()?->setTimezone($this->fuseau) ?? $lancement->modify('+'.CalendrierJam::JOURS_CREATION.' days');
         $resultats = $edition->getResultatsLe()?->setTimezone($this->fuseau) ?? $rendu->modify('+'.self::JOURS_VOTES.' days');
 
         $phases = array_values(array_filter([

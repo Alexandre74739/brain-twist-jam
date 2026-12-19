@@ -1,5 +1,6 @@
 {% set echeance = echeance_jam() %}
 
+{% if echeance %}
 <twig:jam:compte_a_rebours
     id="compte-a-rebours"
     :cible="echeance.cible"
@@ -23,3 +24,4 @@
         <twig:ui:bouton :href="path('app_register')" class="w-full bg-rose hover:bg-(--rose-sombre)">Je me préinscris</twig:ui:bouton>
     </twig:block>
 </twig:jam:compte_a_rebours>
+{% endif %}

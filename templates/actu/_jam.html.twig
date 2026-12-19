@@ -3,6 +3,7 @@
 {% set itch_equipe = equipe and equipe.lienItch %}
 {% set format = "EEEE d MMMM 'à' HH'h'mm" %}
 
+{% if echeance %}
 <twig:jam:compte_a_rebours
     titreId="jam-titre"
     :cible="echeance.cible"
@@ -26,3 +27,4 @@
         >{{ itch_equipe ? 'Notre page itch.io' : 'Aller sur itch.io' }}</twig:ui:bouton>
     </twig:block>
 </twig:jam:compte_a_rebours>
+{% endif %}

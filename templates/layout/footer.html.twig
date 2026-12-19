@@ -35,7 +35,8 @@
                     >
                 </a>
                 <p class="mt-6 text-pretty">
-                    La game jam inter-écoles de Grenoble. Deux semaines, en mars et avril 2027, pour créer ton jeu vidéo, seul ou en équipe.
+                    {% set periode = edition_jam().periode ?? null %}
+                    La game jam inter-écoles de Grenoble. Deux semaines{{ periode ? ', en ' ~ periode }}, pour créer ton jeu vidéo, seul ou en équipe.
                 </p>
                 <twig:ui:bouton :href="path('app_register')" class="group/cta mt-8 bg-bleu-twist text-encre hover:bg-[color-mix(in_srgb,var(--bleu-twist),black_15%)] hover:text-encre">
                     Je relève le défi

@@ -1,14 +1,17 @@
 {% set equipe = app.user.equipe %}
-{% set lancee = date() >= lancement %}
-{% set jour = lancement|date('j') == 1 ? '1er' : lancement|date('j') %}
+{% set lancement = edition.lancement %}
+{% set lancee = lancement and date() >= lancement %}
+{% set jour = lancement ? (lancement|date('j') == 1 ? '1er' : lancement|date('j')) %}
 
 {% embed 'parametres/sections/section.html.twig' with {
     id: 'edition-en-cours',
-    titre: 'Brain Twist Jam ' ~ lancement|date('Y'),
+    titre: 'Brain Twist Jam ' ~ edition.annee,
     icone: lancee ? 'lucide:rocket' : 'lucide:hourglass',
-    description: lancee
-        ? 'La jam a démarré le ' ~ jour ~ ' ' ~ lancement|format_date(pattern: 'MMMM y', locale: 'fr') ~ '. Elle rejoindra ton historique à la fin.'
-        : 'Lancement le ' ~ jour ~ ' ' ~ lancement|format_datetime(pattern: "MMMM y 'à' H'h'mm", locale: 'fr') ~ '.',
+    description: not lancement
+        ? 'Les dates de cette édition seront bientôt annoncées.'
+        : (lancee
+            ? 'La jam a démarré le ' ~ jour ~ ' ' ~ lancement|format_date(pattern: 'MMMM y', locale: 'fr') ~ '. Elle rejoindra ton historique à la fin.'
+            : 'Lancement le ' ~ jour ~ ' ' ~ lancement|format_datetime(pattern: "MMMM y 'à' H'h'mm", locale: 'fr') ~ '.'),
 } %}
     {% block contenu %}
         {% if roles is not empty %}

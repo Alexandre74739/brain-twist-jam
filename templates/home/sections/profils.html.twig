@@ -1,7 +1,8 @@
+{% set dates = edition_jam().dates ?? null %}
 {% set infos = [
     {label: 'Prix', valeur: 'Gratuit', detail: "Aucun frais, ni à l'inscription ni pendant la jam.", icone: 'lucide:ticket'},
     {label: 'Lieu', valeur: 'En ligne', detail: 'Depuis chez toi, ou sur place à My Digital School Grenoble.', icone: 'lucide:map-pin'},
-    {label: 'Dates', valeur: 'Deux semaines', detail: "En mars et avril 2027, tu t'organises comme tu veux.", icone: 'lucide:calendar-days'},
+    {label: 'Dates', valeur: 'Deux semaines', detail: dates ? dates|capitalize ~ ", tu t'organises comme tu veux." : "Tu t'organises comme tu veux.", icone: 'lucide:calendar-days'},
     {label: 'Équipe', valeur: "Seul ou jusqu'à 4", detail: 'Avec qui tu veux, étudiant ou non.', icone: 'lucide:users'},
     {label: 'Matériel', valeur: 'Un ordinateur', detail: 'Et une connexion internet pour suivre le Discord.', icone: 'lucide:laptop'},
     {label: 'À la fin', valeur: 'Un jeu publié', detail: 'Sur itch.io, prêt à montrer dans ton portfolio.', icone: 'lucide:gamepad-2'},
